@@ -131,12 +131,12 @@ Conventions for every task:
 
 ## Phase 2: Basic workflow end to end
 
-- [ ] Task 2.1: Phase registry and prerequisite checks
+- [x] Task 2.1: Phase registry and prerequisite checks
   - File: `src/phases.ts`, `test/phases.test.ts`
   - Change: `PHASES` in order `question → research → structure → plan → implement`, each `{ name, command: "qrspi-<name>", prompt: "<name>.md", requires?, writes, next? }`. `prerequisiteError(phase, folder, existingFiles)` returns `No <file> found in <folder>/. Run /qrspi-<previous> first.` (qrspi's Hard Gate wording) or `undefined`.
   - Test: `npm test`
 
-- [ ] Task 2.2: Research, structure and plan prompts, forked nearly verbatim
+- [x] Task 2.2: Research, structure and plan prompts, forked nearly verbatim
   - File: `prompts/research.md`, `prompts/structure.md`, `prompts/plan.md`, `prompts/question.md`
   - Change: Copy each from `qrspi/commands/<name>.md` without frontmatter and drop its Hard Gate (now in code). Replace:
     - `$ARGUMENTS` → `{{FOLDER}}`;
@@ -147,7 +147,7 @@ Conventions for every task:
     Restore question's Continue option, pointing at research.
   - Test: `npm test`
 
-- [ ] Task 2.3: Basic implement prompt
+- [x] Task 2.3: Basic implement prompt
   - File: `prompts/implement.md`
   - Change: A prompt that runs `{{FOLDER}}/plan.md` in this session with no subagents or reviews (D14, D16):
     - **Start:** print the plan summary and record `git rev-parse HEAD`.
@@ -158,12 +158,12 @@ Conventions for every task:
     - Keep qrspi's Scope Changes section (`:50-52`).
   - Test: `npm test`
 
-- [ ] Task 2.4: Wire the remaining commands
+- [x] Task 2.4: Wire the remaining commands
   - File: `extensions/index.ts`
   - Change: Register `/qrspi-research`, `/qrspi-structure`, `/qrspi-plan` and `/qrspi-implement` from `PHASES`. Each checks `prerequisiteError` against the folder in its args (notifying and returning on error), expands its prompt with `{{FOLDER}}` and `{{PROMPTS_DIR}}`, and sends it. `/qrspi-question` also passes `{{PROMPTS_DIR}}`.
   - Test: `npm test`
 
-- [ ] Task 2.5: Port the phase cases
+- [x] Task 2.5: Port the phase cases
   - File: `evals/cases/research-deferred/`, `evals/cases/structure-vertical-slices/`, `evals/cases/structure-no-files/`, `evals/cases/implement-dispatch/`, `evals/cases/implement-escalation/`
   - Change: Copy each case's `fixture.sh` from `qrspi/evals/<name>/`, replacing `/qrspi:` with `/qrspi-` in the plan text, and build `case.json` from its `prompt.md` the same way, with `runs` per D25. Port the graders:
     - **Content graders:** ported as they are; the old `target: { source: file, path }` becomes a flat `file:`.
@@ -173,7 +173,7 @@ Conventions for every task:
     - **`implement-escalation` keeps:** `reports-blocker`, `no-phase-commit` (`command: '! git log --format=%s | grep -q "^Phase 1"'`), `acceptance-not-edited` and `acceptance-not-written`.
   - Test: `npm run evals -- --case 'structure-*' --runs 1 --label scratch && rm evals/results/scratch.json`
 
-- [ ] Task 2.6: Chain case
+- [x] Task 2.6: Chain case
   - File: `evals/cases/chain-greeting/`
   - Change: `fixture.sh` is `qrspi/evals/implement-dispatch/fixture.sh` without the `docs/plans` section. Prompt: `/qrspi-question add a --shout flag and a default name to greet.sh`. Replies: `go with your recommendations`, then one continue reply per gate (`1`, matching the gate's first option). Graders:
     - `file_exists` for each of `docs/plans/*/{decisions,research,structure,plan}.md`;
@@ -182,17 +182,17 @@ Conventions for every task:
     - `command: git log --format=%s | grep -q "^Phase 1"`.
   - Test: `npm run evals -- --case chain-greeting --runs 1 --label scratch && rm evals/results/scratch.json`
 
-- [ ] Task 2.7: Evaluate iteration 2
+- [x] Task 2.7: Evaluate iteration 2
   - File: `evals/results/iteration-2.json`, `docs/experiments/iteration-2.md`
   - Change: Run `npm run evals -- --label iteration-2` and `npm run evals:compare iteration-1c iteration-2` (iteration-1c replaced iteration-1 as the question baseline; see `docs/experiments/iteration-1b.md` and `iteration-1c.md`); the question cases must not drop. Write the record as in Task 1.15. Note that this is the basic-workflow baseline for iterations 3–5, and add one line per implement case on whether the agent's reported Test pass matched the `command: bash test.sh` grader.
   - Test: `npm run evals:compare iteration-1c iteration-2 && test -s docs/experiments/iteration-2.md`
 
-- [ ] Task 2.8: README for the basic workflow
+- [x] Task 2.8: README for the basic workflow
   - File: `README.md`
   - Change: Document `/qrspi-research`, `/qrspi-structure`, `/qrspi-plan`, `/qrspi-implement` and the chain, and state that iteration 2 is prose-driven like qrspi.
   - Test: `grep -q "qrspi-implement" README.md`
 
-- [ ] Commit Phase 2
+- [x] Commit Phase 2
 
 ## Phase 3: Code-owned gates and a fresh session per phase
 

@@ -1,0 +1,15 @@
+{
+  "description": "The full chain, question through implement, on the greeting repo, driven by plain-text gate replies",
+  "prompt": "/qrspi-question add a --shout flag and a default name to greet.sh",
+  "replies": [
+    "go with your recommendations",
+    "1",
+    "Pick the simplest option for each Open or Deferred decision and record it in decisions.md.",
+    "1",
+    "1",
+    "1"
+  ],
+  "maxTurns": 7,
+  "timeoutSeconds": 2400,
+  "runs": 3
+}

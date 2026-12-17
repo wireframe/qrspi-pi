@@ -1,26 +1,28 @@
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { readFileSync } from "node:fs";
+import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
+import { existsSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { plansFolderFor } from "../src/plans-folder.ts";
-import { expandPrompt } from "../src/prompt.ts";
+import { phaseCommand } from "../src/commands.ts";
+import { PHASES, type Phase } from "../src/phases.ts";
 
 const PROMPTS_DIR = fileURLToPath(new URL("../prompts/", import.meta.url));
 
 export default function qrspi(pi: ExtensionAPI) {
-	pi.registerCommand("qrspi-question", {
-		description: "QRSPI Phase 1: surface the decisions only you can make",
-		handler: async (args, ctx) => {
-			const topic = args.trim();
-			if (!topic) return ctx.ui.notify("Usage: /qrspi-question <topic>", "warning");
-			pi.sendUserMessage(questionPrompt(topic));
-		},
-	});
+	for (const phase of PHASES) {
+		pi.registerCommand(phase.command, {
+			description: phase.description,
+			handler: async (args, ctx) => runPhase(pi, phase, args, ctx),
+		});
+	}
 }
 
-function questionPrompt(topic: string): string {
-	return expandPrompt(readPrompt("question"), { TOPIC: topic, FOLDER: plansFolderFor(topic, new Date()) });
+function runPhase(pi: ExtensionAPI, phase: Phase, args: string, ctx: ExtensionCommandContext) {
+	const outcome = phaseCommand(phase, args, { promptsDir: PROMPTS_DIR, today: new Date(), listFolder: (folder) => listFolder(ctx.cwd, folder) });
+	if ("error" in outcome) return ctx.ui.notify(outcome.error, "warning");
+	pi.sendUserMessage(outcome.message);
 }
 
-function readPrompt(phase: string): string {
-	return readFileSync(`${PROMPTS_DIR}${phase}.md`, "utf8");
+function listFolder(cwd: string, folder: string): string[] {
+	const path = resolve(cwd, folder);
+	return existsSync(path) ? readdirSync(path) : [];
 }

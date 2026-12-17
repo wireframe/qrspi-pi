@@ -24,14 +24,26 @@ pi -e ~/Projects/qrspi-pi/extensions/index.ts   # or load it for one session onl
 /qrspi-question add rate limiting to the API
 ```
 
-This asks the decisions only you can make, in rounds of numbered questions, each with a recommended answer. Reply by number, or in your own words. When nothing is left to ask, it writes `docs/plans/<date>-<topic>/decisions.md`. A plain-text gate then lets you revise the file or stop. The remaining phases arrive in iteration 2.
+This starts the chain. Each phase writes one artifact to `docs/plans/<date>-<topic>/`, then asks in plain text whether to continue:
+
+| Command | Writes | What it does |
+|---|---|---|
+| `/qrspi-question <topic>` | `decisions.md` | Asks only the decisions you alone can make, in rounds of numbered questions with a recommended answer each. Reply by number or in your own words. |
+| `/qrspi-research <folder>` | `research.md` | Maps the code for each focus area, and lays out options for every Open or Deferred decision without recommending one. |
+| `/qrspi-structure <folder>` | `structure.md` | Breaks the work into 3–5 vertical-slice phases. |
+| `/qrspi-plan <folder>` | `plan.md` | Writes the task-by-task, test-first plan. |
+| `/qrspi-implement <folder>` | commits, `pr-body.md` | Runs the plan in the session: test first, one commit per phase, a blocker report after three failing runs of a task's Test. It writes `pr-body.md` and leaves opening the PR to you. |
+
+At each gate, reply `1` to continue to the next phase, `2` to stop, or type a revision to apply to the artifact. You can also resume later by running the next command with the plans folder; each command refuses if the previous phase's artifact is missing.
+
+Iteration 2 is prose-driven, like qrspi: the gates, chaining and retry counting are instructions to the model, all in one session. Later iterations move them into code.
 
 ## Develop
 
 ```bash
 npm test                                          # unit tests, no model calls
 npm run evals -- --label scratch --case 'question-*' --runs 1   # eval cases through pi, costs money
-npm run evals:compare iteration-1c iteration-2    # exits 1 on a drop of more than one run's worth
+npm run evals:compare iteration-2 iteration-3     # exits 1 on a drop of more than one run's worth
 ```
 
 - **Cases:** each case lives in `evals/cases/<name>/`: `case.json` (the prompt, scripted replies, max turns, timeout), an optional `fixture.sh` that builds the repo the run starts in, and `graders/*.md`.
@@ -46,7 +58,7 @@ npm run evals:compare iteration-1c iteration-2    # exits 1 on a drop of more th
 | 1 | Question phase plus the eval harness: the baseline | [iteration-1.md](docs/experiments/iteration-1.md) |
 | 1b | Fix: Open decisions must pass the ask test (limit values go to Deferred) | [iteration-1b.md](docs/experiments/iteration-1b.md) |
 | 1c | Fix: stakes don't pass the ask test (public contracts go to Deferred) | [iteration-1c.md](docs/experiments/iteration-1c.md) |
-| 2 | Basic workflow end to end: the baseline later layers are judged against | — |
+| 2 | Basic workflow end to end: the baseline later layers are judged against | [iteration-2.md](docs/experiments/iteration-2.md) |
 | 3 | Code-owned gates and a fresh session per phase | — |
 | 4 | The qrspi-shaped question picker | — |
 | 5 | Code-driven implement with verification and reviews | — |

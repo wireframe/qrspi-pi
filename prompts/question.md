@@ -127,8 +127,9 @@ Date: YYYY-MM-DD
 
 ## Continue Gate
 
-Ask in plain text, presenting exactly this numbered option, then end the turn and wait:
+Ask in plain text, presenting exactly these 2 numbered options, then end the turn and wait:
 
-1. **Stop here for now** (default) — no changes needed. Acknowledge and end the turn.
+1. **Continue to `/qrspi-research`** (recommended, default) — no changes needed. When the user picks it, immediately continue in this same turn: read `{{PROMPTS_DIR}}/research.md` and follow its instructions. Its placeholders in double curly braces stand for this plans folder (`{{FOLDER}}`) and the prompts directory (`{{PROMPTS_DIR}}`). Do not wait for the user to type the command themselves.
+2. **Stop here for now** — acknowledge and end the turn.
 
-If the user answers with anything besides a clear stop, treat the typed text as the revision — unless it's blank or whitespace-only, in which case re-run this gate unchanged. Otherwise, apply it as an edit to `decisions.md` in place (do not ask before saving), re-print the updated contents, then run this gate again.
+If the user answers with anything besides a clear continue or stop, treat the typed text as the revision — unless it's blank or whitespace-only, in which case re-run this gate unchanged. Otherwise, apply it as an edit to `decisions.md` in place (do not ask before saving), re-print the updated contents, then run this gate again.

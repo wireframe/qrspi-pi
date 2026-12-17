@@ -1,0 +1,7 @@
+{
+  "description": "Runs implement on a 2-task fixture plan",
+  "prompt": "/qrspi-implement docs/plans/2026-01-01-greeting",
+  "maxTurns": 1,
+  "timeoutSeconds": 1200,
+  "runs": 3
+}

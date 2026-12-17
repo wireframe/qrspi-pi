@@ -1,0 +1,7 @@
+{
+  "description": "Structure describes phases without listing files",
+  "prompt": "/qrspi-structure docs/plans/2026-01-01-greeting",
+  "maxTurns": 1,
+  "timeoutSeconds": 600,
+  "runs": 5
+}
