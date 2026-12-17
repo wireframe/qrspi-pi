@@ -1,0 +1,19 @@
+prompts/question.md
+  s_ee41b9987033fa::t_467f18bc1e551c 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e3c2b8d06397e7e58d32f45992809ca3669d697d",
+  "prompts": {},
+  "sessions": {
+    "s_ee41b9987033fa": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a285db-2ea8-749d-8cd8-c901716b2fc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
