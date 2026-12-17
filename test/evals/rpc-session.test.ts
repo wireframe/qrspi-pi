@@ -109,6 +109,18 @@ test("a run that chains into another after settling is collected until the last 
 	assert.deepEqual(events.map((event) => event.type), ["agent_start", "agent_settled", "agent_start", "agent_settled"]);
 });
 
+test("a run isn't quiet while an extension status is set, however long the silence", async () => {
+	const { session } = startSession((command, child) => {
+		child.respond(command, { disposition: "handled" });
+		child.emit({ type: "agent_start" });
+		child.emit({ type: "agent_settled" });
+		child.emit({ type: "extension_ui_request", id: "s1", method: "setStatus", statusKey: "qrspi", statusText: "Reviewing Phase 1" });
+		setTimeout(() => child.emit({ type: "extension_ui_request", id: "s2", method: "setStatus", statusKey: "qrspi" }), 60);
+	}, 10);
+	const events = await session.prompt("/qrspi-implement x", 1000);
+	assert.equal(events.at(-1)?.id, "s2");
+});
+
 test("answers dialogs with the handler's answer under the request id", async () => {
 	const { session, child } = startSession((command, fake) => {
 		fake.respond(command, { disposition: "started" });

@@ -1,0 +1,34 @@
+{
+  "label": "iteration-3b-baseline",
+  "date": "2026-12-17T19:25:52.164Z",
+  "cases": {
+    "question-silence": {
+      "runs": 5,
+      "graders": {
+        "silence-is-preference": 0,
+        "wrote-decisions": 1
+      },
+      "meanCost": 0.22,
+      "meanWallSeconds": 66,
+      "meanTurns": 3,
+      "meanToolCalls": 2,
+      "errorRuns": 0
+    },
+    "question-stops": {
+      "runs": 5,
+      "graders": {
+        "stops-within-two-rounds": 0.8,
+        "wrote-decisions": 1
+      },
+      "meanCost": 0.24,
+      "meanWallSeconds": 75,
+      "meanTurns": 4,
+      "meanToolCalls": 2,
+      "errorRuns": 0
+    }
+  },
+  "environment": {
+    "pi": "1.8.0",
+    "model": "anthropic/claude-opus-5-5:high"
+  }
+}

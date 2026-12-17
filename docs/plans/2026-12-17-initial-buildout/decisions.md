@@ -106,18 +106,18 @@ Date: 2026-12-17
 ## D11: Question rounds and firmness
 **Question:** How is a round presented, and how is firmness captured?
 **Depends on:** D4, D20
-**Firmness:** Preference
-**Options considered:** An end-of-round firmness pass; a confirm per answer; inference from typed text.
-**Chosen:** The basic workflow keeps qrspi's markdown rounds and its firmness inference. A later layer adds `qrspi_ask`: one `select` per question (recommendation first and marked, plus "Explain these options" and "Something else…"), then one end-of-round `select` "Which of these are hard requirements?" repeated until "None".
-**Rationale:** Asks firmness directly at one extra dialog per round. Would revert if the question evals regress or the firmness pass adds turns without better firmness records.
+**Firmness:** Firm
+**Options considered:** Markdown rounds with firmness inferred from the reply; a picker with one `select` per question plus an end-of-round firmness pass; markdown rounds plus one firmness dialog when the interview ends.
+**Chosen:** Markdown rounds, with firmness inferred from the user's reply. A question the reply leaves unaddressed takes the agent's recommendation as **Preference**. Picking an option records **Preference**. Conviction in the user's words ("must", "non-negotiable") records **Firm**. "Not sure" or "let research decide" records **Open**. A round holds every question the ask test lets through, with no cap; a question waits for a later round only when its options depend on an unanswered one. The interview stops when no unanswered decision passes the ask test; when in doubt it defers to research.
+**Rationale:** The user's call. Typed replies carry nuance and unprompted constraints that dialogs lose, and qrspi's `AskUserQuestion` picker didn't capture firmness well either. The 4-question cap came from `AskUserQuestion`'s limit, not from the workflow.
 
 ## D12: Rendering decisions.md
 **Question:** Is `decisions.md` rendered by code or written by the model?
 **Depends on:** D11
 **Firmness:** Preference
 **Options considered:** A `qrspi_write_decisions` tool rendered by code; the model writes the file.
-**Chosen:** The model writes it in the basic workflow. `qrspi_write_decisions` arrives with `qrspi_ask`.
-**Rationale:** Guarantees the format downstream phases parse. Would change if the schema makes revisions awkward.
+**Chosen:** The model writes it. Without the picker there are no structured answers for code to render.
+**Rationale:** Would change if downstream phases start misreading the file's format.
 
 ## D13: Research coverage
 **Question:** How does research cover its focus areas?
@@ -140,7 +140,7 @@ Date: 2026-12-17
 **Depends on:** D14
 **Firmness:** Preference
 **Options considered:** In-process `createAgentSession`; a `pi` subprocess.
-**Chosen:** In-process `createAgentSession` with an in-memory session, read-only tools and the session's model, falling back to a `pi --mode json` subprocess if in-process creation fails.
+**Chosen:** In-process `createAgentSession` with an in-memory session, read-only tools (`read`, `grep`, `find`, `ls`) and the session's model. The diff goes in the prompt, since the reviewer has no shell. Each review is posted to the phase session as a displayed `qrspi-review` message carrying its cost. The subprocess fallback wasn't needed: in-process creation worked over RPC.
 **Rationale:** Isolation is for reviewer independence, not models. Would change only through the spike.
 
 ## D16: Review roles
@@ -148,15 +148,15 @@ Date: 2026-12-17
 **Depends on:** D15
 **Firmness:** Preference
 **Options considered:** Per-task, phase and final reviews; phase and final reviews; a final review only.
-**Chosen:** No review in the basic workflow. The implement layer adds one phase review (spec compliance across the phase's tasks, qrspi's `code-review` checklist, a simplification rubric) and one final whole-diff review.
-**Rationale:** Measures what reviews add on top of the basic workflow. Would revisit if phase reviews find scope creep a per-task review would have caught earlier.
+**Chosen:** One review after each phase commit except the last, and one final whole-diff review that stands in for the last phase's (they would cover the same code). Each review checks spec compliance, qrspi's `code-review` checklist and simplification. At most three reviews per range; a fix that turns the tests red is reverted to a snapshot. Findings still open after three reviews are recorded in `reviews.md` and the PR body, and don't block.
+**Rationale:** Measures what reviews add on top of the basic workflow. Blocking a finished, green implementation on review findings would stall the run for a human anyway; the PR review is where they get settled.
 
 ## D17: Task verification
 **Question:** Who verifies a task passed?
 **Depends on:** D14
 **Firmness:** Preference
 **Options considered:** The extension runs the Test; the implementer reports.
-**Chosen:** The implementer runs it in the basic workflow; the implement layer has the extension run each task's Test with `bash -lc` and use the exit code.
+**Chosen:** The implementer runs it in the basic workflow; the implement layer has the extension run each task's Test with `bash -c` and use the exit code.
 **Rationale:** Comparing the two shows how often a reported pass was not a pass.
 
 ## D18: Pull request step

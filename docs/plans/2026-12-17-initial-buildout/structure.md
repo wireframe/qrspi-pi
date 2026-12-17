@@ -30,10 +30,10 @@ There are no subagents, reviews or model switches. The phase's eval cases are po
 **Depends on:** Phase 2
 **Verification:** `npm test` (gate logic, Deferred-pick recording, dialog rules in the scripted user); `npm run evals -- --label iteration-3`; compare with iteration 2. **Keep** if no case's pass rate drops and `chain-greeting` turns or cost go down. Otherwise rework, or revert to the text gate.
 
-## Phase 4: The qrspi-shaped question picker
-**Goal:** `qrspi_ask` presents each round as dialogs (recommendation marked, "Explain these options", "Something else…") followed by an end-of-round firmness pass (D11). `qrspi_write_decisions` renders `decisions.md` in code (D12). The question prompt drops the markdown round format and the firmness inference rules. New eval cases cover explicit firmness (only the answer marked as a hard requirement records as Firm) and clarification (an "Explain" reply records no decision). The README describes the picker.
+## Phase 4: Simpler question rounds
+**Goal:** The question prompt drops the 4-question cap and the "frontier" vocabulary. A round asks every question the ask test lets through, a follow-up round needs an answer that opened a new question, and the interview stops when no unanswered decision passes the ask test (D11). A question the user's reply leaves unaddressed takes the recommendation as Preference. New eval cases cover silence and the stopping point.
 **Depends on:** Phase 3
-**Verification:** `npm test` (round, firmness pass, decisions renderer); `npm run evals -- --label iteration-4`; compare with iteration 3. **Keep** if the question cases hold, the new firmness case passes and question-phase turns don't rise. Otherwise rework or revert.
+**Verification:** baseline the new cases on the iteration-3 prompt; `npm run evals -- --label iteration-4`; compare with iteration 3. **Keep** if the existing question cases hold, both new cases pass, and question-phase turns don't rise. Otherwise rework or revert.
 
 ## Phase 5: Code-driven implement with verification and reviews
 **Goal:** `/qrspi-implement` becomes an extension loop:

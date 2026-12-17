@@ -11,9 +11,10 @@ export function usageOf(events: RpcEvent[]): Usage {
 }
 
 function assistantCost(event: RpcEvent): number {
-	const message = event.message as { role?: string; usage?: { cost?: { total?: number } } } | undefined;
-	if (event.type !== "message_end" || message?.role !== "assistant") return 0;
-	return message.usage?.cost?.total ?? 0;
+	const message = event.message as { role?: string; usage?: { cost?: { total?: number } }; details?: { cost?: number } } | undefined;
+	if (event.type !== "message_end") return 0;
+	if (message?.role === "custom") return message.details?.cost ?? 0;
+	return message?.role === "assistant" ? (message.usage?.cost?.total ?? 0) : 0;
 }
 
 function round(value: number): number {

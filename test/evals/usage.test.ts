@@ -18,3 +18,8 @@ test("tool calls count tool executions", () => {
 	const events = [{ type: "tool_execution_start", toolName: "bash" }, { type: "tool_execution_end" }, { type: "tool_execution_start", toolName: "write" }];
 	assert.equal(usageOf(events).toolCalls, 2);
 });
+
+test("a displayed custom message's details.cost counts: extensions report their own sessions' cost that way", () => {
+	const events = [{ type: "message_end", message: { role: "custom", customType: "qrspi-review", details: { cost: 0.2 } } }, assistantEnd(0.1)];
+	assert.equal(usageOf(events).cost, 0.3);
+});

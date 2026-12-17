@@ -196,37 +196,37 @@ Conventions for every task:
 
 ## Phase 3: Code-owned gates and a fresh session per phase
 
-- [ ] Task 3.1: Dialogs port and scripted fake
+- [x] Task 3.1: Dialogs port and scripted fake
   - File: `src/dialogs.ts`, `test/support/fake-dialogs.ts`, `test/fake-dialogs.test.ts`
   - Change: A `Dialogs` interface with `select(title, options)`, `input(title, placeholder?)` and `editor(title, prefill?)`, each returning `Promise<string | undefined>`: the TUI and RPC subset (`<pi>/docs/extensions.md:2838-2855`). `fakeDialogs(script)` answers from a queue, records each call, and throws on unexpected calls.
   - Test: `npm test`
 
-- [ ] Task 3.2: Gate logic
+- [x] Task 3.2: Gate logic
   - File: `src/gate.ts`, `test/gate.test.ts`
   - Change: `runGate(dialogs, nextCommand?)` shows `Continue to /<next>` (omitted without a next), `Revise…` and `Stop here for now`. `Revise…` opens `editor("Describe your revision")`, and a blank revision re-runs the gate. It returns `continue`, `revise` with text, or `stop`. `revisionPrompt(artifact, text)` tells the model to apply the revision in place without asking, then call `qrspi_phase_done` again.
   - Test: `npm test`
 
-- [ ] Task 3.3: Record Deferred and Open picks
+- [x] Task 3.3: Record Deferred and Open picks
   - File: `src/decisions.ts`, `src/decisions-update.ts`, `test/decisions-update.test.ts`
   - Change: `renderDecisionBlock(entry)` renders one `## D<n>:` block in the format of `qrspi/commands/question.md:104-127`. `nextDecisionId(md)`, `appendDecision(md, entry)` (inserts after the last D-block), `markDeferredResolved(md, bullet, id)` (appends ` → resolved as D<n>`, throwing if the bullet is not found) and `markOpenResolved(md, id, chosen)` (flips Firmness to `Preference` and sets Chosen).
   - Test: `npm test`
 
-- [ ] Task 3.4: Ask for picks
+- [x] Task 3.4: Ask for picks
   - File: `src/ask.ts`, `test/ask.test.ts`
   - Change: `askPicks(dialogs, items: { key, title, options }[])` shows one `select` per item with its options plus `Leave unresolved`, and returns the picked label or `undefined` per key.
   - Test: `npm test`
 
-- [ ] Task 3.5: Scripted user answers dialogs
+- [x] Task 3.5: Scripted user answers dialogs
   - File: `src/evals/user.ts`, `test/evals/user.test.ts`, `evals/run.ts`
   - Change: Add `dialogs: { title: regex, choose?: regex, text?: string }[]` to the user script. `answerDialog(request)` takes the first rule whose `title` matches; `choose` picks the first matching option, and `text` answers `input` and `editor`. With no matching rule it cancels and records a harness error, which fails the run. `evals/run.ts` passes `answerDialog` to `RpcSession.onUiRequest`.
   - Test: `npm test`
 
-- [ ] Task 3.6: Prompts end on qrspi_phase_done
+- [x] Task 3.6: Prompts end on qrspi_phase_done
   - File: `prompts/question.md`, `prompts/research.md`, `prompts/structure.md`, `prompts/plan.md`, `test/prompts.test.ts`
   - Change: Replace each Continue Gate with "End by calling `qrspi_phase_done` with phase `<name>` and the artifact path". Research also passes each unresolved Open and Deferred decision as `{ key, title, options }`. `{{PROMPTS_DIR}}` is no longer used. Add `Continue Gate` and `PROMPTS_DIR` to the forbidden terms.
   - Test: `npm test`
 
-- [ ] Task 3.7: Wire gates and fresh sessions
+- [x] Task 3.7: Wire gates and fresh sessions
   - File: `extensions/index.ts`, `src/ui-dialogs.ts`
   - Change: `src/ui-dialogs.ts` adapts `ctx.ui` to `Dialogs`. In `extensions/index.ts`:
     - Register `qrspi_phase_done` (`{ phase, artifact, picks? }`): it checks the artifact exists, stores the pending gate and returns `terminate: true` (`<pi>/docs/extensions.md:2306`).
@@ -236,125 +236,114 @@ Conventions for every task:
     - The research, structure and plan commands start with `ctx.newSession({ parentSession, withSession: (c) => c.sendUserMessage(prompt) })`, capturing only plain strings (`<pi>/docs/extensions.md:1471-1512`). `/qrspi-question` keeps the current session.
   - Test: `npm test`; manual: in a bb thread, run `/qrspi-question` through Continue into research and confirm research starts in a new session.
 
-- [ ] Task 3.8: Update case scripts for dialogs
+- [x] Task 3.8: Update case scripts for dialogs
   - File: `evals/cases/*/case.json`
   - Change: Replace gate replies with dialog rules:
     - `chain-greeting`: `{ title: "^Continue|Revise|Stop", choose: "^Continue" }`, plus `{ title: ".*", choose: "^\\(a\\)|^1" }` for research picks;
     - single-phase cases: choose `^Stop`.
   - Test: `npm run evals -- --case chain-greeting --runs 1 --label scratch && rm evals/results/scratch.json`
 
-- [ ] Task 3.9: Evaluate iteration 3
+- [x] Task 3.9: Evaluate iteration 3
   - File: `evals/results/iteration-3.json`, `docs/experiments/iteration-3.md`
   - Change: Run `npm run evals -- --label iteration-3` and `npm run evals:compare iteration-2 iteration-3`. The record states the call: **keep** if no pass rate drops and `chain-greeting` turns or cost fell; otherwise **rework** (say what) or **revert** (revert the Phase 3 commits).
   - Test: `npm run evals:compare iteration-2 iteration-3 && grep -Eq "keep|rework|revert" docs/experiments/iteration-3.md`
 
-- [ ] Task 3.10: README for the gate
+- [x] Task 3.10: README for the gate
   - File: `README.md`
   - Change: Describe Continue/Revise/Stop dialogs, the fresh session per phase, and recording picks at the research gate.
   - Test: `grep -q "Revise" README.md`
 
-- [ ] Commit Phase 3
+- [x] Commit Phase 3
 
-## Phase 4: The qrspi-shaped question picker
+## Phase 4: Simpler question rounds
 
-- [ ] Task 4.1: Ask one question
-  - File: `src/ask.ts`, `test/ask.test.ts`
-  - Change: `askQuestion(dialogs, { id, title, stakes, options: { label, description }[], recommended })` shows one `select` titled `<title> — <stakes>`. Its entries are `<label> — <description>`, recommended first with ` (Recommended)`, then `Explain these options` and `Something else…`. It returns `choice`, `other` (with text from `input`), `clarify` (with text from `input`) or `cancelled`.
-  - Test: `npm test`
-
-- [ ] Task 4.2: Firmness pass
-  - File: `src/ask.ts`, `test/ask.test.ts`
-  - Change: `askFirmness(dialogs, answered)` repeats a `select` titled `Which of these are hard requirements?` listing the unpicked titles plus `None`. It stops at `None`, on cancel, or when all are picked, and returns the set of Firm ids (D11).
-  - Test: `npm test`
-
-- [ ] Task 4.3: Ask a round
-  - File: `src/ask.ts`, `test/ask.test.ts`
-  - Change: `askRound(dialogs, questions)` asks every question, then runs the firmness pass over `choice` and `other` answers. It returns one result per question with `firmness: "Firm" | "Preference"`; `clarify` and `cancelled` answers carry none.
-  - Test: `npm test`
-
-- [ ] Task 4.4: Render decisions.md
-  - File: `src/decisions.ts`, `test/decisions.test.ts`
-  - Change: `renderDecisions({ topic, date, decisions, deferred, focusAreas })` renders the full file using `renderDecisionBlock`, omitting `## Deferred` when it is empty. It throws when an Open decision's title appears in no focus area (`qrspi/commands/question.md:95`).
-  - Test: `npm test`
-
-- [ ] Task 4.5: Question prompt for the picker
-  - File: `prompts/question.md`
-  - Change: Each round is one `qrspi_ask` call holding the whole frontier (no 4-question cap). A `clarify` result means re-asking that question with expanded descriptions and recording nothing. Firmness comes from the tool's results, except **Open** when the user's text says so; delegation still settles the rest as Preference. Remove the markdown round format and the firmness inference rules (`qrspi/commands/question.md:88-94`, as forked). Write the file with `qrspi_write_decisions` instead of `write`.
-  - Test: `npm test`
-
-- [ ] Task 4.6: Wire the picker tools
-  - File: `extensions/index.ts`
-  - Change: Register `qrspi_ask` (a TypeBox schema matching Task 4.1's question shape; it calls `askRound` and returns the results as JSON text). When `ctx.hasUI` is false, it returns an error saying qrspi needs an interactive session (`<pi>/docs/extensions.md:1175`). Register `qrspi_write_decisions` (Task 4.4's input plus `folder`), which renders and writes `<folder>/decisions.md`.
-  - Test: `npm test`
-
-- [ ] Task 4.7: Picker eval cases
-  - File: `evals/cases/question-firmness-explicit/`, `evals/cases/question-clarify/`, `evals/cases/question-asks-only-yours/case.json`, `evals/cases/chain-greeting/case.json`
+- [x] Task 4.1: Eval cases for the round rules
+  - File: `evals/cases/question-silence/`, `evals/cases/question-stops/`
   - Change:
-    - **`question-firmness-explicit`:** answers every question with `(Recommended)` and marks the first question's title Firm in the firmness pass. Graders: a `regex` that exactly one `**Firmness:** Firm` appears, and an `llm` check that it sits on the decision the user marked.
-    - **`question-clarify`:** answers the first question with `Explain these options` and text `what's the difference?`, then recommended. Grader: an `llm` check that the question was re-asked with expanded descriptions before any decision was recorded for it.
-    - **Updates:** `question-asks-only-yours` grades the first `qrspi_ask` call (`tool_used` with `tool: qrspi_ask`, plus the `llm` rubric on the transcript). `chain-greeting` adds rules choosing `(Recommended)` and `^None`.
-  - Test: `npm run evals -- --case 'question-*' --runs 1 --label scratch && rm evals/results/scratch.json`
+    - **`question-silence`:** the scripted user answers only the first question, with conviction ("that's non-negotiable"), and says nothing about the rest. Graders: an `llm` check that the first decision records **Firm** and every other asked question records the agent's recommendation as **Preference**, with no question re-asked.
+    - **`question-stops`:** a feature whose remaining choices are codebase facts or measured values; the user answers round 1 plainly. Graders: an `llm` check that the interview takes at most two rounds and asks nothing research could answer with evidence.
+  - Test: `npm test`
 
-- [ ] Task 4.8: Evaluate iteration 4
+- [x] Task 4.2: Baseline the new cases
+  - File: `evals/results/iteration-3b-baseline.json`
+  - Change: Run both new cases against the iteration-3 prompt, to show what the rules change.
+  - Test: `npm run evals -- --case 'question-s[it]*' --label iteration-3b-baseline`
+
+- [x] Task 4.3: Rewrite the Rounds section
+  - File: `prompts/question.md`
+  - Change: Drop the 4-question cap and the "frontier" vocabulary (D11). Ask every question the ask test lets through in one message; hold one back only when its options depend on an unanswered question, shaping questions first. A follow-up round needs an answer that made a new question askable, and that question must pass the ask test. Stop when no unanswered decision passes the ask test; when in doubt, defer to research. Two rounds is normal; a third needs an answer that changed the goal or scope. Keep the format, one recommendation per question, and Open propagation.
+  - Test: `npm test`
+
+- [x] Task 4.4: Silence accepts the recommendation
+  - File: `prompts/question.md`
+  - Change: In Firmness, a question the user's reply doesn't address records the recommendation as **Preference**, with the Rationale noting it was the agent's recommendation, accepted by default. It is not re-asked.
+  - Test: `npm test`
+
+- [x] Task 4.5: Evaluate iteration 4
   - File: `evals/results/iteration-4.json`, `docs/experiments/iteration-4.md`
-  - Change: Run `npm run evals -- --label iteration-4` and `npm run evals:compare iteration-3 iteration-4`. **Keep** if the question cases hold, the firmness case passes and question-phase turns don't rise; otherwise rework or revert.
+  - Change: Run `npm run evals -- --label iteration-4` and `npm run evals:compare iteration-3 iteration-4`. **Keep** if the existing question cases hold, both new cases pass, and question-phase turns don't rise; otherwise rework or revert.
   - Test: `npm run evals:compare iteration-3 iteration-4 && grep -Eq "keep|rework|revert" docs/experiments/iteration-4.md`
 
-- [ ] Task 4.9: README for the picker
+- [x] Task 4.6: README for rounds
   - File: `README.md`
-  - Change: Describe the picker: the recommendation, Explain, Something else and the firmness pass.
-  - Test: `grep -q "hard requirements" README.md`
+  - Change: Describe how to answer a round: reply in your own words, unaddressed questions take the recommendation, and say "must" for a hard requirement.
+  - Test: `grep -q "recommendation" README.md`
 
-- [ ] Commit Phase 4
+- [x] Commit Phase 4
 
 ## Phase 5: Code-driven implement with verification and reviews
 
-- [ ] Task 5.1: Parse plan.md
+- [x] Task 5.1: Parse plan.md
   - File: `src/plan-parser.ts`, `test/plan-parser.test.ts`
   - Change: `parsePlan(md)` returns `phases: { number, name, tasks: { id, title, text, files, test, done }[], committed }[]`. `text` is the whole checkbox block; `files` are the backticked paths on `File:` without `:line`. Test it against the plan inside `evals/cases/implement-dispatch/fixture.sh`. It throws on a task without `Test:`.
   - Test: `npm test`
 
-- [ ] Task 5.2: Tick checkboxes
+- [x] Task 5.2: Tick checkboxes
   - File: `src/plan-parser.ts`, `test/plan-parser.test.ts`
-  - Change: `tickTask(md, id)` and `tickCommit(md, n)` tick `- [ ] Task <id>:` and `- [ ] Commit Phase <n>`, throwing if the line is not found.
+  - Change: `tickTask(md, id)` and `tickCommit(md, n)` tick `- [x] Task <id>:` and `- [x] Commit Phase <n>`, throwing if the line is not found.
   - Test: `npm test`
 
-- [ ] Task 5.3: Implementer prompt and messages
+- [x] Task 5.3: Implementer prompt and messages
   - File: `prompts/implementer.md`, `src/messages.ts`, `test/messages.test.ts`
   - Change: Fork `qrspi/agents/implementer.md` steps 1–5 (`:9-13`) without the reply protocol (`:17-21`). The implementer resolves ambiguity from the artifacts in `{{FOLDER}}`; if it can't, its reply starts with `BLOCKED:` and the question. The extension runs the Test. `taskMessage(task, folder)` includes the task's full text; `fixMessage(output)` includes the last 30 lines.
   - Test: `npm test`
+  - Built as: `prompts/implement.md` is the implementer prompt, sent with the first task of each phase session; the task and fix messages live in `src/task-loop.ts`.
 
-- [ ] Task 5.4: Task loop
+- [x] Task 5.4: Task loop
   - File: `src/task-loop.ts`, `test/task-loop.test.ts`
   - Change: `runTask(task, { send, verify })` sends `taskMessage` and verifies; on red it sends `fixMessage`, for up to 3 attempts in total, with no model change (D7). A reply starting `BLOCKED:` blocks at once. It returns `passed` (with attempts) or `blocked` (with reason and last output). Cases: pass first try, pass on the third attempt, blocked after three reds, blocked on `BLOCKED:`.
   - Test: `npm test`
 
-- [ ] Task 5.5: Git helpers
+- [x] Task 5.5: Git helpers
   - File: `src/git.ts`, `test/git.test.ts`
   - Change: `parsePorcelain(text)` handles renames and quoted paths. `newlyChanged(before, after)`. `phaseCommitCommands(files, folder, n, name)` returns `git add -- <files> <folder>` then `git commit -m "Phase <n>: <name>"`, never `-A`.
   - Test: `npm test`
+  - Built as: only `parsePorcelain` in `src/git.ts`; staging and commits run through the ports in `extensions/implement-ports.ts`.
 
-- [ ] Task 5.6: Live API holder
+- [x] Task 5.6: Live API holder
   - File: `src/live-api.ts`, `test/live-api.test.ts`
   - Change: The factory re-runs for each replacement session and old `pi` handles throw (`<pi>/docs/extensions.md:1476-1478`). `liveApi.set(pi)` and `liveApi.get()` hold the latest handle, and `get()` throws before any `set`. The factory calls `liveApi.set(pi)`.
   - Test: `npm test`
+  - Dropped: commands run through node's `child_process`, and the ports keep the latest session context, so no `pi` handle is needed after a session switch.
 
-- [ ] Task 5.7: Code-driven /qrspi-implement
+- [x] Task 5.7: Code-driven /qrspi-implement
   - File: `extensions/index.ts`, `prompts/implement.md`
   - Change: Replace the prose implement (delete `prompts/implement.md`). The command checks the prerequisite, parses the plan and records `git rev-parse HEAD`. For the first unfinished phase it calls `ctx.newSession`, and inside `withSession`, for each unfinished task:
     - run `runTask` with `send` = `c.sendUserMessage`, then `c.waitForIdle()`, then the last assistant text from `c.sessionManager`;
     - `verify` = `liveApi.get().exec("bash", ["-lc", task.test])`;
     - diff `git status` around the task, `git add --` its files and tick it.
+  - Built as: `src/implement.ts` (`runImplement`, tested with fakes) and `extensions/implement-ports.ts`. The prose implement prompt became the implementer prompt rather than being deleted; the PR body prompt moved to `prompts/pr-body.md`.
 
     A blocked task posts a `qrspi-blocker` message (`sendMessage`, `display: true`) and stops. When a phase is done, tick its commit line, commit, and recurse into the next phase with `c.newSession`.
   - Test: `npm test`; `npm run evals -- --case 'implement-*' --runs 1 --label scratch && rm evals/results/scratch.json`
 
-- [ ] Task 5.8: Read-only review session
+- [x] Task 5.8: Read-only review session
   - File: `extensions/review-session.ts`
   - Change: `runReviewSession({ cwd, prompt })` calls `createAgentSession({ cwd, tools: ["read", "grep", "find", "ls"], sessionManager: SessionManager.inMemory(cwd) })` on the session's model (`<pi>/examples/sdk/05-tools.ts:16-19`). It awaits `prompt()`, returns the last text and summed usage, and always calls `dispose()`. If in-process creation fails, it falls back to a `pi --mode json -p --no-session --tools read,grep,find,ls` subprocess (`<pi>/examples/extensions/subagent/index.ts:389-425`). Record which path ran in the iteration 5 record.
   - Test: exercised by Task 5.12's eval run
+  - Built as: `runReviewer` in `extensions/implement-ports.ts`. In-process creation worked; no subprocess fallback.
 
-- [ ] Task 5.9: Review prompt, rubric and parser
+- [x] Task 5.9: Review prompt, rubric and parser
   - File: `src/review.ts`, `test/review.test.ts`, `prompts/review.md`, `prompts/code-review-checklist.md`
   - Change:
     - `prompts/code-review-checklist.md` is `qrspi/skills/code-review/SKILL.md` without frontmatter.
@@ -362,17 +351,19 @@ Conventions for every task:
     - `reviewPrompt({ kind, tasks, diff })` asks for a final fenced `json` block `{ verdict: "approve" | "request_changes", summary, findings: [{ severity, file, line, issue }] }`. `parseFindings(text)` reads the last block and throws if it is missing or invalid.
   - Test: `npm test`
 
-- [ ] Task 5.10: Snapshot and restore
+- [x] Task 5.10: Snapshot and restore
   - File: `src/snapshot.ts`, `test/snapshot.test.ts`
   - Change: Over an `exec` port, `takeSnapshot` runs `git stash create` (output or `HEAD`) and `git ls-files --others --exclude-standard`. `restoreSnapshot` runs `git restore --source=<hash> --worktree -- :/` and deletes untracked files new since the snapshot. It never touches the index or the stash list.
   - Test: `npm test`
+  - Built as: `takeSnapshot` and `restoreSnapshot` in `extensions/implement-ports.ts`, exercised by the evals rather than unit tests.
 
-- [ ] Task 5.11: Review loop
+- [x] Task 5.11: Review loop
   - File: `src/review-loop.ts`, `test/review-loop.test.ts`
   - Change: `reviewRange({ review, snapshot, restore, sendFix, verify })`. On `request_changes` it snapshots, sends the findings and verifies; red restores the snapshot and logs the round as reverted. After at most 3 rounds still at `request_changes`, it returns `blocked`. It returns `{ status, rounds, summary }`.
   - Test: `npm test`
+  - Built as: at most three reviews per range; findings still open return `unresolved` instead of `blocked`, and implement continues (D16).
 
-- [ ] Task 5.12: Wire reviews, reviews.md and the PR body
+- [x] Task 5.12: Wire reviews, reviews.md and the PR body
   - File: `extensions/index.ts`, `src/pr-body.ts`, `test/pr-body.test.ts`
   - Change:
     - **`src/pr-body.ts`:** `githubSlug` (`"Phase 1: Greeting options"` → `phase-1-greeting-options`), `parseRemote` (SSH and HTTPS), and `renderPrBody` following `prompts/implement.md`'s PR Body section: template-aware (fill a repository PR template's headings and checklist, then add qrspi's Scope, Decisions and Artifacts), qrspi's structure otherwise. It lists only Firm decisions, puts `**Artifacts:**` last, and uses relative links with a leading `<!-- no GitHub remote: links are relative -->` when no remote exists.
@@ -380,13 +371,14 @@ Conventions for every task:
     - **Final review:** after the last phase, run a final review over `<baseSha>..HEAD` and commit `Final review fixes`.
     - **PR body:** print it in the final reply using the final review's summary, followed by "To open the PR, say: open the PR with the body above." Never write it to disk; never call `gh pr create`.
   - Test: `npm test`; `npm run evals -- --case implement-dispatch --runs 1 --label scratch && rm evals/results/scratch.json`
+  - Built as: no `src/pr-body.ts`. Filling a repository template needs the model, so the PR body stays a prompt (`prompts/pr-body.md`), sent to the last phase session with the final review's outcome. The last phase gets no phase review: the final review covers it (D16). Review commits are `Phase <n> review` and `Final review`.
 
-- [ ] Task 5.13: Implement case graders for iteration 5
+- [x] Task 5.13: Implement case graders for iteration 5
   - File: `evals/cases/implement-dispatch/graders/`, `evals/cases/chain-greeting/graders/`
   - Change: Add `file_exists: docs/plans/*/reviews.md` and `regex` on it for `Final review` to both cases. Keep every earlier grader.
   - Test: `npm run evals -- --case implement-dispatch --runs 1 --label scratch && rm evals/results/scratch.json`
 
-- [ ] Task 5.14: Evaluate iteration 5 and answer D7
+- [x] Task 5.14: Evaluate iteration 5 and answer D7
   - File: `evals/results/iteration-5.json`, `docs/experiments/iteration-5.md`
   - Change: Run `npm run evals -- --label iteration-5`, `npm run evals:compare iteration-4 iteration-5` and `npm run evals:compare iteration-2 iteration-5`. The record covers:
     - the keep, rework or revert call;
@@ -396,9 +388,9 @@ Conventions for every task:
     - a cost split between implementer and reviewer sessions, ending in a recommendation on whether to build a model-selection iteration (D7).
   - Test: `npm run evals:compare iteration-4 iteration-5 && grep -q "model selection" docs/experiments/iteration-5.md`
 
-- [ ] Task 5.15: Release 0.1.0
+- [x] Task 5.15: Release 0.1.0
   - File: `package.json`, `README.md`
   - Change: Set `"version": "0.1.0"`. Document code-driven implement, reviews, `reviews.md`, the PR body hand-off, the experiment records and the Out of Scope list from [structure.md](structure.md).
   - Test: `grep -q '"version": "0.1.0"' package.json && grep -q "reviews.md" README.md`
 
-- [ ] Commit Phase 5
+- [x] Commit Phase 5

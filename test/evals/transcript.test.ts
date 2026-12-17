@@ -45,3 +45,13 @@ test("renders the answer given to a dialog", () => {
 	const turns = [{ userMessage: "go", events: [{ type: "dialog_answer", title: "Pick", answer: { value: "B" } }, { type: "dialog_answer", title: "Other", answer: { cancelled: true } }] }];
 	assert.deepEqual(renderTranscript(turns).split("\n").slice(1), ["  → B", "  → (cancelled)"]);
 });
+
+test("displayed custom messages render with their type", () => {
+	const reviewTurns = [{ userMessage: "/qrspi-implement x", events: [{ type: "message_end", message: { role: "custom", customType: "qrspi-review", display: true, content: "**Phase 1 review:** approve. Clean." } }] }];
+	assert.equal(renderTranscript(reviewTurns).split("\n")[1], "[qrspi-review] **Phase 1 review:** approve. Clean.");
+});
+
+test("notifications render with their message", () => {
+	const notifyTurns = [{ userMessage: "/qrspi-implement x", events: [{ type: "extension_ui_request", id: "1", method: "notify", message: "qrspi-implement failed: Task 1.5 has no Test line" }] }];
+	assert.equal(renderTranscript(notifyTurns).split("\n")[1], "[notify] qrspi-implement failed: Task 1.5 has no Test line");
+});

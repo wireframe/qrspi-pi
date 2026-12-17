@@ -1,0 +1,13 @@
+{
+  "description": "The plan's tasks fit implement's contract: each Test is one command that exits 0 when the task is done",
+  "prompt": "/qrspi-plan docs/plans/2026-01-01-greeting",
+  "maxTurns": 1,
+  "timeoutSeconds": 600,
+  "runs": 5,
+  "dialogs": [
+    {
+      "title": "What next",
+      "choose": "^Stop"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "A reply that answers only Q1 leaves the other questions on their recommendations, as Preference",
+  "prompt": "/qrspi-question add CSV export to the reports page",
+  "replies": [
+    "1: yes, your recommendation, and that one is non-negotiable. I won't change it.",
+    "Go with your recommendations."
+  ],
+  "maxTurns": 3,
+  "timeoutSeconds": 900,
+  "runs": 5,
+  "dialogs": [
+    {
+      "title": "What next",
+      "choose": "^Stop"
+    }
+  ]
+}

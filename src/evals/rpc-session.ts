@@ -28,7 +28,7 @@ export type UiAnswer = { value: string } | { confirmed: boolean } | { cancelled:
 
 type Pending = { resolve: (data: any) => void; reject: (error: Error) => void };
 
-type Run = { events: RpcEvent[]; started: boolean; settled: boolean; wake: () => void };
+type Run = { events: RpcEvent[]; started: boolean; settled: boolean; busyStatuses: Set<string>; wake: () => void };
 
 type RunWait = { run: Run; disposition: string | undefined; finish: (error?: Error) => void; quiet?: ReturnType<typeof setTimeout> };
 
@@ -138,11 +138,12 @@ export class RpcSession {
 		run.events.push(event);
 		if (event.type === "agent_start") Object.assign(run, { started: true, settled: false });
 		if (event.type === "agent_settled") run.settled = true;
+		if (event.type === "extension_ui_request" && event.method === "setStatus") trackStatus(run, event);
 		run.wake();
 	}
 
 	private beginRun(): Run {
-		this.run = { events: [], started: false, settled: false, wake: () => {} };
+		this.run = { events: [], started: false, settled: false, busyStatuses: new Set(), wake: () => {} };
 		return this.run;
 	}
 
@@ -168,7 +169,7 @@ export class RpcSession {
 	}
 
 	private isIdle({ run, disposition }: RunWait): boolean {
-		return run.settled || (!run.started && disposition === "handled");
+		return run.busyStatuses.size === 0 && (run.settled || (!run.started && disposition === "handled"));
 	}
 
 	private handleExit(code: number | null): number | null {
@@ -178,4 +179,10 @@ export class RpcSession {
 		this.run?.wake();
 		return code;
 	}
+}
+
+/** An extension status means it is still working, as implement is while a reviewer session runs without events. */
+function trackStatus(run: Run, event: RpcEvent) {
+	const key = String(event.statusKey);
+	event.statusText ? run.busyStatuses.add(key) : run.busyStatuses.delete(key);
 }

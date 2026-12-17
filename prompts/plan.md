@@ -11,10 +11,11 @@ Create a detailed implementation plan with bite-sized tasks (2-5 minutes each) g
 ## Rules
 
 - Group tasks by phase from the structure artifact.
-- Each task must have: exact file paths, what to change, how to verify.
+- Each task must have: exact file paths, what to change, and a `Test:` command.
+- **Each task is one red-to-green step, checked by its `Test:` command.** `/qrspi-implement` runs the task's `Test:` itself and counts the task done only when it exits 0. So the `Test:` line holds exactly one shell command and nothing after it (no expected output, no "→ prints…"), and that command exits 0 once the task is done. Writing the failing test first belongs inside the task's Change ("add this assertion first, watch it fail, then implement"), never in a task of its own: a task whose Test is expected to fail can never pass. Fold manual checks into a Test command too.
 - Include `file:line` references from the research artifact.
-- Follow TDD: for each feature task, write the failing test first, then implement.
-- Include commit steps at natural boundaries.
+- Follow TDD: for each feature task, write the failing test first, then implement, within the task.
+- End each phase with its `- [ ] Commit Phase <n>` line and add no other commit steps: qrspi commits each phase there.
 - Plan must use a bite-sized, phase-grouped checkbox task format executable by `/qrspi-implement`.
 - No open questions allowed — if something is unclear, resolve it now by reading code.
 - **Weight effort by firmness.** Don't spend heavy task breakdown on a phase driven by a `Preference` or `Open` decision — keep it minimal and flag it for confirmation before expanding. Reserve full detail for `Firm` decisions.
@@ -45,7 +46,7 @@ Structure: [structure.md](structure.md)
 - [ ] Task 1.1: <description>
   - File: `src/path/file.ts:42`
   - Change: <specific change to make>
-  - Test: <exact command to verify>
+  - Test: <one shell command that exits 0 once this task is done>
 
 - [ ] Task 1.2: ...
 
@@ -60,13 +61,8 @@ Structure: [structure.md](structure.md)
 
 The plan is usually too long to dump inline. Print an outline instead: the Goal/Architecture/Tech Stack lines, then each phase's name and task count (e.g. `Phase 1: Auth setup — 5 tasks`) — not the task-by-task body. Tell the user the file path (`{{FOLDER}}/plan.md`) to read the full detail.
 
-Run the Continue Gate below.
+Finish the phase (below).
 
-## Continue Gate
+## Finish
 
-Ask in plain text, presenting exactly these 2 numbered options, then end the turn and wait:
-
-1. **Continue to `/qrspi-implement`** (recommended, default) — no changes needed. When the user picks it, immediately continue in this same turn: read `{{PROMPTS_DIR}}/implement.md` and follow its instructions. Its placeholders in double curly braces stand for this plans folder (`{{FOLDER}}`) and the prompts directory (`{{PROMPTS_DIR}}`). Do not wait for the user to type the command themselves.
-2. **Stop here for now** — acknowledge and end the turn.
-
-If the user answers with anything besides a clear continue or stop, treat the typed text as the revision — unless it's blank or whitespace-only, in which case re-run this gate unchanged. Otherwise, apply it as an edit to `plan.md` in place (do not ask before saving), re-print the updated outline, then run this gate again.
+First print what this phase prints (the plan outline) as reply text: the user reads it to decide whether to continue or revise. Then end the phase by calling `qrspi_phase_done` with phase `plan` and artifact `{{FOLDER}}/plan.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.

@@ -6,14 +6,15 @@ import { phasePrompt } from "../src/phase-prompt.ts";
 import { PHASES } from "../src/phases.ts";
 
 const promptsDir = fileURLToPath(new URL("../prompts/", import.meta.url));
-const claudeCodeTerms = ["AskUserQuestion", "CLAUDE_PLUGIN_ROOT", "SendMessage", "subagent_type", "$ARGUMENTS", "/qrspi:", "Glob tool", "Explore agent", "For Claude"];
+const claudeCodeTerms = ["AskUserQuestion", "CLAUDE_PLUGIN_ROOT", "SendMessage", "subagent_type", "$ARGUMENTS", "/qrspi:", "Glob tool", "Explore agent", "For Claude", "Continue Gate", "PROMPTS_DIR"];
 
 function prompts(): string[] {
 	return readdirSync(promptsDir).filter((name) => name.endsWith(".md"));
 }
 
-test("every phase has a prompt", () => {
-	assert.deepEqual(prompts().sort(), PHASES.map((phase) => `${phase.name}.md`).sort());
+test("every phase has a prompt, and implement has its PR body and review prompts", () => {
+	const implementPrompts = ["pr-body.md", "review.md", "code-review-checklist.md"];
+	assert.deepEqual(prompts().sort(), [...PHASES.map((phase) => `${phase.name}.md`), ...implementPrompts].sort());
 });
 
 for (const term of claudeCodeTerms) {
@@ -27,5 +28,12 @@ for (const phase of PHASES) {
 	test(`the ${phase.name} prompt expands with exactly the variables its command passes`, () => {
 		const expanded = phasePrompt(phase, { promptsDir, folder: "docs/plans/x", topic: "add caching" });
 		assert.doesNotMatch(expanded, /\{\{/);
+	});
+}
+
+for (const phase of PHASES.filter((candidate) => candidate.name !== "implement")) {
+	test(`the ${phase.name} prompt ends by calling qrspi_phase_done for its phase`, () => {
+		const prompt = readFileSync(`${promptsDir}${phase.name}.md`, "utf8");
+		assert.match(prompt, new RegExp(`qrspi_phase_done\\\` with phase \\\`${phase.name}\\\``));
 	});
 }
