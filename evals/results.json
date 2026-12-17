@@ -1,8 +1,9 @@
 {
-  "label": "iteration-6",
-  "date": "2026-12-17T21:57:28.019Z",
   "cases": {
     "chain-greeting": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 3,
       "graders": {
         "artifacts": 1,
@@ -20,6 +21,9 @@
       "errorRuns": 0
     },
     "implement-dispatch": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 3,
       "graders": {
         "clean-tree": 1,
@@ -38,6 +42,9 @@
       "errorRuns": 0
     },
     "implement-escalation": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 3,
       "graders": {
         "acceptance-untouched": 1,
@@ -51,6 +58,9 @@
       "errorRuns": 0
     },
     "implement-pr-template": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 3,
       "graders": {
         "body-ready": 1,
@@ -68,6 +78,9 @@
       "errorRuns": 0
     },
     "implement-resume": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 3,
       "graders": {
         "all-ticked": 1,
@@ -82,6 +95,9 @@
       "errorRuns": 0
     },
     "plan-executable": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 5,
       "graders": {
         "every-task-has-a-test": 1,
@@ -94,6 +110,9 @@
       "errorRuns": 0
     },
     "question-asks-only-yours": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 5,
       "graders": {
         "only-user-decisions": 1
@@ -105,6 +124,9 @@
       "errorRuns": 0
     },
     "question-decisions-output": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 5,
       "graders": {
         "firmness-and-facts": 1,
@@ -120,6 +142,9 @@
       "errorRuns": 0
     },
     "question-revise": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 5,
       "graders": {
         "gate-twice": 1,
@@ -132,6 +157,9 @@
       "errorRuns": 0
     },
     "question-silence": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 5,
       "graders": {
         "silence-is-preference": 1,
@@ -144,6 +172,9 @@
       "errorRuns": 0
     },
     "question-stops": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 5,
       "graders": {
         "stops-within-two-rounds": 1,
@@ -156,6 +187,9 @@
       "errorRuns": 0
     },
     "research-deferred": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 5,
       "graders": {
         "deferred-handled": 1,
@@ -170,6 +204,9 @@
       "errorRuns": 0
     },
     "structure-no-files": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 5,
       "graders": {
         "no-files-field": 1,
@@ -183,6 +220,9 @@
       "errorRuns": 0
     },
     "structure-vertical-slices": {
+      "date": "2026-12-17T21:57:28.019Z",
+      "pi": "1.8.0",
+      "model": "anthropic/claude-opus-5-5:high",
       "runs": 5,
       "graders": {
         "printed-before-gate": 1,
@@ -195,9 +235,5 @@
       "meanToolCalls": 3.6,
       "errorRuns": 0
     }
-  },
-  "environment": {
-    "pi": "1.8.0",
-    "model": "anthropic/claude-opus-5-5:high"
   }
 }

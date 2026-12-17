@@ -19,7 +19,6 @@
   },
   "scripts": {
     "test": "node --test",
-    "evals": "node evals/run.ts",
-    "evals:compare": "node evals/compare.ts"
+    "evals": "node evals/run.ts"
   }
 }

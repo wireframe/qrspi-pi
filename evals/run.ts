@@ -1,24 +1,27 @@
 /**
- * Runs eval cases headless through `pi --mode rpc` and writes evals/results/<label>.json.
+ * Runs eval cases headless through `pi --mode rpc`, compares them against the committed
+ * evals/results.json, and merges them into the working copy. Exits 1 on a regression.
  *
- *   npm run evals -- --label iteration-1 [--case 'question-*'] [--runs 3] [--jobs 8] [--force]
+ *   npm run evals [-- --case 'question-*'] [--runs 3] [--jobs 8]
  */
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, matchesGlob } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { aggregate, type EvalResults, type RunResult } from "../src/evals/aggregate.ts";
+import { aggregate, mergeResults, type EvalResults, type RunResult } from "../src/evals/aggregate.ts";
 import { loadCase, type EvalCase } from "../src/evals/case.ts";
+import { compareResults } from "../src/evals/compare.ts";
 import { JUDGE_ARGS } from "../src/evals/judge.ts";
 import { runPool } from "../src/evals/pool.ts";
+import { comparisonReport } from "../src/evals/report.ts";
 import { runCase, type CasePorts, type CaseRun } from "../src/evals/run-case.ts";
 import { RpcSession, type ChildPort } from "../src/evals/rpc-session.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const CASES_DIR = join(ROOT, "evals/cases");
-const RESULTS_DIR = join(ROOT, "evals/results");
+const RESULTS_FILE = "evals/results.json";
 const RUNS_DIR = join(ROOT, "evals/runs");
 const EXTENSION = join(ROOT, "extensions/index.ts");
 const JUDGE_TIMEOUT_MS = 5 * 60 * 1000;
@@ -26,10 +29,8 @@ const MAX_STDERR_CHARS = 20_000;
 
 const { values: options } = parseArgs({
 	options: {
-		label: { type: "string" },
 		case: { type: "string", default: "*" },
 		runs: { type: "string" },
-		force: { type: "boolean", default: false },
 		jobs: { type: "string", default: "8" },
 	},
 });
@@ -37,21 +38,12 @@ const { values: options } = parseArgs({
 await main();
 
 async function main() {
-	const label = requireLabel();
-	const resultsPath = join(RESULTS_DIR, `${label}.json`);
-	if (existsSync(resultsPath) && !options.force) fail(`${resultsPath} exists; pass --force to overwrite`);
 	const cases = selectedCases();
 	if (cases.length === 0) fail(`No case matches "${options.case}"`);
-	const environment = { pi: piVersion(), model: "unknown" };
-	const runs = await runAll(cases, label, environment);
-	const results = { ...aggregate(label, new Date().toISOString(), runs), environment };
-	writeResults(resultsPath, results);
-	printSummary(results);
-}
-
-function requireLabel(): string {
-	if (!options.label) fail("Usage: npm run evals -- --label <name> [--case <glob>] [--runs <n>] [--jobs <n>] [--force]");
-	return options.label!;
+	const latest = await runAll(cases);
+	printSummary(latest);
+	saveResults(latest);
+	process.exit(regressedFromCommitted(latest) ? 1 : 0);
 }
 
 function selectedCases(): EvalCase[] {
@@ -61,18 +53,21 @@ function selectedCases(): EvalCase[] {
 		.map((name) => loadCase(join(CASES_DIR, name)));
 }
 
-async function runAll(cases: EvalCase[], label: string, environment: { model: string }): Promise<RunResult[]> {
-	const tasks = cases.flatMap((evalCase) => runNumbers(evalCase).map((n) => () => runOnce(evalCase, n, label, environment)));
-	return runPool(tasks, Number(options.jobs));
+async function runAll(cases: EvalCase[]): Promise<EvalResults> {
+	const environment = { model: "unknown" };
+	cases.forEach(clearRunLogs);
+	const tasks = cases.flatMap((evalCase) => runNumbers(evalCase).map((n) => () => runOnce(evalCase, n, environment)));
+	const runs = await runPool(tasks, Number(options.jobs));
+	return aggregate(runs, { date: new Date().toISOString(), pi: piVersion(), model: environment.model });
 }
 
 function runNumbers(evalCase: EvalCase): number[] {
 	return Array.from({ length: Number(options.runs ?? evalCase.runs) }, (_, index) => index + 1);
 }
 
-async function runOnce(evalCase: EvalCase, n: number, label: string, environment: { model: string }): Promise<RunResult> {
+async function runOnce(evalCase: EvalCase, n: number, environment: { model: string }): Promise<RunResult> {
 	const run = await runCase(evalCase, realPorts(environment));
-	saveRunLog(label, `${evalCase.name}-${n}`, run);
+	saveRunLog(`${evalCase.name}-${n}`, run);
 	const passed = Object.values(run.result.graders).filter((g) => g.passed).length;
 	console.log(`${evalCase.name} #${n} … ${passed}/${evalCase.graders.length} graders, $${run.result.cost.toFixed(2)}, ${Math.round(run.result.wallSeconds)}s${run.result.errors.length ? `, errors: ${run.result.errors.join("; ")}` : ""}`);
 	return run.result;
@@ -139,18 +134,38 @@ function piVersion(): string {
 	return spawnSync("pi", ["--version"], { encoding: "utf8" }).stdout.trim();
 }
 
-function saveRunLog(label: string, name: string, run: CaseRun) {
-	const dir = join(RUNS_DIR, label);
-	mkdirSync(dir, { recursive: true });
-	const graders = Object.entries(run.result.graders).map(([grader, r]) => `${r.passed ? "PASS" : "FAIL"} ${grader}: ${r.detail}`);
-	const header = [`workdir: ${run.workdir}`, `errors: ${run.result.errors.join("; ") || "none"}`, ...graders];
-	writeFileSync(join(dir, `${name}.txt`), `${header.join("\n")}\n\n${run.transcript}\n`);
+/** Each case keeps only its latest run logs. */
+function clearRunLogs(evalCase: EvalCase) {
+	if (!existsSync(RUNS_DIR)) return;
+	const log = new RegExp(`^${RegExp.escape(evalCase.name)}-\\d+\\.txt$`);
+	for (const file of readdirSync(RUNS_DIR).filter((name) => log.test(name))) rmSync(join(RUNS_DIR, file));
 }
 
-function writeResults(path: string, results: EvalResults) {
-	mkdirSync(RESULTS_DIR, { recursive: true });
-	writeFileSync(path, `${JSON.stringify(results, null, 2)}\n`);
-	console.log(`\nWrote ${path}`);
+function saveRunLog(name: string, run: CaseRun) {
+	mkdirSync(RUNS_DIR, { recursive: true });
+	const graders = Object.entries(run.result.graders).map(([grader, r]) => `${r.passed ? "PASS" : "FAIL"} ${grader}: ${r.detail}`);
+	const header = [`workdir: ${run.workdir}`, `errors: ${run.result.errors.join("; ") || "none"}`, ...graders];
+	writeFileSync(join(RUNS_DIR, `${name}.txt`), `${header.join("\n")}\n\n${run.transcript}\n`);
+}
+
+function saveResults(latest: EvalResults) {
+	const path = join(ROOT, RESULTS_FILE);
+	const current: EvalResults = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : { cases: {} };
+	writeFileSync(path, `${JSON.stringify(mergeResults(current, latest), null, 2)}\n`);
+	console.log(`\nUpdated ${RESULTS_FILE}`);
+}
+
+function regressedFromCommitted(latest: EvalResults): boolean {
+	const committed = committedResults();
+	if (!committed) return (console.log(`\nNo committed ${RESULTS_FILE} to compare against.`), false);
+	const comparison = compareResults(committed, mergeResults(committed, latest));
+	console.log(`\n${comparisonReport(comparison, Object.keys(latest.cases)).join("\n")}`);
+	return comparison.regressions.length > 0;
+}
+
+function committedResults(): EvalResults | undefined {
+	const show = spawnSync("git", ["show", `HEAD:${RESULTS_FILE}`], { cwd: ROOT, encoding: "utf8" });
+	return show.status === 0 ? JSON.parse(show.stdout) : undefined;
 }
 
 function printSummary(results: EvalResults) {
