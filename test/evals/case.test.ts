@@ -46,6 +46,11 @@ test("parses each grader type from flat frontmatter", () => {
 	]);
 });
 
+test("a regex grader can target the final output", () => {
+	const dir = caseDir({ "case.json": caseJson, "graders/r.md": "---\ntype: regex\noutput: true\npattern: Artifacts\n---\n" });
+	assert.deepEqual(loadCase(dir).graders[0], { name: "r", type: "regex", output: true, pattern: "Artifacts" });
+});
+
 test("a regex grader can target the transcript", () => {
 	const dir = caseDir({ "case.json": caseJson, "graders/r.md": "---\ntype: regex\ntranscript: true\npattern: blocker\n---\n" });
 	assert.deepEqual(loadCase(dir).graders[0], { name: "r", type: "regex", transcript: true, pattern: "blocker" });
@@ -68,7 +73,7 @@ test("rejects an unknown grader type", () => {
 
 test("rejects a grader missing a required key", () => {
 	const dir = caseDir({ "case.json": caseJson, "graders/x.md": "---\ntype: regex\npattern: a\n---\n" });
-	assert.throws(() => loadCase(dir), /x: regex needs file or transcript/);
+	assert.throws(() => loadCase(dir), /x: regex needs file, transcript or output/);
 });
 
 test("rejects an llm grader without a rubric", () => {

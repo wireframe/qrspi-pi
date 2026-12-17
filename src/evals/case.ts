@@ -5,6 +5,7 @@ export type Grader =
 	| { name: string; type: "file_exists"; file: string }
 	| { name: string; type: "regex"; pattern: string; file: string }
 	| { name: string; type: "regex"; pattern: string; transcript: true }
+	| { name: string; type: "regex"; pattern: string; output: true }
 	| { name: string; type: "tool_used"; tool: string; inputMatch: string; min: number }
 	| { name: string; type: "command"; command: string }
 	| { name: string; type: "llm"; focus: "output" | "transcript"; rubric: string };
@@ -77,7 +78,8 @@ function regexGrader(name: string, fields: Fields): Grader {
 	const pattern = requireField(name, fields, "pattern");
 	if (fields.file) return { name, type: "regex", file: fields.file, pattern };
 	if (fields.transcript === "true") return { name, type: "regex", transcript: true, pattern };
-	throw new Error(`${name}: regex needs file or transcript`);
+	if (fields.output === "true") return { name, type: "regex", output: true, pattern };
+	throw new Error(`${name}: regex needs file, transcript or output`);
 }
 
 function llmGrader(name: string, fields: Fields, body: string): Grader {

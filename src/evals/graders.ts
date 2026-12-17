@@ -22,7 +22,7 @@ export async function grade(grader: Grader, run: GradedRun): Promise<GradeResult
 		case "file_exists":
 			return gradeFileExists(grader.file, run.workdir);
 		case "regex":
-			return "file" in grader ? gradeFileRegex(grader.file, grader.pattern, run.workdir) : gradeText(run.transcript, grader.pattern);
+			return gradeRegex(grader, run);
 		case "tool_used":
 			return gradeToolUsed(grader, run.events);
 		case "command":
@@ -47,8 +47,13 @@ function gradeFileRegex(pattern: string, regex: string, workdir: string): GradeR
 	return matched ? pass(matched) : fail(`no file matches /${regex}/ among ${pattern} (${files.length} found)`);
 }
 
-function gradeText(text: string, regex: string): GradeResult {
-	return new RegExp(regex).test(text) ? pass("transcript matches") : fail(`transcript does not match /${regex}/`);
+function gradeRegex(grader: Extract<Grader, { type: "regex" }>, run: GradedRun): GradeResult {
+	if ("file" in grader) return gradeFileRegex(grader.file, grader.pattern, run.workdir);
+	return "output" in grader ? gradeText("final output", run.finalText, grader.pattern) : gradeText("transcript", run.transcript, grader.pattern);
+}
+
+function gradeText(label: string, text: string, regex: string): GradeResult {
+	return new RegExp(regex).test(text) ? pass(`${label} matches`) : fail(`${label} does not match /${regex}/`);
 }
 
 function gradeToolUsed(grader: Extract<Grader, { type: "tool_used" }>, events: RpcEvent[]): GradeResult {

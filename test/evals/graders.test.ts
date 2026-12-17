@@ -48,6 +48,12 @@ test("regex on a file fails when no file matches", async () => {
 	assert.match((await grade(grader, run())).detail, /no file matches/);
 });
 
+test("regex on the final output ignores the rest of the transcript", async () => {
+	const grader = { name: "r", type: "regex" as const, output: true as const, pattern: "Artifacts" };
+	assert.equal((await grade(grader, run({ finalText: "**Artifacts:** ..." }))).passed, true);
+	assert.equal((await grade(grader, run({ transcript: "User: **Artifacts:** template", finalText: "Done." }))).passed, false);
+});
+
 test("regex on the transcript", async () => {
 	const grader = { name: "r", type: "regex" as const, transcript: true as const, pattern: "blocker" };
 	assert.equal((await grade(grader, run({ transcript: "Reporting a blocker." }))).passed, true);
