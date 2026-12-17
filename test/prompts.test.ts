@@ -12,8 +12,8 @@ function prompts(): string[] {
 	return readdirSync(promptsDir).filter((name) => name.endsWith(".md"));
 }
 
-test("every phase has a prompt", () => {
-	assert.deepEqual(prompts().sort(), PHASES.map((phase) => `${phase.name}.md`).sort());
+test("every phase has a prompt, and implement has its PR body prompt", () => {
+	assert.deepEqual(prompts().sort(), [...PHASES.map((phase) => `${phase.name}.md`), "pr-body.md"].sort());
 });
 
 for (const term of claudeCodeTerms) {

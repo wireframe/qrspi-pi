@@ -5,8 +5,11 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
 import { phaseCommand } from "../src/commands.ts";
+import { runImplement } from "../src/implement.ts";
+import { implementPorts } from "./implement-ports.ts";
 import { endPhase, gateFromToolCall, type PendingGate } from "../src/phase-end.ts";
-import { PHASES, type Phase } from "../src/phases.ts";
+import { folderArgument, PHASES, type Phase } from "../src/phases.ts";
+import { expandPrompt } from "../src/prompt.ts";
 
 const PROMPTS_DIR = fileURLToPath(new URL("../prompts/", import.meta.url));
 const GATED_PHASES = PHASES.filter((phase) => phase.name !== "implement").map((phase) => phase.name);
@@ -28,8 +31,14 @@ async function runPhase(pi: ExtensionAPI, phase: Phase, args: string, ctx: Exten
 	const outcome = phaseCommand(phase, args, { promptsDir: PROMPTS_DIR, today: new Date(), listFolder: (folder) => listFolder(ctx.cwd, folder) });
 	if ("error" in outcome) return ctx.ui.notify(outcome.error, "warning");
 	if (phase.name === "question") return pi.sendUserMessage(outcome.message);
+	if (phase.name === "implement") return implement(folderArgument(args)!, outcome.message, ctx);
 	const message = outcome.message;
 	await ctx.newSession({ parentSession: ctx.sessionManager.getSessionFile(), withSession: (fresh) => fresh.sendUserMessage(message) });
+}
+
+async function implement(folder: string, implementerPrompt: string, ctx: ExtensionCommandContext) {
+	const prBodyPrompt = expandPrompt(readFileSync(resolve(PROMPTS_DIR, "pr-body.md"), "utf8"), { FOLDER: folder });
+	await runImplement({ folder, implementerPrompt, prBodyPrompt }, implementPorts(ctx, folder));
 }
 
 function phaseDoneTool(onDone: (gate: PendingGate) => void) {
