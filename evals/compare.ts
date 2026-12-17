@@ -1,5 +1,8 @@
 /**
- * Compares two eval results files and exits 1 on any pass-rate drop.
+ * Compares two eval results files. Exits 1 on a regression: a pass-rate drop
+ * of more than one run's worth (at the smaller sample size), or a missing case
+ * or grader. Smaller drops are listed under Watch and should be rerun with more
+ * runs before acting on them.
  *
  *   npm run evals:compare iteration-1 iteration-2
  */
@@ -40,6 +43,8 @@ function printDeltas(comparison: Comparison) {
 }
 
 function printVerdict(comparison: Comparison) {
+	if (comparison.watches.length > 0) console.log("\nWatch (within one run's worth; rerun with more runs to confirm):");
+	for (const watch of comparison.watches) console.log(`  ${watch}`);
 	if (comparison.regressions.length === 0) return console.log("\nNo regressions.");
 	console.log("\nRegressions:");
 	for (const regression of comparison.regressions) console.log(`  ${regression}`);

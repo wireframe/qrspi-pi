@@ -101,12 +101,12 @@ Conventions for every task:
 
 - [x] Task 1.13: Compare results
   - File: `src/evals/compare.ts`, `test/evals/compare.test.ts`, `evals/compare.ts`
-  - Change: `compareResults(before, after)` returns one row per case and grader with both pass rates and the cost, time and turn deltas, plus `regressions` (any pass-rate drop, or a case or grader missing from `after`). `evals/compare.ts <labelA> <labelB>` reads both files, prints the table and exits 1 when there are regressions (D25).
+  - Change: `compareResults(before, after)` returns one row per case and grader with both pass rates and the cost, time and turn deltas, plus `regressions` (a pass-rate drop of more than one run's worth at the smaller sample size, or a case or grader missing from `after`) and `watches` (smaller drops). `evals/compare.ts <labelA> <labelB>` reads both files, prints the table and exits 1 when there are regressions (D25).
   - Test: `npm test`
 
 - [x] Task 1.14: Port the question cases
   - File: `evals/cases/question-decisions-output/`, `evals/cases/question-asks-only-yours/`
-  - Change: Create each case's `case.json` from qrspi's `prompt.md`, with `/qrspi:question` replaced by `/qrspi-question` and `maxTurns` copied. Port the graders, replacing "Claude" with "the agent" in rubrics:
+  - Change: Create each case's `case.json` from qrspi's `prompt.md`, with `runs` set per D25 (5 for phase cases, 3 for implement cases), with `/qrspi:question` replaced by `/qrspi-question` and `maxTurns` copied. Port the graders, replacing "Claude" with "the agent" in rubrics:
     - `question-decisions-output` (`qrspi/evals/question-decisions-output/graders/`): `wrote-decisions` becomes `file_exists` on `docs/plans/*/decisions.md`; `has-deferred` becomes `regex` on that glob with `## Deferred\n+- `; `has-depends-on` and `firmness-and-facts` are ported as their types require.
     - `question-asks-only-yours`: its `llm` grader with `focus: output` and `maxTurns: 1`.
   - Test: `npm run evals -- --case 'question-*' --runs 1 --label scratch && rm evals/results/scratch.json`
@@ -165,7 +165,7 @@ Conventions for every task:
 
 - [ ] Task 2.5: Port the phase cases
   - File: `evals/cases/research-deferred/`, `evals/cases/structure-vertical-slices/`, `evals/cases/structure-no-files/`, `evals/cases/implement-dispatch/`, `evals/cases/implement-escalation/`
-  - Change: Copy each case's `fixture.sh` from `qrspi/evals/<name>/`, replacing `/qrspi:` with `/qrspi-` in the plan text, and build `case.json` from its `prompt.md` the same way. Port the graders:
+  - Change: Copy each case's `fixture.sh` from `qrspi/evals/<name>/`, replacing `/qrspi:` with `/qrspi-` in the plan text, and build `case.json` from its `prompt.md` the same way, with `runs` per D25. Port the graders:
     - **Content graders:** ported as they are; the old `target: { source: file, path }` becomes a flat `file:`.
     - **Write tool graders:** become `regex` on the file.
     - **Subagent, skill and model graders** (`*-agent`, `gate-effort`, `final-effort`, `escalated-to-opus`): dropped, since the basic workflow has none (D7, D14).
@@ -184,7 +184,7 @@ Conventions for every task:
 
 - [ ] Task 2.7: Evaluate iteration 2
   - File: `evals/results/iteration-2.json`, `docs/experiments/iteration-2.md`
-  - Change: Run `npm run evals -- --label iteration-2 --runs 3` and `npm run evals:compare iteration-1b iteration-2` (iteration-1b replaced iteration-1 as the question baseline; see `docs/experiments/iteration-1b.md`); the question cases must not drop. Write the record as in Task 1.15. Note that this is the basic-workflow baseline for iterations 3–5, and add one line per implement case on whether the agent's reported Test pass matched the `command: bash test.sh` grader.
+  - Change: Run `npm run evals -- --label iteration-2` and `npm run evals:compare iteration-1b iteration-2` (iteration-1b replaced iteration-1 as the question baseline; see `docs/experiments/iteration-1b.md`); the question cases must not drop. Write the record as in Task 1.15. Note that this is the basic-workflow baseline for iterations 3–5, and add one line per implement case on whether the agent's reported Test pass matched the `command: bash test.sh` grader.
   - Test: `npm run evals:compare iteration-1b iteration-2 && test -s docs/experiments/iteration-2.md`
 
 - [ ] Task 2.8: README for the basic workflow
@@ -245,7 +245,7 @@ Conventions for every task:
 
 - [ ] Task 3.9: Evaluate iteration 3
   - File: `evals/results/iteration-3.json`, `docs/experiments/iteration-3.md`
-  - Change: Run `npm run evals -- --label iteration-3 --runs 3` and `npm run evals:compare iteration-2 iteration-3`. The record states the call: **keep** if no pass rate drops and `chain-greeting` turns or cost fell; otherwise **rework** (say what) or **revert** (revert the Phase 3 commits).
+  - Change: Run `npm run evals -- --label iteration-3` and `npm run evals:compare iteration-2 iteration-3`. The record states the call: **keep** if no pass rate drops and `chain-greeting` turns or cost fell; otherwise **rework** (say what) or **revert** (revert the Phase 3 commits).
   - Test: `npm run evals:compare iteration-2 iteration-3 && grep -Eq "keep|rework|revert" docs/experiments/iteration-3.md`
 
 - [ ] Task 3.10: README for the gate
@@ -297,7 +297,7 @@ Conventions for every task:
 
 - [ ] Task 4.8: Evaluate iteration 4
   - File: `evals/results/iteration-4.json`, `docs/experiments/iteration-4.md`
-  - Change: Run `npm run evals -- --label iteration-4 --runs 3` and `npm run evals:compare iteration-3 iteration-4`. **Keep** if the question cases hold, the firmness case passes and question-phase turns don't rise; otherwise rework or revert.
+  - Change: Run `npm run evals -- --label iteration-4` and `npm run evals:compare iteration-3 iteration-4`. **Keep** if the question cases hold, the firmness case passes and question-phase turns don't rise; otherwise rework or revert.
   - Test: `npm run evals:compare iteration-3 iteration-4 && grep -Eq "keep|rework|revert" docs/experiments/iteration-4.md`
 
 - [ ] Task 4.9: README for the picker
@@ -388,7 +388,7 @@ Conventions for every task:
 
 - [ ] Task 5.14: Evaluate iteration 5 and answer D7
   - File: `evals/results/iteration-5.json`, `docs/experiments/iteration-5.md`
-  - Change: Run `npm run evals -- --label iteration-5 --runs 3`, `npm run evals:compare iteration-4 iteration-5` and `npm run evals:compare iteration-2 iteration-5`. The record covers:
+  - Change: Run `npm run evals -- --label iteration-5`, `npm run evals:compare iteration-4 iteration-5` and `npm run evals:compare iteration-2 iteration-5`. The record covers:
     - the keep, rework or revert call;
     - reported-versus-real Test passes against iteration 2;
     - review findings per run;

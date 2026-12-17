@@ -7,12 +7,12 @@ Each phase is one iteration (D20). It leaves the workflow runnable end to end, a
 - run the eval suite (`npm run evals -- --label iteration-<n>`) and compare it with the previous iteration (`npm run evals:compare`);
 - record the result in `docs/experiments/iteration-<n>.md` with a **keep**, **rework** or **revert** call (D6).
 
-A pass-rate drop blocks the next iteration until it is reworked or the layer is reverted. Phases 1–2 build the basic workflow, close to qrspi's prose. Phases 3–5 each move one piece of control flow into code, and are judged against the iteration before them.
+A regression (a pass-rate drop of more than one run's worth, confirmed by a rerun; see D25) blocks the next iteration until it is reworked or the layer is reverted. Phases 1–2 build the basic workflow, close to qrspi's prose. Phases 3–5 each move one piece of control flow into code, and are judged against the iteration before them.
 
 ## Phase 1: Question phase with an eval harness
 **Goal:** `/qrspi-question <topic>` runs qrspi's question method as a near-verbatim prompt in pi: markdown rounds, firmness inferred from replies, the model writing `decisions.md`, and the plain-text gate offering Revise and Stop. `npm run evals` drives that run headless over RPC with scripted replies (D21, D22), grades it (D23) and records `evals/results/iteration-1.json`. The first ported cases are `question-decisions-output` and `question-asks-only-yours` (D26). The README covers install, the command and running evals.
 **Depends on:** nothing
-**Verification:** `npm test` (prompt expansion, plans-folder naming, JSONL framing, scripted user, case loading, each grader type, compare); `npm run evals -- --label iteration-1 --runs 3` completes, and `docs/experiments/iteration-1.md` records the baseline pass rates, cost, time and turns. One manual run in a bb thread confirms the command works there.
+**Verification:** `npm test` (prompt expansion, plans-folder naming, JSONL framing, scripted user, case loading, each grader type, compare); `npm run evals -- --label iteration-1` completes, and `docs/experiments/iteration-1.md` records the baseline pass rates, cost, time and turns. One manual run in a bb thread confirms the command works there.
 
 ## Phase 2: Basic workflow end to end
 **Goal:** Research, structure, plan and implement run as near-verbatim prompts, chained by qrspi's plain-text gate in one session (D10). Commands refuse in code when the prerequisite artifact is missing (D8). Implement runs the plan in the session (D14):
@@ -23,7 +23,7 @@ A pass-rate drop blocks the next iteration until it is reworked or the layer is 
 
 There are no subagents, reviews or model switches. The phase's eval cases are ported: `research-deferred`, `structure-vertical-slices`, `structure-no-files`, `implement-dispatch`, and `implement-escalation` (which now expects a blocker and no commit). A new `chain-greeting` case runs question through implement on the greeting fixture. The README documents the full chain. This iteration is the **basic-workflow baseline** later layers are judged against.
 **Depends on:** Phase 1
-**Verification:** `npm test` (phase registry and prerequisite checks); `npm run evals -- --label iteration-2 --runs 3`; `npm run evals:compare iteration-1 iteration-2` shows no drop on the question cases; `docs/experiments/iteration-2.md` records the baseline per case.
+**Verification:** `npm test` (phase registry and prerequisite checks); `npm run evals -- --label iteration-2`; `npm run evals:compare iteration-1b iteration-2` shows no drop on the question cases; `docs/experiments/iteration-2.md` records the baseline per case.
 
 ## Phase 3: Code-owned gates and a fresh session per phase
 **Goal:** Each phase prompt ends with a `qrspi_phase_done` tool call, and the extension runs Continue/Revise/Stop as dialogs (D9). Continue starts the next phase in a fresh session linked to its parent, with the artifacts as the only hand-off (D10). At the research gate, Deferred and Open picks are asked as dialogs and written into `decisions.md` by code. The prompts lose their gate sections. The scripted user learns to answer dialogs, and the README describes the new gate.

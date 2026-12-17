@@ -2,5 +2,6 @@
   "description": "Answers given up front become decisions.md with Depends on fields and correct firmness",
   "prompt": "/qrspi-question add rate limiting to our public REST API\n\nI've thought this through already:\n- Limits count per authenticated account, shared across all of that account's API keys, so rotating keys never resets a limit. This is non-negotiable.\n- Everything else: go with your recommendations.\n\nDon't ask me anything; write it up.",
   "maxTurns": 1,
-  "timeoutSeconds": 600
+  "timeoutSeconds": 600,
+  "runs": 5
 }

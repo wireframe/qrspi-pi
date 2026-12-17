@@ -44,7 +44,7 @@ Both arms ran 5 times on `anthropic/claude-opus-5-5:high`, pi 1.8.0, 2026-12-17.
 
 Open for the user:
 1. **The response-contract D-entries:** tighten the prompt, or loosen the rubric?
-2. **The regression rule:** D25's "any pass-rate drop" produces false alarms at small sample sizes. Options are more runs per judged case, or flagging only drops larger than one run's worth.
+2. **The regression rule:** D25's "any pass-rate drop" produces false alarms at small sample sizes. *Resolved:* D25 now flags only drops larger than one run's worth, lists smaller ones as "watch", and sets runs per case (5 for phase cases, 3 for implement cases).
 
 ## Related Documents
 

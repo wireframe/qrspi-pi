@@ -224,8 +224,8 @@ Date: 2026-12-17
 **Depends on:** D6, D24
 **Firmness:** Preference
 **Options considered:** Committed results files with a compare script; results kept outside the repo.
-**Chosen:** `npm run evals -- --label iteration-<n>` writes `evals/results/iteration-<n>.json` (per case: pass rate per grader, cost, wall time, turns). The results are committed. `npm run evals:compare iteration-<a> iteration-<b>` prints the deltas and exits non-zero on any pass-rate drop; cost, time and turn changes are reported, not enforced.
-**Rationale:** Committed baselines make each iteration's evaluation reviewable in git.
+**Chosen:** `npm run evals -- --label iteration-<n>` writes `evals/results/iteration-<n>.json` (per case: pass rate per grader, cost, wall time, turns). The results are committed. `npm run evals:compare iteration-<a> iteration-<b>` prints the deltas and exits non-zero on a regression: a pass-rate drop of more than one run's worth at the smaller of the two sample sizes, or a missing case or grader. Smaller drops are listed as "watch"; a flagged regression is rerun with more runs before an iteration is reworked or reverted. Each case sets its own `runs` in `case.json`: 5 for phase cases (about $0.15–0.35 a run), 3 for implement cases (about $2 a run). Cost, time and turn changes are reported, not enforced.
+**Rationale:** Committed baselines make each iteration's evaluation reviewable in git. The original "any drop" rule raised a false alarm on its first use: at 3 runs one unlucky run moves a rate 33 points, and the same unchanged prompt scored 2/3 and then 1/5 ([iteration 1b](../../experiments/iteration-1b.md)).
 
 ## D26: First eval cases
 **Question:** Which qrspi eval cases are ported first?

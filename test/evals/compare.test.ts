@@ -22,10 +22,44 @@ test("no regressions when every pass rate holds or rises", () => {
 	assert.deepEqual(compareResults(before, after).regressions, []);
 });
 
-test("a pass-rate drop is a regression", () => {
+test("a drop of more than one run's worth is a regression", () => {
+	const before = results("a", { q: summary({ judged: 1 }) });
+	const after = results("b", { q: summary({ judged: 0.33 }) });
+	assert.deepEqual(compareResults(before, after).regressions, ["q/judged: 100% → 33%"]);
+});
+
+test("a drop of one run's worth or less is a watch, not a regression", () => {
 	const before = results("a", { q: summary({ judged: 1 }) });
 	const after = results("b", { q: summary({ judged: 0.67 }) });
-	assert.deepEqual(compareResults(before, after).regressions, ["q/judged: 100% → 67%"]);
+	const comparison = compareResults(before, after);
+	assert.deepEqual(comparison.regressions, []);
+	assert.deepEqual(comparison.watches, ["q/judged: 100% → 67%"]);
+});
+
+test("one run's worth is measured at the smaller sample size", () => {
+	const before = results("a", { q: summary({ judged: 0.67 }, { runs: 3 }) });
+	const after = results("b", { q: summary({ judged: 0.4 }, { runs: 5 }) });
+	const comparison = compareResults(before, after);
+	assert.deepEqual(comparison.regressions, []);
+	assert.deepEqual(comparison.watches, ["q/judged: 67% → 40%"]);
+});
+
+test("two runs' worth at five runs is a regression", () => {
+	const before = results("a", { q: summary({ judged: 1 }, { runs: 5 }) });
+	const after = results("b", { q: summary({ judged: 0.6 }, { runs: 5 }) });
+	assert.deepEqual(compareResults(before, after).regressions, ["q/judged: 100% → 60%"]);
+});
+
+test("rounded rates one run apart are still a watch", () => {
+	const before = results("a", { q: summary({ judged: 0.8 }, { runs: 5 }) });
+	const after = results("b", { q: summary({ judged: 0.6 }, { runs: 5 }) });
+	assert.deepEqual(compareResults(before, after).regressions, []);
+});
+
+test("rates holding steady are neither regressions nor watches", () => {
+	const before = results("a", { q: summary({ judged: 0.67 }) });
+	const after = results("b", { q: summary({ judged: 0.67 }) });
+	assert.deepEqual(compareResults(before, after).watches, []);
 });
 
 test("a case or grader missing afterwards is a regression", () => {

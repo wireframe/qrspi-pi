@@ -31,11 +31,12 @@ This asks the decisions only you can make, in rounds of numbered questions, each
 ```bash
 npm test                                          # unit tests, no model calls
 npm run evals -- --label scratch --case 'question-*' --runs 1   # eval cases through pi, costs money
-npm run evals:compare iteration-1 iteration-2     # exits 1 on any pass-rate drop
+npm run evals:compare iteration-1b iteration-2    # exits 1 on a drop of more than one run's worth
 ```
 
 - **Cases:** each case lives in `evals/cases/<name>/`: `case.json` (the prompt, scripted replies, max turns, timeout), an optional `fixture.sh` that builds the repo the run starts in, and `graders/*.md`.
 - **Graders:** `file_exists`, `regex`, `tool_used` and `command` are deterministic; `llm` is a rubric judged by an isolated, read-only `pi -p`.
+- **Runs:** each case sets `runs` in `case.json`: 5 for phase cases, 3 for implement cases, since smaller samples can't tell a real drop from noise. `--runs` overrides it.
 - **Results:** committed to `evals/results/<label>.json`. Each run's transcript and grader details go to `evals/runs/<label>/`, which is git-ignored.
 
 ## Iterations
