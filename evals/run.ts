@@ -81,7 +81,7 @@ function realPorts(environment: { model: string }): CasePorts {
 	return {
 		prepareWorkdir,
 		startSession: (workdir) => startSession(workdir, environment),
-		runCommand: (workdir, command) => runProcess("bash", ["-lc", command], { cwd: workdir }),
+		runCommand: (workdir, command) => runProcess("bash", ["-c", command], { cwd: workdir }),
 		judge: async (workdir, prompt) => (await runProcess("pi", JUDGE_ARGS, { cwd: workdir, stdin: prompt, timeoutMs: JUDGE_TIMEOUT_MS })).output,
 		now: () => Date.now(),
 	};
