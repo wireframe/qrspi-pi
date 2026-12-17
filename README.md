@@ -39,7 +39,7 @@ This starts the chain. Each step writes one artifact to `docs/plans/<date>-<topi
 | `/qrspi-plan <folder>` | `plan.md` | Writes the task-by-task, test-first plan. |
 | `/qrspi-implement <folder>` | commits, `reviews.md` | Runs the plan from code: each plan phase in a fresh session, one task at a time. qrspi runs each task's Test itself and sends failures back, stopping with a blocker report after three failing runs. It commits each phase, and a read-only reviewer session reviews each phase and then the whole change; requested fixes that turn the tests red are reverted. It ends by printing a PR body: your repo's PR template, filled in, plus qrspi's Scope, Decisions and Artifacts links. Say "open the PR with the body above" to hand it to your PR tooling. |
 
-When a step finishes, a dialog asks what next: continue to the next step (in a fresh session), revise the artifact, or stop. At the end of research, a dialog for each decision research left to you shows its options with their tradeoffs, and your pick is recorded in `decisions.md`. You can also resume later by running the next command with the plans folder; each command refuses if the previous step's artifact is missing. `/qrspi-implement` is re-runnable: after a blocker or an interruption, run it again and it picks up at the first unticked task.
+When a step finishes, question and structure show their artifact, and a dialog asks what next: continue to the next step (in a fresh session), revise the artifact, or stop. At the end of research, a dialog for each decision research left to you shows its options with their tradeoffs, and your pick is recorded in `decisions.md`. You can also resume later by running the next command with the plans folder; each command refuses if the previous step's artifact is missing. `/qrspi-implement` is re-runnable: after a blocker or an interruption, run it again and it picks up at the first unticked task.
 
 Since iteration 3 the gates and step chaining are code, and since iteration 5 so is implement's loop. Every review shows up in the session as it happens and is recorded in `reviews.md`, next to the other artifacts.
 
@@ -67,6 +67,7 @@ npm run evals:compare iteration-2 iteration-3     # exits 1 on a drop of more th
 | 3 | Code-owned gates and a fresh session per phase | [iteration-3.md](docs/experiments/iteration-3.md) |
 | 4 | Simpler question rounds | [iteration-4.md](docs/experiments/iteration-4.md) |
 | 5 | Code-driven implement with verification and reviews | [iteration-5.md](docs/experiments/iteration-5.md) |
+| 6 | Prompts trimmed by 23%, "step" for QRSPI's five stages, and the gate shows short artifacts | [iteration-6.md](docs/experiments/iteration-6.md) |
 
 ## Out of scope for 0.1.0
 - Claude Code compatibility (D1).

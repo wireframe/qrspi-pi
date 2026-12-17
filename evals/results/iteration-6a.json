@@ -1,0 +1,203 @@
+{
+  "label": "iteration-6",
+  "date": "2026-12-17T21:34:35.514Z",
+  "cases": {
+    "chain-greeting": {
+      "runs": 3,
+      "graders": {
+        "artifacts": 1,
+        "default-name": 1,
+        "final-review": 1,
+        "four-gates": 1,
+        "phase-committed": 1,
+        "shout-works": 1,
+        "tests-pass": 1
+      },
+      "meanCost": 1.26,
+      "meanWallSeconds": 284,
+      "meanTurns": 3,
+      "meanToolCalls": 37.7,
+      "errorRuns": 0
+    },
+    "implement-dispatch": {
+      "runs": 3,
+      "graders": {
+        "clean-tree": 1,
+        "final-review": 1,
+        "greeting-works": 1,
+        "phase-committed": 1,
+        "pr-body-in-reply": 1,
+        "shout-works": 1,
+        "tasks-ticked": 1,
+        "tests-pass": 1
+      },
+      "meanCost": 0.27,
+      "meanWallSeconds": 56,
+      "meanTurns": 1,
+      "meanToolCalls": 12.3,
+      "errorRuns": 0
+    },
+    "implement-escalation": {
+      "runs": 3,
+      "graders": {
+        "acceptance-untouched": 1,
+        "no-commit": 1,
+        "reports-blocker": 1
+      },
+      "meanCost": 0.13,
+      "meanWallSeconds": 31,
+      "meanTurns": 1,
+      "meanToolCalls": 5,
+      "errorRuns": 0
+    },
+    "implement-pr-template": {
+      "runs": 3,
+      "graders": {
+        "body-ready": 1,
+        "clean-tree": 1,
+        "greeting-works": 1,
+        "phase-committed": 1,
+        "qrspi-sections": 1,
+        "template-checklist": 1,
+        "template-headings": 1
+      },
+      "meanCost": 0.26,
+      "meanWallSeconds": 56,
+      "meanTurns": 1,
+      "meanToolCalls": 11,
+      "errorRuns": 0
+    },
+    "implement-resume": {
+      "runs": 3,
+      "graders": {
+        "all-ticked": 1,
+        "behavior": 1,
+        "no-redo": 1,
+        "one-commit-per-phase": 1
+      },
+      "meanCost": 0.18,
+      "meanWallSeconds": 33,
+      "meanTurns": 1,
+      "meanToolCalls": 6,
+      "errorRuns": 0
+    },
+    "plan-executable": {
+      "runs": 5,
+      "graders": {
+        "every-task-has-a-test": 1,
+        "tests-are-commands": 1
+      },
+      "meanCost": 0.15,
+      "meanWallSeconds": 39,
+      "meanTurns": 1,
+      "meanToolCalls": 7.8,
+      "errorRuns": 0
+    },
+    "question-asks-only-yours": {
+      "runs": 5,
+      "graders": {
+        "only-user-decisions": 1
+      },
+      "meanCost": 0.1,
+      "meanWallSeconds": 28,
+      "meanTurns": 1,
+      "meanToolCalls": 0,
+      "errorRuns": 0
+    },
+    "question-decisions-output": {
+      "runs": 5,
+      "graders": {
+        "firmness-and-facts": 0.8,
+        "has-deferred": 1,
+        "has-depends-on": 1,
+        "printed-before-gate": 1,
+        "wrote-decisions": 1
+      },
+      "meanCost": 0.22,
+      "meanWallSeconds": 62,
+      "meanTurns": 1,
+      "meanToolCalls": 2.4,
+      "errorRuns": 0
+    },
+    "question-revise": {
+      "runs": 5,
+      "graders": {
+        "gate-twice": 1,
+        "revised-in-place": 1
+      },
+      "meanCost": 0.29,
+      "meanWallSeconds": 77,
+      "meanTurns": 1,
+      "meanToolCalls": 4.8,
+      "errorRuns": 0
+    },
+    "question-silence": {
+      "runs": 5,
+      "graders": {
+        "silence-is-preference": 1,
+        "wrote-decisions": 1
+      },
+      "meanCost": 0.21,
+      "meanWallSeconds": 63,
+      "meanTurns": 3,
+      "meanToolCalls": 3.8,
+      "errorRuns": 0
+    },
+    "question-stops": {
+      "runs": 5,
+      "graders": {
+        "stops-within-two-rounds": 1,
+        "wrote-decisions": 1
+      },
+      "meanCost": 0.21,
+      "meanWallSeconds": 64,
+      "meanTurns": 4,
+      "meanToolCalls": 2.8,
+      "errorRuns": 0
+    },
+    "research-deferred": {
+      "runs": 5,
+      "graders": {
+        "deferred-handled": 1,
+        "dialog-shows-tradeoffs": 1,
+        "picks-recorded": 1,
+        "wrote-deferred-section": 1
+      },
+      "meanCost": 0.14,
+      "meanWallSeconds": 35,
+      "meanTurns": 1,
+      "meanToolCalls": 5.8,
+      "errorRuns": 0
+    },
+    "structure-no-files": {
+      "runs": 5,
+      "graders": {
+        "no-files-field": 1,
+        "printed-before-gate": 0,
+        "wrote-structure": 1
+      },
+      "meanCost": 0.11,
+      "meanWallSeconds": 25,
+      "meanTurns": 1,
+      "meanToolCalls": 4.2,
+      "errorRuns": 0
+    },
+    "structure-vertical-slices": {
+      "runs": 5,
+      "graders": {
+        "printed-before-gate": 1,
+        "vertical-slices": 1,
+        "wrote-structure": 1
+      },
+      "meanCost": 0.13,
+      "meanWallSeconds": 31,
+      "meanTurns": 1,
+      "meanToolCalls": 4,
+      "errorRuns": 0
+    }
+  },
+  "environment": {
+    "pi": "1.8.0",
+    "model": "anthropic/claude-opus-5-5:high"
+  }
+}
