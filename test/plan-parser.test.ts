@@ -75,3 +75,15 @@ test("ticking a line that isn't there is an error", () => {
 	assert.throws(() => tickTask(PLAN, "9.9"), /Task 9.9/);
 	assert.throws(() => tickCommit(PLAN, 2), /Commit Phase 2/);
 });
+
+test("a task's block runs to the next unindented line, across blank lines inside a code fence", () => {
+	const plan = "## Phase 1: A\n\n- [ ] Task 1.1: Helper\n  - Change: write\n    ```bash\n    a=1\n\n    b=2\n    ```\n  - Test: bash test.sh\n\n- [ ] Commit Phase 1\n";
+	const [task] = parsePlan(plan)[0].tasks;
+	assert.equal(task.test, "bash test.sh");
+	assert.match(task.text, /a=1\n\n {4}b=2/);
+});
+
+test("a Test wrapped in one pair of backticks is unwrapped: bash would run its output as a command", () => {
+	const plan = "## Phase 1: A\n\n- [ ] Task 1.1: B\n  - Test: `bash test.sh && [ \"$(bash greet.sh)\" = \"Hi\" ]`\n";
+	assert.equal(parsePlan(plan)[0].tasks[0].test, 'bash test.sh && [ "$(bash greet.sh)" = "Hi" ]');
+});

@@ -4,7 +4,7 @@ export type PlanTask = { id: string; title: string; text: string; files: string[
 export type PlanPhase = { number: number; name: string; tasks: PlanTask[]; committed: boolean };
 
 const PHASE_HEADING = /^## Phase (\d+): (.+)$/gm;
-const TASK_BLOCK = /^- \[( |x)\] Task (\d+\.\d+): (.+)\n(?: {2,}.*(?:\n|$))*/gm;
+const TASK_BLOCK = /^- \[( |x)\] Task (\d+\.\d+): (.+)\n(?:(?: .*|)(?:\n|$))*/gm;
 
 export function parsePlan(markdown: string): PlanPhase[] {
 	return phaseSections(markdown).map(({ number, name, body }) => ({
@@ -46,7 +46,7 @@ function filesOf(text: string): string[] {
 function testOf(id: string, text: string): string {
 	const test = text.match(/^ +- Test: (.+)$/m)?.[1].trim();
 	if (!test) throw new Error(`Task ${id} has no Test line`);
-	return test;
+	return test.match(/^`([^`]+)`$/)?.[1] ?? test;
 }
 
 function tickLine(markdown: string, label: string): string {
