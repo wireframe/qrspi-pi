@@ -1,7 +1,7 @@
 /**
  * Runs eval cases headless through `pi --mode rpc` and writes evals/results/<label>.json.
  *
- *   npm run evals -- --label iteration-1 [--case 'question-*'] [--runs 3] [--force]
+ *   npm run evals -- --label iteration-1 [--case 'question-*'] [--runs 3] [--jobs 8] [--force]
  */
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
@@ -12,6 +12,7 @@ import { parseArgs } from "node:util";
 import { aggregate, type EvalResults, type RunResult } from "../src/evals/aggregate.ts";
 import { loadCase, type EvalCase } from "../src/evals/case.ts";
 import { JUDGE_ARGS } from "../src/evals/judge.ts";
+import { runPool } from "../src/evals/pool.ts";
 import { runCase, type CasePorts, type CaseRun } from "../src/evals/run-case.ts";
 import { RpcSession, type ChildPort } from "../src/evals/rpc-session.ts";
 
@@ -29,6 +30,7 @@ const { values: options } = parseArgs({
 		case: { type: "string", default: "*" },
 		runs: { type: "string" },
 		force: { type: "boolean", default: false },
+		jobs: { type: "string", default: "8" },
 	},
 });
 
@@ -48,7 +50,7 @@ async function main() {
 }
 
 function requireLabel(): string {
-	if (!options.label) fail("Usage: npm run evals -- --label <name> [--case <glob>] [--runs <n>] [--force]");
+	if (!options.label) fail("Usage: npm run evals -- --label <name> [--case <glob>] [--runs <n>] [--jobs <n>] [--force]");
 	return options.label!;
 }
 
@@ -60,20 +62,19 @@ function selectedCases(): EvalCase[] {
 }
 
 async function runAll(cases: EvalCase[], label: string, environment: { model: string }): Promise<RunResult[]> {
-	const results: RunResult[] = [];
-	for (const evalCase of cases) {
-		const count = Number(options.runs ?? evalCase.runs);
-		for (let n = 1; n <= count; n++) results.push(await runOnce(evalCase, n, label, environment));
-	}
-	return results;
+	const tasks = cases.flatMap((evalCase) => runNumbers(evalCase).map((n) => () => runOnce(evalCase, n, label, environment)));
+	return runPool(tasks, Number(options.jobs));
+}
+
+function runNumbers(evalCase: EvalCase): number[] {
+	return Array.from({ length: Number(options.runs ?? evalCase.runs) }, (_, index) => index + 1);
 }
 
 async function runOnce(evalCase: EvalCase, n: number, label: string, environment: { model: string }): Promise<RunResult> {
-	process.stdout.write(`${evalCase.name} #${n} … `);
 	const run = await runCase(evalCase, realPorts(environment));
 	saveRunLog(label, `${evalCase.name}-${n}`, run);
 	const passed = Object.values(run.result.graders).filter((g) => g.passed).length;
-	console.log(`${passed}/${evalCase.graders.length} graders, $${run.result.cost.toFixed(2)}, ${Math.round(run.result.wallSeconds)}s${run.result.errors.length ? `, errors: ${run.result.errors.join("; ")}` : ""}`);
+	console.log(`${evalCase.name} #${n} … ${passed}/${evalCase.graders.length} graders, $${run.result.cost.toFixed(2)}, ${Math.round(run.result.wallSeconds)}s${run.result.errors.length ? `, errors: ${run.result.errors.join("; ")}` : ""}`);
 	return run.result;
 }
 
