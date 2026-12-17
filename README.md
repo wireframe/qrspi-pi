@@ -43,6 +43,7 @@ npm run evals:compare iteration-1 iteration-2     # exits 1 on any pass-rate dro
 | Iteration | Adds | Record |
 |---|---|---|
 | 1 | Question phase plus the eval harness: the baseline | [iteration-1.md](docs/experiments/iteration-1.md) |
+| 1b | Fix: Open decisions must pass the ask test (limit values go to Deferred) | [iteration-1b.md](docs/experiments/iteration-1b.md) |
 | 2 | Basic workflow end to end: the baseline later layers are judged against | — |
 | 3 | Code-owned gates and a fresh session per phase | — |
 | 4 | The qrspi-shaped question picker | — |

@@ -184,8 +184,8 @@ Conventions for every task:
 
 - [ ] Task 2.7: Evaluate iteration 2
   - File: `evals/results/iteration-2.json`, `docs/experiments/iteration-2.md`
-  - Change: Run `npm run evals -- --label iteration-2 --runs 3` and `npm run evals:compare iteration-1 iteration-2`; the question cases must not drop. Write the record as in Task 1.15. Note that this is the basic-workflow baseline for iterations 3–5, and add one line per implement case on whether the agent's reported Test pass matched the `command: bash test.sh` grader.
-  - Test: `npm run evals:compare iteration-1 iteration-2 && test -s docs/experiments/iteration-2.md`
+  - Change: Run `npm run evals -- --label iteration-2 --runs 3` and `npm run evals:compare iteration-1b iteration-2` (iteration-1b replaced iteration-1 as the question baseline; see `docs/experiments/iteration-1b.md`); the question cases must not drop. Write the record as in Task 1.15. Note that this is the basic-workflow baseline for iterations 3–5, and add one line per implement case on whether the agent's reported Test pass matched the `command: bash test.sh` grader.
+  - Test: `npm run evals:compare iteration-1b iteration-2 && test -s docs/experiments/iteration-2.md`
 
 - [ ] Task 2.8: README for the basic workflow
   - File: `README.md`

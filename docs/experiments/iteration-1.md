@@ -30,7 +30,7 @@ The six baseline runs cost about $1.30 in total, plus judge calls.
 
 ## Call
 
-**Keep.** This is the baseline. The next iteration ports the remaining phases; this record's question-case pass rates must not drop in `npm run evals:compare iteration-1 iteration-2`.
+**Keep.** This is the baseline. (Superseded as the question-phase baseline by [iteration 1b](iteration-1b.md), which fixed the limit-values miss and showed this record's 2/3 was a lucky sample.) The next iteration ports the remaining phases.
 
 Outstanding before iteration 2 closes: one manual `/qrspi-question` run inside a bb thread, with the package loaded via `pi install ~/Projects/qrspi-pi`.
 
