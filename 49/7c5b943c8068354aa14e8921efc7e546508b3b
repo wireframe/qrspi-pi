@@ -1,0 +1,19 @@
+test/prompts.test.ts
+  s_ee41b9987033fa::t_fe91d93da25df4 6,41-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "497c5b943c8068354aa14e8921efc7e546508b3b",
+  "prompts": {},
+  "sessions": {
+    "s_ee41b9987033fa": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a285db-2ea8-749d-8cd8-c901716b2fc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
