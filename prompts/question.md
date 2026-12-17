@@ -122,4 +122,4 @@ Date: YYYY-MM-DD
 
 ## Finish
 
-Reply with the full contents of `decisions.md`, so the user can review it before choosing to continue or revise. Then end the step by calling `qrspi_step_done` with step `question` and artifact `{{FOLDER}}/decisions.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+End the step by calling `qrspi_step_done` with step `question` and artifact `{{FOLDER}}/decisions.md`, and nothing after it. qrspi shows the user `decisions.md` and handles their Continue, Revise or Stop choice.

@@ -41,4 +41,4 @@ Research: [research.md](research.md)
 
 ## Finish
 
-Reply with the full contents of `structure.md`, so the user can review it before choosing to continue or revise. Then end the step by calling `qrspi_step_done` with step `structure` and artifact `{{FOLDER}}/structure.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+End the step by calling `qrspi_step_done` with step `structure` and artifact `{{FOLDER}}/structure.md`, and nothing after it. qrspi shows the user `structure.md` and handles their Continue, Revise or Stop choice.

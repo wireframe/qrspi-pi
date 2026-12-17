@@ -91,6 +91,7 @@ function stepEndPorts(pi: ExtensionAPI, ctx: ExtensionContext) {
 		writeFile: (relative: string, content: string) => writeFileSync(path(relative), content),
 		send: (message: string, asCommand: boolean) => pi.sendUserMessage(message, { expandPromptTemplates: asCommand }),
 		notify: (message: string) => ctx.ui.notify(message, "info"),
+		show: (markdown: string) => pi.sendMessage({ customType: "qrspi-artifact", content: markdown, display: true }),
 	};
 }
 

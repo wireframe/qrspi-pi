@@ -1,7 +1,7 @@
 ---
 type: regex
-output: true
-pattern: '## Phase 1'
+transcript: true
+pattern: '\[qrspi-artifact\] # Structure[\s\S]*## Phase 1[\s\S]*\[select dialog\] Step complete'
 ---
 
-The phase printed its artifact for the user before handing over to the gate.
+The user sees the full structure.md before the gate asks what next.

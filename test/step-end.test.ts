@@ -8,6 +8,7 @@ const decisions = "## D1: A\n**Firmness:** Open\n**Chosen:** unresolved\n**Ratio
 function ports(answers: (string | undefined)[], files: Record<string, string> = {}) {
 	const sent: { message: string; asCommand: boolean }[] = [];
 	const notices: string[] = [];
+	const shown: string[] = [];
 	const written: Record<string, string> = {};
 	const endPorts: StepEndPorts = {
 		dialogs: fakeDialogs(answers),
@@ -15,8 +16,9 @@ function ports(answers: (string | undefined)[], files: Record<string, string> = 
 		writeFile: (path, content) => (written[path] = content),
 		send: (message, asCommand) => sent.push({ message, asCommand }),
 		notify: (message) => notices.push(message),
+		show: (markdown) => shown.push(markdown),
 	};
-	return { endPorts, sent, notices, written };
+	return { endPorts, sent, notices, shown, written };
 }
 
 const researchGate = { step: "research", folder: "docs/plans/x", artifact: "docs/plans/x/research.md", picks: [] };
@@ -46,6 +48,22 @@ test("Stop sends nothing and says how to resume", async () => {
 	await endStep(researchGate, endPorts);
 	assert.deepEqual(sent, []);
 	assert.deepEqual(notices, ["Stopped after research. Resume with /qrspi-structure docs/plans/x"]);
+});
+
+test("question's and structure's artifacts are shown in full before the gate", async () => {
+	for (const [step, file] of [["question", "decisions.md"], ["structure", "structure.md"]]) {
+		const { endPorts, shown } = ports(["Stop here for now"], { [`docs/plans/x/${file}`]: `# ${file}` });
+		await endStep({ ...researchGate, step, artifact: `docs/plans/x/${file}` }, endPorts);
+		assert.deepEqual(shown, [`# ${file}`]);
+	}
+});
+
+test("research's and plan's artifacts are not shown: their steps print an outline", async () => {
+	for (const [step, file] of [["research", "research.md"], ["plan", "plan.md"]]) {
+		const { endPorts, shown } = ports(["Stop here for now"], { [`docs/plans/x/${file}`]: `# ${file}` });
+		await endStep({ ...researchGate, step, artifact: `docs/plans/x/${file}` }, endPorts);
+		assert.deepEqual(shown, []);
+	}
 });
 
 test("research picks are asked first and recorded in decisions.md", async () => {

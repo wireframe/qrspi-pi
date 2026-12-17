@@ -1,7 +1,7 @@
 ---
 type: regex
-output: true
-pattern: '## D1:'
+transcript: true
+pattern: '\[qrspi-artifact\] # Decisions[\s\S]*## D1:[\s\S]*\[select dialog\] Step complete'
 ---
 
-The phase printed its artifact for the user before handing over to the gate.
+The user sees the full decisions.md before the gate asks what next.

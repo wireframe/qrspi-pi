@@ -16,15 +16,20 @@ export type StepEndPorts = {
 	writeFile(path: string, content: string): void;
 	send(message: string, asCommand: boolean): void;
 	notify(message: string): void;
+	show(markdown: string): void;
 };
+
+/** Steps whose artifact is short enough to show in full; research and plan print an outline instead. */
+const SHOWN_AT_GATE = new Set(["question", "structure"]);
 
 export function gateFromToolCall(call: StepDoneCall, exists: (path: string) => boolean): PendingGate {
 	if (!exists(call.artifact)) throw new Error(`${call.artifact} does not exist: write it before ending the step.`);
 	return { step: call.step, folder: dirname(call.artifact), artifact: call.artifact, picks: (call.picks ?? []).map(toPick) };
 }
 
-/** Settles research's picks into decisions.md, then runs the gate and acts on the choice. */
+/** Shows the artifact or settles research's picks into decisions.md, then runs the gate and acts on the choice. */
 export async function endStep(gate: PendingGate, ports: StepEndPorts): Promise<void> {
+	if (SHOWN_AT_GATE.has(gate.step)) ports.show(ports.readFile(gate.artifact)!);
 	await recordPicks(gate, ports);
 	const next = nextStep(stepNamed(gate.step))!;
 	const choice = await runGate(ports.dialogs, next.command);
