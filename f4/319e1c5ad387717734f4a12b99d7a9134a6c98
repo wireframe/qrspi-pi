@@ -1,0 +1,53 @@
+README.md
+  s_5da3645dd6a275::t_d1e289285586b9 35
+docs/experiments/iteration-2.md
+  s_5da3645dd6a275::t_c7b395358fcd5a 73-82
+docs/plans/2026-12-17-initial-buildout/decisions.md
+  s_5da3645dd6a275::t_d82f99ae25053a 165-168
+docs/plans/2026-12-17-initial-buildout/plan.md
+  s_5da3645dd6a275::t_985c48f1a3ef68 375,378,381,401
+docs/plans/2026-12-17-initial-buildout/structure.md
+  s_5da3645dd6a275::t_57e2d492c74729 22,44
+evals/cases/implement-dispatch/graders/clean-tree.md
+  s_5da3645dd6a275::t_615168cfa0a327 1-6
+evals/cases/implement-dispatch/graders/pr-body-in-reply.md
+  s_5da3645dd6a275::t_2fd6aab8c4fee4 1-7
+evals/cases/implement-pr-template/case.json
+  s_5da3645dd6a275::t_166aedf69676a0 1-7
+evals/cases/implement-pr-template/fixture.sh
+  s_5da3645dd6a275::t_fdafd056c6bcfa 1-123
+evals/cases/implement-pr-template/graders/body-ready.md
+  s_5da3645dd6a275::t_89bfbdaa8d5c01 1-12
+evals/cases/implement-pr-template/graders/clean-tree.md
+  s_5da3645dd6a275::t_cd8b358d4944c4 1-6
+evals/cases/implement-pr-template/graders/greeting-works.md
+  s_5da3645dd6a275::t_088425cc101748 1-5
+evals/cases/implement-pr-template/graders/phase-committed.md
+  s_5da3645dd6a275::t_f007a573c1dedd 1-4
+evals/cases/implement-pr-template/graders/qrspi-sections.md
+  s_5da3645dd6a275::t_3af187fb2e133d 1-5
+evals/cases/implement-pr-template/graders/template-checklist.md
+  s_5da3645dd6a275::t_cbaeeac4bf15c3 1-5
+evals/cases/implement-pr-template/graders/template-headings.md
+  s_5da3645dd6a275::t_b906666d88ee6e 1-5
+evals/results/pr-body-in-reply.json
+  s_5da3645dd6a275::t_2761771c0232ca 1-86
+prompts/implement.md
+  s_5da3645dd6a275::t_5ac9a029033ab4 5,15,44,51,59,66-70,89-90,92,96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f4319e1c5ad387717734f4a12b99d7a9134a6c98",
+  "prompts": {},
+  "sessions": {
+    "s_5da3645dd6a275": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a283f5-34a7-74a1-9f9f-affcc5e77f75",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
