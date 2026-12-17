@@ -300,7 +300,7 @@ Conventions for every task:
 
 - [x] Task 5.2: Tick checkboxes
   - File: `src/plan-parser.ts`, `test/plan-parser.test.ts`
-  - Change: `tickTask(md, id)` and `tickCommit(md, n)` tick `- [x] Task <id>:` and `- [ ] Commit Phase <n>`, throwing if the line is not found.
+  - Change: `tickTask(md, id)` and `tickCommit(md, n)` tick `- [x] Task <id>:` and `- [x] Commit Phase <n>`, throwing if the line is not found.
   - Test: `npm test`
 
 - [x] Task 5.3: Implementer prompt and messages
@@ -378,7 +378,7 @@ Conventions for every task:
   - Change: Add `file_exists: docs/plans/*/reviews.md` and `regex` on it for `Final review` to both cases. Keep every earlier grader.
   - Test: `npm run evals -- --case implement-dispatch --runs 1 --label scratch && rm evals/results/scratch.json`
 
-- [ ] Task 5.14: Evaluate iteration 5 and answer D7
+- [x] Task 5.14: Evaluate iteration 5 and answer D7
   - File: `evals/results/iteration-5.json`, `docs/experiments/iteration-5.md`
   - Change: Run `npm run evals -- --label iteration-5`, `npm run evals:compare iteration-4 iteration-5` and `npm run evals:compare iteration-2 iteration-5`. The record covers:
     - the keep, rework or revert call;
@@ -388,9 +388,9 @@ Conventions for every task:
     - a cost split between implementer and reviewer sessions, ending in a recommendation on whether to build a model-selection iteration (D7).
   - Test: `npm run evals:compare iteration-4 iteration-5 && grep -q "model selection" docs/experiments/iteration-5.md`
 
-- [ ] Task 5.15: Release 0.1.0
+- [x] Task 5.15: Release 0.1.0
   - File: `package.json`, `README.md`
   - Change: Set `"version": "0.1.0"`. Document code-driven implement, reviews, `reviews.md`, the PR body hand-off, the experiment records and the Out of Scope list from [structure.md](structure.md).
   - Test: `grep -q '"version": "0.1.0"' package.json && grep -q "reviews.md" README.md`
 
-- [ ] Commit Phase 5
+- [x] Commit Phase 5

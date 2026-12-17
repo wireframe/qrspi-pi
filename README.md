@@ -66,7 +66,17 @@ npm run evals:compare iteration-2 iteration-3     # exits 1 on a drop of more th
 | 2 | Basic workflow end to end: the baseline later layers are judged against | [iteration-2.md](docs/experiments/iteration-2.md) |
 | 3 | Code-owned gates and a fresh session per phase | [iteration-3.md](docs/experiments/iteration-3.md) |
 | 4 | Simpler question rounds | [iteration-4.md](docs/experiments/iteration-4.md) |
-| 5 | Code-driven implement with verification and reviews | — |
+| 5 | Code-driven implement with verification and reviews | [iteration-5.md](docs/experiments/iteration-5.md) |
+
+## Out of scope for 0.1.0
+- Claude Code compatibility (D1).
+- Model selection and escalation (D7): not built: iteration 5's cost data didn't warrant it.
+- Subagents for implementers (D14) and parallel research children (D13).
+- Publishing to npm or a git tag, and the `pi-package` gallery listing.
+- Running evals in CI; evals are run by hand per iteration because they cost money.
+- Opening the pull request automatically (D18).
+- Custom TUI widgets for questions (D4).
+- Porting `bin/question-stats`; the eval results record turns and cost instead.
 
 ## Related Documents
 
