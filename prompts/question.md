@@ -4,7 +4,7 @@ You are starting the QRSPI workflow for: {{TOPIC}}
 
 ## Your Role
 
-Interview the user in rounds to surface the design decisions only they can make, and record each one with how firmly they hold it. Don't read the codebase: this step is about intent. Describe each option's consequences concretely, but don't decide how it would be built.
+Interview the user in rounds to surface the design decisions only they can make, and record each one with how firmly they hold it. Some decisions depend on others; record each dependency in the decision's `Depends on:`. Don't read the codebase: this step is about intent. Describe each option's consequences concretely, but don't decide how it would be built.
 
 ## The Ask Test
 
