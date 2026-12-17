@@ -31,12 +31,11 @@ git clone https://github.com/wireframe/qrspi-pi && pi install ./qrspi-pi
 
 This starts the chain. Each step writes one artifact to `docs/plans/<date>-<topic>/`, then a dialog asks whether to continue. A *step* is one of the five commands below; a *phase* is one vertical slice of the work, as `structure.md` and `plan.md` lay it out.
 
-
 | Command | Writes | What it does |
 |---|---|---|
 | `/qrspi-question <topic>` | `decisions.md` | Asks only the decisions you alone can make, in rounds of numbered questions with a recommended answer each. Reply in your own words: a question you don't mention takes the recommendation, and saying "must" or "non-negotiable" makes an answer a hard requirement. |
 | `/qrspi-research <folder>` | `research.md` | Maps the code for each focus area, and lays out options for every Open or Deferred decision without recommending one. |
-| `/qrspi-structure <folder>` | `structure.md` | Breaks the work into 3–5 vertical-slice phases. |
+| `/qrspi-structure <folder>` | `structure.md` | Breaks the work into up to 5 vertical-slice phases, fewer for a small change. |
 | `/qrspi-plan <folder>` | `plan.md` | Writes the task-by-task, test-first plan. |
 | `/qrspi-implement <folder>` | commits, `reviews.md` | Runs the plan from code: each plan phase in a fresh session, one task at a time. qrspi runs each task's Test itself and sends failures back, stopping with a blocker report after three failing runs. It commits each phase, and a read-only reviewer session reviews each phase and then the whole change; requested fixes that turn the tests red are reverted. It ends by printing a PR body: your repo's PR template, filled in, plus qrspi's Scope, Decisions and Artifacts links. Say "open the PR with the body above" to hand it to your PR tooling. |
 
