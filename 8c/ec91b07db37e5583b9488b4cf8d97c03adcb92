@@ -1,0 +1,14 @@
+prompts/code-review-checklist.md
+  h_6f54adc0957918 1,3,5,7-12,14,16-18,20,22-25,27,29-30,32,34-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8cec91b07db37e5583b9488b4cf8d97c03adcb92",
+  "prompts": {},
+  "humans": {
+    "h_6f54adc0957918": {
+      "author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
