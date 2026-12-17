@@ -22,6 +22,10 @@ export function phaseNamed(name: string): Phase {
 	return found;
 }
 
+export function nextPhase(current: Phase): Phase | undefined {
+	return PHASES[PHASES.indexOf(current) + 1];
+}
+
 export function prerequisiteError(target: Phase, folder: string, existingFiles: string[]): string | undefined {
 	const previous = PHASES[PHASES.indexOf(target) - 1];
 	if (!previous || existingFiles.includes(previous.artifact!)) return undefined;

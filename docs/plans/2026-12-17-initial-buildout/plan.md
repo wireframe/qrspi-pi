@@ -196,37 +196,37 @@ Conventions for every task:
 
 ## Phase 3: Code-owned gates and a fresh session per phase
 
-- [ ] Task 3.1: Dialogs port and scripted fake
+- [x] Task 3.1: Dialogs port and scripted fake
   - File: `src/dialogs.ts`, `test/support/fake-dialogs.ts`, `test/fake-dialogs.test.ts`
   - Change: A `Dialogs` interface with `select(title, options)`, `input(title, placeholder?)` and `editor(title, prefill?)`, each returning `Promise<string | undefined>`: the TUI and RPC subset (`<pi>/docs/extensions.md:2838-2855`). `fakeDialogs(script)` answers from a queue, records each call, and throws on unexpected calls.
   - Test: `npm test`
 
-- [ ] Task 3.2: Gate logic
+- [x] Task 3.2: Gate logic
   - File: `src/gate.ts`, `test/gate.test.ts`
   - Change: `runGate(dialogs, nextCommand?)` shows `Continue to /<next>` (omitted without a next), `Revise…` and `Stop here for now`. `Revise…` opens `editor("Describe your revision")`, and a blank revision re-runs the gate. It returns `continue`, `revise` with text, or `stop`. `revisionPrompt(artifact, text)` tells the model to apply the revision in place without asking, then call `qrspi_phase_done` again.
   - Test: `npm test`
 
-- [ ] Task 3.3: Record Deferred and Open picks
+- [x] Task 3.3: Record Deferred and Open picks
   - File: `src/decisions.ts`, `src/decisions-update.ts`, `test/decisions-update.test.ts`
   - Change: `renderDecisionBlock(entry)` renders one `## D<n>:` block in the format of `qrspi/commands/question.md:104-127`. `nextDecisionId(md)`, `appendDecision(md, entry)` (inserts after the last D-block), `markDeferredResolved(md, bullet, id)` (appends ` → resolved as D<n>`, throwing if the bullet is not found) and `markOpenResolved(md, id, chosen)` (flips Firmness to `Preference` and sets Chosen).
   - Test: `npm test`
 
-- [ ] Task 3.4: Ask for picks
+- [x] Task 3.4: Ask for picks
   - File: `src/ask.ts`, `test/ask.test.ts`
   - Change: `askPicks(dialogs, items: { key, title, options }[])` shows one `select` per item with its options plus `Leave unresolved`, and returns the picked label or `undefined` per key.
   - Test: `npm test`
 
-- [ ] Task 3.5: Scripted user answers dialogs
+- [x] Task 3.5: Scripted user answers dialogs
   - File: `src/evals/user.ts`, `test/evals/user.test.ts`, `evals/run.ts`
   - Change: Add `dialogs: { title: regex, choose?: regex, text?: string }[]` to the user script. `answerDialog(request)` takes the first rule whose `title` matches; `choose` picks the first matching option, and `text` answers `input` and `editor`. With no matching rule it cancels and records a harness error, which fails the run. `evals/run.ts` passes `answerDialog` to `RpcSession.onUiRequest`.
   - Test: `npm test`
 
-- [ ] Task 3.6: Prompts end on qrspi_phase_done
+- [x] Task 3.6: Prompts end on qrspi_phase_done
   - File: `prompts/question.md`, `prompts/research.md`, `prompts/structure.md`, `prompts/plan.md`, `test/prompts.test.ts`
   - Change: Replace each Continue Gate with "End by calling `qrspi_phase_done` with phase `<name>` and the artifact path". Research also passes each unresolved Open and Deferred decision as `{ key, title, options }`. `{{PROMPTS_DIR}}` is no longer used. Add `Continue Gate` and `PROMPTS_DIR` to the forbidden terms.
   - Test: `npm test`
 
-- [ ] Task 3.7: Wire gates and fresh sessions
+- [x] Task 3.7: Wire gates and fresh sessions
   - File: `extensions/index.ts`, `src/ui-dialogs.ts`
   - Change: `src/ui-dialogs.ts` adapts `ctx.ui` to `Dialogs`. In `extensions/index.ts`:
     - Register `qrspi_phase_done` (`{ phase, artifact, picks? }`): it checks the artifact exists, stores the pending gate and returns `terminate: true` (`<pi>/docs/extensions.md:2306`).
@@ -236,24 +236,24 @@ Conventions for every task:
     - The research, structure and plan commands start with `ctx.newSession({ parentSession, withSession: (c) => c.sendUserMessage(prompt) })`, capturing only plain strings (`<pi>/docs/extensions.md:1471-1512`). `/qrspi-question` keeps the current session.
   - Test: `npm test`; manual: in a bb thread, run `/qrspi-question` through Continue into research and confirm research starts in a new session.
 
-- [ ] Task 3.8: Update case scripts for dialogs
+- [x] Task 3.8: Update case scripts for dialogs
   - File: `evals/cases/*/case.json`
   - Change: Replace gate replies with dialog rules:
     - `chain-greeting`: `{ title: "^Continue|Revise|Stop", choose: "^Continue" }`, plus `{ title: ".*", choose: "^\\(a\\)|^1" }` for research picks;
     - single-phase cases: choose `^Stop`.
   - Test: `npm run evals -- --case chain-greeting --runs 1 --label scratch && rm evals/results/scratch.json`
 
-- [ ] Task 3.9: Evaluate iteration 3
+- [x] Task 3.9: Evaluate iteration 3
   - File: `evals/results/iteration-3.json`, `docs/experiments/iteration-3.md`
   - Change: Run `npm run evals -- --label iteration-3` and `npm run evals:compare iteration-2 iteration-3`. The record states the call: **keep** if no pass rate drops and `chain-greeting` turns or cost fell; otherwise **rework** (say what) or **revert** (revert the Phase 3 commits).
   - Test: `npm run evals:compare iteration-2 iteration-3 && grep -Eq "keep|rework|revert" docs/experiments/iteration-3.md`
 
-- [ ] Task 3.10: README for the gate
+- [x] Task 3.10: README for the gate
   - File: `README.md`
   - Change: Describe Continue/Revise/Stop dialogs, the fresh session per phase, and recording picks at the research gate.
   - Test: `grep -q "Revise" README.md`
 
-- [ ] Commit Phase 3
+- [x] Commit Phase 3
 
 ## Phase 4: The qrspi-shaped question picker
 

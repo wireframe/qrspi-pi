@@ -39,9 +39,9 @@ This starts the chain. Each phase writes one artifact to `docs/plans/<date>-<top
 | `/qrspi-plan <folder>` | `plan.md` | Writes the task-by-task, test-first plan. |
 | `/qrspi-implement <folder>` | commits | Runs the plan in the session: test first, one commit per phase, a blocker report after three failing runs of a task's Test. It ends by printing a PR body: your repo's PR template, filled in, plus qrspi's Scope, Decisions and Artifacts links. Say "open the PR with the body above" to hand it to your PR tooling. |
 
-At each gate, reply `1` to continue to the next phase, `2` to stop, or type a revision to apply to the artifact. You can also resume later by running the next command with the plans folder; each command refuses if the previous phase's artifact is missing. `/qrspi-implement` is re-runnable: after a blocker or an interruption, run it again and it picks up at the first unticked task.
+When a phase finishes, a dialog asks what next: continue to the next phase (in a fresh session), revise the artifact, or stop. At the end of research, a dialog for each decision research left to you shows its options with their tradeoffs, and your pick is recorded in `decisions.md`. You can also resume later by running the next command with the plans folder; each command refuses if the previous phase's artifact is missing. `/qrspi-implement` is re-runnable: after a blocker or an interruption, run it again and it picks up at the first unticked task.
 
-Iteration 2 is prose-driven, like qrspi: the gates, chaining and retry counting are instructions to the model, all in one session. Later iterations move them into code.
+Since iteration 3 the gates and phase chaining are code; implement's retry counting is still an instruction to the model.
 
 ## Develop
 
@@ -64,7 +64,7 @@ npm run evals:compare iteration-2 iteration-3     # exits 1 on a drop of more th
 | 1b | Fix: Open decisions must pass the ask test (limit values go to Deferred) | [iteration-1b.md](docs/experiments/iteration-1b.md) |
 | 1c | Fix: stakes don't pass the ask test (public contracts go to Deferred) | [iteration-1c.md](docs/experiments/iteration-1c.md) |
 | 2 | Basic workflow end to end: the baseline later layers are judged against | [iteration-2.md](docs/experiments/iteration-2.md) |
-| 3 | Code-owned gates and a fresh session per phase | — |
+| 3 | Code-owned gates and a fresh session per phase | [iteration-3.md](docs/experiments/iteration-3.md) |
 | 4 | The qrspi-shaped question picker | — |
 | 5 | Code-driven implement with verification and reviews | — |
 

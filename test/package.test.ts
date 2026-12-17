@@ -16,3 +16,8 @@ test("host packages are peers, never bundled dependencies", () => {
 	const bundled = Object.keys(manifest.dependencies ?? {});
 	assert.deepEqual(bundled.filter((name) => hostPackages.includes(name)), []);
 });
+
+test("every host package an extension imports is a peer", () => {
+	const imported = hostPackages.filter((name) => readFileSync(`${root}extensions/index.ts`, "utf8").includes(`"${name}"`));
+	assert.deepEqual(imported.filter((name) => !(name in (manifest.peerDependencies ?? {}))), []);
+});

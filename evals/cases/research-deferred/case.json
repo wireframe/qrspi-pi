@@ -3,5 +3,15 @@
   "prompt": "/qrspi-research docs/plans/2026-01-01-greeting",
   "maxTurns": 1,
   "timeoutSeconds": 600,
-  "runs": 5
+  "runs": 5,
+  "dialogs": [
+    {
+      "title": "^Deferred:",
+      "choose": "."
+    },
+    {
+      "title": "What next",
+      "choose": "^Stop"
+    }
+  ]
 }

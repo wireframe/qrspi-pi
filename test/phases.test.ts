@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { folderArgument, PHASES, phaseNamed, prerequisiteError } from "../src/phases.ts";
+import { folderArgument, nextPhase, PHASES, phaseNamed, prerequisiteError } from "../src/phases.ts";
 
 test("phases run question, research, structure, plan, implement", () => {
 	assert.deepEqual(PHASES.map((phase) => phase.name), ["question", "research", "structure", "plan", "implement"]);
@@ -33,4 +33,10 @@ test("the folder argument is trimmed, without trailing slashes", () => {
 
 test("a blank folder argument is undefined", () => {
 	assert.equal(folderArgument("  "), undefined);
+});
+
+test("each phase but implement has a next phase", () => {
+	assert.equal(nextPhase(phaseNamed("question"))?.name, "research");
+	assert.equal(nextPhase(phaseNamed("plan"))?.name, "implement");
+	assert.equal(nextPhase(phaseNamed("implement")), undefined);
 });

@@ -53,15 +53,12 @@ Decisions: [decisions.md](decisions.md)
 
 Research findings are usually too long to dump inline. Print an outline instead: each focus area title with its finding count (e.g. `Rate limiting middleware — 4 findings`), plus whether Patterns Observed / Constraints Discovered sections have entries — not the finding bodies. Tell the user the file path (`{{FOLDER}}/research.md`) to read the full detail.
 
-If there are Open or Deferred Decisions, print those in full (title, options, tradeoffs) regardless of the outline-only rule above — the user needs that detail to resolve them — and tell the user which ones still need a call before `/qrspi-structure`, offering to record their answers back into `decisions.md` before running the Continue Gate: flip an Open entry to `Firm`/`Preference`; record a Deferred pick as a new `## D<next>` entry after the last D-entry (Firmness: Preference, with `**Depends on:**`) and mark its bullet in `## Deferred` (e.g. "→ resolved as D<n>").
+If there are Open or Deferred Decisions, print those in full (title, options, tradeoffs) regardless of the outline-only rule above — the user needs that detail to resolve them — and tell the user which ones still need a call before `/qrspi-structure`.
 
-Run the Continue Gate below.
+Finish the phase (below).
 
-## Continue Gate
+## Finish
 
-Ask in plain text, presenting exactly these 2 numbered options, then end the turn and wait:
+First print what this phase prints (the outline, and every Open and Deferred decision in full) as reply text: the user reads it to decide whether to continue or revise. Then end the phase by calling `qrspi_phase_done` with phase `research` and artifact `{{FOLDER}}/research.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
 
-1. **Continue to `/qrspi-structure`** (recommended, default) — no changes needed. If unresolved Open or Deferred Decisions remain, note them as a caveat in this option's text. When the user picks it, immediately continue in this same turn: read `{{PROMPTS_DIR}}/structure.md` and follow its instructions. Its placeholders in double curly braces stand for this plans folder (`{{FOLDER}}`) and the prompts directory (`{{PROMPTS_DIR}}`). Do not wait for the user to type the command themselves.
-2. **Stop here for now** — acknowledge and end the turn.
-
-If the user answers with anything besides a clear continue or stop, treat the typed text as the revision — unless it's blank or whitespace-only, in which case re-run this gate unchanged. Otherwise, apply it as an edit to `research.md` in place (do not ask before saving; a pick for an Open or Deferred Decision is also recorded in `decisions.md` as described above), re-print the updated outline, then run this gate again.
+Pass every still-unresolved Open decision and every unresolved Deferred bullet as `picks`, so the user can settle them at the gate; their picks are recorded in `decisions.md` for you. Each pick is `kind` (`open` or `deferred`), `ref` (the D-id such as `D3` for Open, or the Deferred bullet's exact text), `title` (the decision's title; the bullet text for Deferred), and `options`: research's options as short labels naming each option, under 80 characters each; and `details`: each option with its tradeoffs, a line or two per option, as `research.md` states them. The pick dialog shows `details`, so it must stand on its own. Omit `picks` when there are none.

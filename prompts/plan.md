@@ -60,13 +60,8 @@ Structure: [structure.md](structure.md)
 
 The plan is usually too long to dump inline. Print an outline instead: the Goal/Architecture/Tech Stack lines, then each phase's name and task count (e.g. `Phase 1: Auth setup — 5 tasks`) — not the task-by-task body. Tell the user the file path (`{{FOLDER}}/plan.md`) to read the full detail.
 
-Run the Continue Gate below.
+Finish the phase (below).
 
-## Continue Gate
+## Finish
 
-Ask in plain text, presenting exactly these 2 numbered options, then end the turn and wait:
-
-1. **Continue to `/qrspi-implement`** (recommended, default) — no changes needed. When the user picks it, immediately continue in this same turn: read `{{PROMPTS_DIR}}/implement.md` and follow its instructions. Its placeholders in double curly braces stand for this plans folder (`{{FOLDER}}`) and the prompts directory (`{{PROMPTS_DIR}}`). Do not wait for the user to type the command themselves.
-2. **Stop here for now** — acknowledge and end the turn.
-
-If the user answers with anything besides a clear continue or stop, treat the typed text as the revision — unless it's blank or whitespace-only, in which case re-run this gate unchanged. Otherwise, apply it as an edit to `plan.md` in place (do not ask before saving), re-print the updated outline, then run this gate again.
+First print what this phase prints (the plan outline) as reply text: the user reads it to decide whether to continue or revise. Then end the phase by calling `qrspi_phase_done` with phase `plan` and artifact `{{FOLDER}}/plan.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.

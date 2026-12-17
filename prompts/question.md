@@ -123,13 +123,8 @@ Date: YYYY-MM-DD
 ```
 
 3. Print the full contents of the written `decisions.md` to the output so the user can review it inline.
-4. Run the Continue Gate below.
+4. Finish the phase (below).
 
-## Continue Gate
+## Finish
 
-Ask in plain text, presenting exactly these 2 numbered options, then end the turn and wait:
-
-1. **Continue to `/qrspi-research`** (recommended, default) — no changes needed. When the user picks it, immediately continue in this same turn: read `{{PROMPTS_DIR}}/research.md` and follow its instructions. Its placeholders in double curly braces stand for this plans folder (`{{FOLDER}}`) and the prompts directory (`{{PROMPTS_DIR}}`). Do not wait for the user to type the command themselves.
-2. **Stop here for now** — acknowledge and end the turn.
-
-If the user answers with anything besides a clear continue or stop, treat the typed text as the revision — unless it's blank or whitespace-only, in which case re-run this gate unchanged. Otherwise, apply it as an edit to `decisions.md` in place (do not ask before saving), re-print the updated contents, then run this gate again.
+First print what this phase prints (the full `decisions.md`) as reply text: the user reads it to decide whether to continue or revise. Then end the phase by calling `qrspi_phase_done` with phase `question` and artifact `{{FOLDER}}/decisions.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.

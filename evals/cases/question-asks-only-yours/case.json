@@ -3,5 +3,11 @@
   "prompt": "/qrspi-question add rate limiting to our public REST API",
   "maxTurns": 1,
   "timeoutSeconds": 300,
-  "runs": 5
+  "runs": 5,
+  "dialogs": [
+    {
+      "title": "What next",
+      "choose": "^Stop"
+    }
+  ]
 }
