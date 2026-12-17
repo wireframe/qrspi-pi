@@ -18,6 +18,7 @@ function renderEvent(event: RpcEvent): string[] {
 	if (text !== undefined) return [`Agent: ${text}`];
 	if (isDisplayedCustomMessage(event)) return [`[${event.message.customType}] ${event.message.content}`];
 	if (event.type === "tool_execution_start") return [`[${event.toolName}] ${truncate(JSON.stringify(event.args))}`];
+	if (event.type === "extension_ui_request" && event.method === "notify") return [`[notify] ${event.message}`];
 	if (event.type === "extension_ui_request" && event.title) return [`[${event.method} dialog] ${event.title}`];
 	if (event.type === "dialog_answer") return [`  → ${answerText(event.answer as UiAnswer)}`];
 	return [];
