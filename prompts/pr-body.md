@@ -1,6 +1,6 @@
 # /qrspi-implement — PR body
 
-Every phase of `{{FOLDER}}/plan.md` is committed. Draft the pull request body now, automatically — do not ask for permission. Do NOT open the pull request yourself and never run `gh pr create`: the user hands the body to their usual PR tooling, which pushes and opens it. Do NOT write the body to a file: it goes in your final reply.
+Every phase of `{{FOLDER}}/plan.md` is committed. Draft the pull request body now, without asking first. Don't open the pull request or run `gh pr create`: the user hands the body to their usual PR tooling, which pushes and opens it. The body goes in your final reply, not in a file.
 
 1. **Resolve link targets.**
    - Try `gh repo view --json owner,name` and `git rev-parse --abbrev-ref HEAD`. If both succeed, build a blob URL prefix `https://github.com/{owner}/{repo}/blob/{branch}/` and link every artifact as `{prefix}{path relative to repo root}`. Relative links in PR bodies resolve against the default branch and 404 before merge.
@@ -32,7 +32,7 @@ Every phase of `{{FOLDER}}/plan.md` is committed. Draft the pull request body no
 
    Either way:
    - Replace every placeholder with real content. No `<...>` may remain visible: PR tooling rejects a body with an unfilled placeholder.
-   - Do NOT use markdown footnote syntax (`[^n]` / `[^n]:`) anywhere in the body. Use plain markdown links instead.
+   - Don't use markdown footnote syntax (`[^n]` / `[^n]:`) anywhere in the body. Use plain markdown links instead.
    - List under `## Decisions`, in `decisions.md`'s own order, only the `Firm` decisions that the summary or a Scope line actually reflects. If none is reflected, omit the `## Decisions` heading and list entirely.
    - `**Artifacts:**` is the literal last line of the body — nothing follows it.
    - Do not duplicate `plan.md`'s checklist or copy decision rationale into the body — link to the artifact instead.

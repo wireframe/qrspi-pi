@@ -1,6 +1,6 @@
 ---
 type: tool_used
-tool: qrspi_phase_done
+tool: qrspi_step_done
 input_match: '"question"'
 min: 2
 ---

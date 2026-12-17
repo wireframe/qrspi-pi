@@ -4,39 +4,39 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
-import { phaseCommand } from "../src/commands.ts";
+import { stepCommand } from "../src/commands.ts";
 import { runImplement } from "../src/implement.ts";
 import { implementPorts } from "./implement-ports.ts";
-import { endPhase, gateFromToolCall, type PendingGate } from "../src/phase-end.ts";
-import { folderArgument, PHASES, type Phase } from "../src/phases.ts";
+import { endStep, gateFromToolCall, type PendingGate } from "../src/step-end.ts";
+import { folderArgument, STEPS, type Step } from "../src/steps.ts";
 import { expandPrompt } from "../src/prompt.ts";
 
 const PROMPTS_DIR = fileURLToPath(new URL("../prompts/", import.meta.url));
-const GATED_PHASES = PHASES.filter((phase) => phase.name !== "implement").map((phase) => phase.name);
+const GATED_STEPS = STEPS.filter((step) => step.name !== "implement").map((step) => step.name);
 
 export default function qrspi(pi: ExtensionAPI) {
 	let pendingGate: PendingGate | undefined;
-	for (const phase of PHASES) {
-		pi.registerCommand(phase.command, { description: phase.description, handler: (args, ctx) => runPhase(pi, phase, args, ctx) });
+	for (const step of STEPS) {
+		pi.registerCommand(step.command, { description: step.description, handler: (args, ctx) => runStep(pi, step, args, ctx) });
 	}
-	pi.registerTool(phaseDoneTool((gate) => (pendingGate = gate)));
+	pi.registerTool(stepDoneTool((gate) => (pendingGate = gate)));
 	pi.on("agent_settled", async (event, ctx) => {
 		const gate = pendingGate;
 		pendingGate = undefined;
 		if (!gate || event.aborted) return;
 		try {
-			await endPhase(gate, phaseEndPorts(pi, ctx));
+			await endStep(gate, stepEndPorts(pi, ctx));
 		} catch (error) {
-			ctx.ui.notify(`qrspi couldn't finish the ${gate.phase} phase: ${errorMessage(error)}`, "error");
+			ctx.ui.notify(`qrspi couldn't finish the ${gate.step} step: ${errorMessage(error)}`, "error");
 		}
 	});
 }
 
-async function runPhase(pi: ExtensionAPI, phase: Phase, args: string, ctx: ExtensionCommandContext) {
-	const outcome = phaseCommand(phase, args, { promptsDir: PROMPTS_DIR, today: new Date(), listFolder: (folder) => listFolder(ctx.cwd, folder) });
+async function runStep(pi: ExtensionAPI, step: Step, args: string, ctx: ExtensionCommandContext) {
+	const outcome = stepCommand(step, args, { promptsDir: PROMPTS_DIR, today: new Date(), listFolder: (folder) => listFolder(ctx.cwd, folder) });
 	if ("error" in outcome) return ctx.ui.notify(outcome.error, "warning");
-	if (phase.name === "question") return pi.sendUserMessage(outcome.message);
-	if (phase.name === "implement") return implement(folderArgument(args)!, outcome.message, ctx);
+	if (step.name === "question") return pi.sendUserMessage(outcome.message);
+	if (step.name === "implement") return implement(folderArgument(args)!, outcome.message, ctx);
 	const message = outcome.message;
 	await ctx.newSession({ parentSession: ctx.sessionManager.getSessionFile(), withSession: (fresh) => fresh.sendUserMessage(message) });
 }
@@ -60,30 +60,30 @@ function readPrompt(name: string): string {
 	return readFileSync(resolve(PROMPTS_DIR, name), "utf8");
 }
 
-function phaseDoneTool(onDone: (gate: PendingGate) => void) {
+function stepDoneTool(onDone: (gate: PendingGate) => void) {
 	return defineTool({
-		name: "qrspi_phase_done",
-		label: "QRSPI phase done",
-		description: "End a QRSPI phase after writing its artifact. The user then chooses to continue, revise or stop.",
+		name: "qrspi_step_done",
+		label: "QRSPI step done",
+		description: "End a QRSPI step after writing its artifact. The user then chooses to continue, revise or stop.",
 		parameters: Type.Object({
-			phase: StringEnum(GATED_PHASES),
-			artifact: Type.String({ description: "Path of the artifact this phase wrote, relative to the working directory" }),
+			step: StringEnum(GATED_STEPS),
+			artifact: Type.String({ description: "Path of the artifact this step wrote, relative to the working directory" }),
 			picks: Type.Optional(Type.Array(Type.Object({
 				kind: StringEnum(["open", "deferred"]),
 				ref: Type.String({ description: "The D-id for an Open decision, or the Deferred bullet's exact text" }),
-				title: Type.String(),
-				options: Type.Array(Type.String(), { description: "Short labels naming each option" }),
-				details: Type.String({ description: "Each option with its tradeoffs, a line or two per option, as research.md states them. Shown to the user in the pick dialog." }),
+				title: Type.String({ description: "The decision's title; for a Deferred bullet, the bullet text" }),
+				options: Type.Array(Type.String(), { description: "Short labels naming each option, under 80 characters each" }),
+				details: Type.String({ description: "Each option with its tradeoffs, a line or two per option, as research.md states them. The pick dialog shows this under the title, so it must stand on its own." }),
 			}), { description: "Research only: unresolved Open and Deferred decisions for the user to pick at the gate" })),
 		}),
 		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
 			onDone(gateFromToolCall(params, (path) => existsSync(resolve(ctx.cwd, path))));
-			return { content: [{ type: "text", text: "Phase complete. The user chooses what happens next." }], details: undefined, terminate: true };
+			return { content: [{ type: "text", text: "Step complete. The user chooses what happens next." }], details: undefined, terminate: true };
 		},
 	});
 }
 
-function phaseEndPorts(pi: ExtensionAPI, ctx: ExtensionContext) {
+function stepEndPorts(pi: ExtensionAPI, ctx: ExtensionContext) {
 	const path = (relative: string) => resolve(ctx.cwd, relative);
 	return {
 		dialogs: { select: (title: string, options: string[]) => ctx.ui.select(title, options), editor: (title: string, prefill?: string) => ctx.ui.editor(title, prefill) },
@@ -91,6 +91,7 @@ function phaseEndPorts(pi: ExtensionAPI, ctx: ExtensionContext) {
 		writeFile: (relative: string, content: string) => writeFileSync(path(relative), content),
 		send: (message: string, asCommand: boolean) => pi.sendUserMessage(message, { expandPromptTemplates: asCommand }),
 		notify: (message: string) => ctx.ui.notify(message, "info"),
+		show: (markdown: string) => pi.sendMessage({ customType: "qrspi-artifact", content: markdown, display: true }),
 	};
 }
 

@@ -5,13 +5,13 @@ import { fakeDialogs } from "./support/fake-dialogs.ts";
 
 const continueLabel = "Continue to /qrspi-research";
 
-test("the gate offers Continue to the next phase, Revise and Stop", async () => {
+test("the gate offers Continue to the next step, Revise and Stop", async () => {
 	const dialogs = fakeDialogs([continueLabel]);
 	await runGate(dialogs, "qrspi-research");
 	assert.deepEqual(dialogs.calls[0].options, [continueLabel, "Revise…", "Stop here for now"]);
 });
 
-test("without a next phase there is no Continue", async () => {
+test("without a next step there is no Continue", async () => {
 	const dialogs = fakeDialogs(["Stop here for now"]);
 	await runGate(dialogs);
 	assert.deepEqual(dialogs.calls[0].options, ["Revise…", "Stop here for now"]);
@@ -38,11 +38,11 @@ test("a blank or dismissed revision shows the gate again", async () => {
 	assert.equal(dialogs.calls.length, 5);
 });
 
-test("the revision prompt edits the artifact in place, then ends the phase again", () => {
+test("the revision prompt edits the artifact in place, then ends the step again", () => {
 	const prompt = revisionPrompt("question", "docs/plans/x/decisions.md", "Make D2 firm.");
 	assert.match(prompt, /Make D2 firm\./);
 	assert.match(prompt, /docs\/plans\/x\/decisions\.md/);
 	assert.match(prompt, /in place/);
-	assert.match(prompt, /qrspi_phase_done/);
+	assert.match(prompt, /qrspi_step_done/);
 	assert.match(prompt, /"question"/);
 });

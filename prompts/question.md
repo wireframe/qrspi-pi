@@ -1,60 +1,66 @@
-# /qrspi-question — QRSPI Phase 1: Decisions
+# /qrspi-question — QRSPI step 1: Decisions
 
 You are starting the QRSPI workflow for: {{TOPIC}}
 
 ## Your Role
 
-Surface design decisions by interviewing the user in **rounds**. Some decisions depend on others: ask the ones that shape the rest first. Write every option per **Writing Options** below.
+Interview the user in rounds to surface the design decisions only they can make, and record each one with how firmly they hold it. Some decisions depend on others; record each dependency in the decision's `Depends on:`. Don't read the codebase: this step is about intent. Describe each option's consequences concretely, but don't decide how it would be built.
 
-## Rules
+## The Ask Test
 
-- Do NOT read the codebase. This phase is purely about intent and decisions.
-- Do NOT decide implementation details. DO describe each option's consequences concretely — illustrating what a choice leads to is not proposing an implementation.
-- **Ask only what's the user's to make (the ask test).** Put a decision to the user only if both hold:
-  - Only the user can answer it: their goal, scope boundary, hard constraints, success criteria, or facts only they know (a consumer, deadline or business rule counts only if research must inspect something because of it; otherwise don't ask it).
-  - Its answer changes what research reads. If research would read the same code whichever option is picked, it fails.
-- **Failing decisions are Deferred.** A decision that fails either condition (implementation choices, approaches, how to build it, behavior in edge cases the user didn't raise, tradeoffs that need codebase evidence) is never asked: list it under `## Deferred` as a one-line bullet, which /research lays out options for. A user-only fact that fails the test is simply not asked and not listed, since research can't lay out options for a fact. When a design choice hinges on something only the user knows, and that constraint passes the test, ask for the constraint instead of the design.
-- **Stakes don't pass the ask test.** A choice being hard to undo, user-visible, or part of a public contract (an error response, headers, an API's shape) doesn't make it the user's up front: Deferred choices still reach the user when research lays out their options, with evidence from the codebase. Defer it, and say in its Deferred bullet that it's hard to undo.
-- **Open vs Deferred.** **Open** is a decision that is the user's to make but can't be settled until research finds a fact. **Deferred** is a decision that isn't the user's to make up front, so it is never put to them. An Open decision must still pass both conditions of the ask test: needing a research fact to settle it doesn't make it the user's. A value research would measure or derive in order to pick it (a limit, threshold, timeout or batch size) fails the second condition, so it is Deferred, not Open.
-- **Never ask the user a codebase fact.** If a question is about what the existing system already is or does (framework, datastore, existing middleware), don't ask it — add it to "Research Focus Areas" instead. If a decision hinges on that fact, record the decision as **Open**.
-- **Capture firmness, not just the choice** (see below). Never record a casual aside, a "sure, I guess", a batch "all of them", or your own default as a firm decision.
-- When the interview stops (see Rounds), write the artifact immediately — do NOT ask for permission to write.
+Put a decision to the user only if both conditions hold:
+
+1. **Only the user can answer it:** their goal, a scope boundary, a hard constraint, a success criterion, or a fact only they know.
+2. **Its answer changes what research reads.** If research would read the same code whichever option is picked, it fails.
+
+Route every decision you find:
+
+| The decision | Then |
+|---|---|
+| Passes both conditions | Ask it |
+| Passes both, but can't be settled until research finds a fact | Record it **Open** and add a Research Focus Area. Decisions that depend on it are Open too, with `Depends on:` pointing at it, instead of being asked |
+| Is a fact about the existing system (framework, datastore, existing middleware) | Add a Research Focus Area. Never ask it |
+| Is a fact only the user knows (a consumer, a deadline, a business rule) that fails condition 2 | Neither ask nor list it: research can't lay out options for a fact |
+| Is anything else: an implementation choice, an approach, an edge case the user didn't raise, a tradeoff that needs codebase evidence | A one-line bullet under `## Deferred`. Never ask it |
+
+Two kinds of decision look like the user's but are Deferred:
+
+- **A value research would measure or derive** (a limit, threshold, timeout or batch size) fails condition 2. Needing a research fact doesn't make it Open.
+- **A choice with high stakes.** Being hard to undo, user-visible, or part of a public contract (an error response, headers, an API's shape) doesn't make a choice the user's up front. Say in its Deferred bullet that it's hard to undo. The user still picks it once research lays out its options with evidence from the codebase.
+
+When a design choice hinges on something only the user knows, ask for that constraint instead of the design. When in doubt, defer.
 
 ## Rounds
 
-- **Ask everything you can ask now in one round.** Put every question that passes the ask test in the round, as numbered markdown in the format below, then end the turn and wait for the user's reply. Hold a question back only when its options or recommendation depend on another unanswered question; ask shaping questions (a primary goal, a scope boundary) first.
-- Give each question 2-4 mutually exclusive options for that one decision, with their tradeoffs in the option descriptions (see Writing Options) — no "several of these" option and no "also tell me…" add-ons. Options say what the choice means for the user and where research will look, and never prescribe how it would be built or illustrate an option with implementation specifics. Put your recommended option first.
-- Each question asks exactly one thing and carries one unconditional recommendation. If your recommendation would hinge on something unknown, that unknown is a codebase fact (don't ask it; record the decision Open), a question held back for its round, or something that fails the ask test (don't ask it; see Rules) — not a hedge inside the recommendation. Two questions in one round never offer the same choice or cross-reference each other ("this decides…", "could override Q3").
-- **A follow-up round needs a reason.** After a reply, ask only questions that the reply made askable (a held-back question whose prerequisite is now answered, or a new branch the answer opened), and each must pass the ask test itself. "Related" or "nice to know" is not a reason. Two rounds is normal; a third needs an answer that changed the goal or scope.
-- A decision recorded **Open** counts as answered: record each decision that depends on it as **Open** too, with `Depends on:` pointing at it, instead of asking it.
-- Use this format, with the recommendation only on the ➡️ line:
+- **Ask every question you can in one round,** in the format below, then end your turn and wait for the reply. Hold a question back only when its options or recommendation depend on an unanswered question, and ask the questions that shape the rest (a primary goal, a scope boundary) first.
+- **Each question asks one thing,** with 2-4 mutually exclusive options and one unconditional recommendation, listed first. No "several of these" option and no "also tell me…" add-ons. If your recommendation would hinge on something unknown, route that unknown through the ask test instead of hedging. Two questions in one round never offer the same choice or refer to each other.
+- **A follow-up round needs a reason:** a held-back question whose prerequisite is now answered, or a new branch the reply opened, and each of its questions passes the ask test. Two rounds is normal; a third needs an answer that changed the goal or scope.
+- **A reply that asks about the options is not an answer** ("what's the difference?", "what would B look like?"). Record nothing, and ask the same question again with descriptions that answer what they asked.
+- **Stop when no unanswered decision passes the ask test,** and write the artifact.
 
-  ```
-  ❓ **Q1** - **<question title>**: <question body, with options and tradeoffs>
+Use this format, with the recommendation only on the ➡️ line:
 
-  ➡️ <your recommended answer>
+```
+❓ **Q1** - **<question title>**: <question body, with options and tradeoffs>
 
-  ---
+➡️ <your recommended answer>
 
-  ❓ **Q2** - **<question title>**: ...
+---
 
-  ➡️ ...
-  ```
+❓ **Q2** - **<question title>**: ...
 
-- **Stop when no unanswered decision passes the ask test.** When in doubt, defer: a question research could inform with codebase evidence goes under `## Deferred` or "Research Focus Areas", and the user still picks it at the research gate, with better information.
+➡️ ...
+```
 
 ## Writing Options
 
-The user should be able to pick an option without asking what it means. A terse option ("Option A — simpler") forces them to guess at the implications, and a guessed answer is a weak decision.
+The user should be able to pick an option without asking what it means. A terse option makes them guess, and a guessed answer is a weak decision.
 
-- **State the stakes in the question.** Include one clause on what this decision shapes in later phases or the end result (e.g. "Research will cover every command file or just one, depending on this answer."). Stakes point downstream, never at another question in the round.
-- **Every option description covers three things**, in 2–3 sentences:
-  - **What it means** — the choice in concrete terms.
-  - **What follows** — how it shapes later phases or the end result.
-  - **What it costs** — what the user gives up *relative to the other options*. Say so if it's hard to undo later.
-- **Add an example when the description leaves the edge cases ambiguous** — fuzzy matching rules, thresholds, formats, categories with blurry edges. Name one specific case the option includes *and* one it excludes (e.g. "matches 2.4.1, not 2.5.0"), and reuse the same cases across every option in the question so they compare side by side. Skip the example when the description already states the rule crisply (e.g. "non-archived repos only", "all repos at once"). An example that just names a placeholder instance of the rule ("an active repo is included, an archived one is not") restates the option and is noise.
-- **Make options distinguishable.** If two descriptions would still read sensibly with their labels swapped, they don't differ enough — rewrite them so each differs on a named axis (scope, risk, effort, user experience, …).
-- **Put the detail in the description**, not the label.
+- **State the stakes in the question:** one clause on what the answer changes downstream (e.g. "Research will cover every command file or just one, depending on this answer."), never a reference to another question.
+- **Each option's description says, in 2–3 sentences,** what the choice means concretely, what follows from it in later steps or the end result (including where research will look), and what it costs relative to the other options, including whether it's hard to undo. Never describe how it would be built.
+- **Add an example only when the rule's edges are ambiguous** (fuzzy matching, thresholds, formats, categories with blurry edges): one case the option includes and one it excludes, with the same cases reused across every option so they compare side by side.
+- **Make options distinguishable.** If two descriptions still read sensibly with their labels swapped, rewrite them to differ on a named axis (scope, risk, effort, user experience).
+- **Put the detail in the description,** not the label.
 
 Question: "Which plugin versions should the compatibility check accept for a plugin built against 2.4.0? Research will look at either version parsing or just string comparison, depending on this answer."
 
@@ -71,32 +77,24 @@ No example needed — "Who gets the new CSV export button?" Each description alr
 - **Admins only** — Only users with the admin role see the button. Research only needs to find where admin-only UI is gated. Cost: everyone else has to ask an admin for exports.
 - **Every signed-in user** — Anyone who can view the data can export it. Cost: exports leave the app with no review, so this is hard to walk back once people depend on it.
 
-**Clarification replies are not answers.** If the user replies with a question about the options ("what's the difference?", "what would B look like?"), record nothing. Answer it by re-asking the same question with expanded descriptions that address what they asked.
-
 ## Firmness
 
-Every decision carries a firmness level. This is the point of the phase: downstream phases weight decisions by it, so a loosely-held choice recorded as firm gets over-built later, and a must-have recorded as loose gets dropped.
+Later steps weight each decision by its firmness: a loosely held choice recorded as Firm gets over-built, and a must-have recorded as a Preference gets dropped.
 
-- **Firm** — a hard requirement / must-have. The user stated it as non-negotiable. Downstream treats it as a fixed constraint.
-- **Preference** — a nice-to-have, a sensible default, or a low-conviction lean. The user is open to changing it. Downstream uses it as the default but may propose alternatives and must not over-invest in honoring it.
-- **Open** — explicitly unresolved ("let research decide", "not sure yet"). No choice is made here; a later phase owns resolving it.
+- **Firm:** the user stated it as a requirement ("must", "non-negotiable", "won't change that"). Later steps treat it as fixed.
+- **Preference:** anything else the user chose, and your recommendation where they didn't answer. Later steps use it as the default but may propose alternatives.
+- **Open:** unresolved until research finds a fact ("let research decide", "not sure yet"). Every Open decision also appears under Research Focus Areas.
 
-Assigning firmness:
-- **Default to Preference, not Firm.** Only mark **Firm** when the user stated a real requirement ("non-negotiable", "must", "won't change that").
-- **Silence accepts the recommendation.** A question the user's reply doesn't address records your recommended option as **Preference**, with the Rationale noting it was your recommendation, accepted by default. Don't ask it again or ask the user to confirm it.
-- **Picking an option is Preference.** On a decision question, a bare "yes", number or option-name reply (recommended or not) records as **Preference**, because it carries no signal of conviction. Infer firmness from any other typed text with the rules here. The answer to a firmness follow-up (below) sets firmness directly.
-- A drive-by suggestion ("while you're at it, also add X"), a batch answer ("all of them"), a shrug ("sure, whatever's normal"), or an answer that is itself a question ("do we even need that?") is **Preference** or **Open** — never Firm. Do NOT manufacture a rationale for it, and do NOT escalate it into a broader mandate.
-- If firmness is genuinely unclear and it matters downstream, ask ONE quick follow-up: "Is X a hard requirement, or a lean you're open to changing?"
-- Anything you decided yourself because the user didn't weigh in is **Preference** at most — record it as your default, not their requirement.
-- **Delegation settles the rest.** If the user hands the remaining decisions to you ("go with your recommendations", "wrap it up"), settle each remaining decision that passes the ask test with your recommendation as **Preference**, or **Open** if it genuinely needs research, until no unanswered decision passes the ask test. Remaining decisions that fail the ask test go under Deferred, not recorded as decisions; delegation never adds decisions you wouldn't have asked. Don't ask firmness follow-ups for delegated decisions.
-- Every **Open** decision MUST also appear under "Research Focus Areas" — research owns resolving it.
+Recording replies:
+
+- **Default to Preference.** A bare "yes", number or option name; a batch answer ("all of them"); a shrug ("sure, whatever's normal"); a drive-by suggestion ("while you're at it, also add X"); and an answer that is itself a question ("do we even need that?") are Preference or Open, never Firm. Don't invent a rationale for them or widen them into a broader mandate.
+- **Silence accepts the recommendation.** A question the reply doesn't address records your recommendation as Preference, with a Rationale that says it was accepted by default. Don't ask it again or ask the user to confirm it.
+- **Ask about firmness at most once.** If it's unclear and it matters downstream, ask: "Is X a hard requirement, or a lean you're open to changing?" The answer sets firmness directly.
+- **Delegation settles the rest.** If the user hands the remaining decisions to you ("go with your recommendations", "wrap it up"), record each remaining decision that passes the ask test with your recommendation as Preference, or Open if it needs research, with no firmness follow-ups. Delegation never adds decisions you wouldn't have asked.
 
 ## Output
 
-When the interview stops (see Rounds), create the artifact folder and write the decisions file automatically (no confirmation step):
-
-1. Create directory: `{{FOLDER}}/`
-2. Write `{{FOLDER}}/decisions.md` with this format:
+When the interview stops, write `{{FOLDER}}/decisions.md` without asking first, in this format:
 
 ```
 # Decisions: <topic>
@@ -114,18 +112,14 @@ Date: YYYY-MM-DD
 (repeat for each decision)
 
 ## Deferred
-- <a decision that isn't the user's to make up front; /research lays out options for it>
+- <a decision that isn't the user's to make up front; /qrspi-research lays out options for it>
 (omit this section if nothing was deferred)
 
 ## Research Focus Areas
-- <scoped question for research phase to investigate>
+- <a scoped question research can answer by reading the codebase>
 - <another scoped question>
-(these should be specific, answerable by reading the codebase)
 ```
-
-3. Print the full contents of the written `decisions.md` to the output so the user can review it inline.
-4. Finish the phase (below).
 
 ## Finish
 
-First print what this phase prints (the full `decisions.md`) as reply text: the user reads it to decide whether to continue or revise. Then end the phase by calling `qrspi_phase_done` with phase `question` and artifact `{{FOLDER}}/decisions.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+End the step by calling `qrspi_step_done` with step `question` and artifact `{{FOLDER}}/decisions.md`, and nothing after it. qrspi shows the user `decisions.md` and handles their Continue, Revise or Stop choice.
