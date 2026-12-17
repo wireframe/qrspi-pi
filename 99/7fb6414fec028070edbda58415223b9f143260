@@ -1,0 +1,16 @@
+extensions/index.ts
+  h_6f54adc0957918 74-76
+prompts/research.md
+  h_6f54adc0957918 3,7,11-15,19,39,41-43,45-47,52,54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "997fb6414fec028070edbda58415223b9f143260",
+  "prompts": {},
+  "humans": {
+    "h_6f54adc0957918": {
+      "author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
