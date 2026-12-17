@@ -1,0 +1,97 @@
+docs/experiments/iteration-3.md
+  s_5da3645dd6a275::t_2ebfe4096ccb5e 1-50
+evals/cases/chain-greeting/case.json
+  s_5da3645dd6a275::t_23ebaa6aa1fb93 2,6,8,10-20
+evals/cases/chain-greeting/graders/four-gates.md
+  s_5da3645dd6a275::t_49236030d77cf2 1-8
+evals/cases/question-asks-only-yours/case.json
+  s_5da3645dd6a275::t_14378bd188e94c 6-12
+evals/cases/question-decisions-output/case.json
+  s_5da3645dd6a275::t_dd4cfce7262da4 6-12
+evals/cases/question-decisions-output/graders/printed-before-gate.md
+  s_5da3645dd6a275::t_691deb45224c15 1-7
+evals/cases/question-revise/case.json
+  s_5da3645dd6a275::t_120e7d567ada2f 1-22
+evals/cases/question-revise/graders/gate-twice.md
+  s_5da3645dd6a275::t_314cd26d147114 1-8
+evals/cases/question-revise/graders/revised-in-place.md
+  s_5da3645dd6a275::t_70b7b5a4e39945 1-5
+evals/cases/research-deferred/case.json
+  s_5da3645dd6a275::t_243b254c4ff056 6-16
+evals/cases/research-deferred/graders/deferred-handled.md
+  s_5da3645dd6a275::t_f77ad653045962 6
+evals/cases/research-deferred/graders/dialog-shows-tradeoffs.md
+  s_5da3645dd6a275::t_36a40471573af7 1-7
+evals/cases/research-deferred/graders/picks-recorded.md
+  s_5da3645dd6a275::t_c5b002f6c66223 1-7
+evals/cases/structure-no-files/case.json
+  s_5da3645dd6a275::t_0de3c3b2cb6cda 6-12
+evals/cases/structure-no-files/graders/printed-before-gate.md
+  s_5da3645dd6a275::t_7566ba7e2c6abc 1-7
+evals/cases/structure-vertical-slices/case.json
+  s_5da3645dd6a275::t_5a87ccfcdcfc4e 6-12
+evals/cases/structure-vertical-slices/graders/printed-before-gate.md
+  s_5da3645dd6a275::t_feb270bbab6c33 1-7
+evals/results/iteration-3.json
+  s_5da3645dd6a275::t_3b03388097d090 1-165
+extensions/index.ts
+  s_5da3645dd6a275::t_5495af880440de 1-3,6,8,12,15,17,19-24,27,30-66
+package.json
+  s_5da3645dd6a275::t_18683ca47f81b6 7-9,11-13,16
+prompts/plan.md
+  s_5da3645dd6a275::t_148a590c6b79cc 63,65,67
+prompts/question.md
+  s_5da3645dd6a275::t_40b24de97b321c 126,128,130
+prompts/research.md
+  s_5da3645dd6a275::t_6ab4d5fdaf46bc 56,58,60,62,64
+prompts/structure.md
+  s_5da3645dd6a275::t_5f338e2b80429f 51,53,55
+src/decisions.ts
+  s_5da3645dd6a275::t_7fd2fc7e84cad2 1-69
+src/dialogs.ts
+  s_5da3645dd6a275::t_7296d3cf50016a 1-5
+src/gate.ts
+  s_5da3645dd6a275::t_bfb7735e6aacff 1-27
+src/phase-end.ts
+  s_5da3645dd6a275::t_bc73b0b11e1627 1-48
+src/phase-prompt.ts
+  s_5da3645dd6a275::t_c75cb10c63ac2b 3
+src/phases.ts
+  s_5da3645dd6a275::t_74f535cf530c40 25-28
+src/picks.ts
+  s_5da3645dd6a275::t_27f6ff102dd1bc 1-36
+test/decisions.test.ts
+  s_5da3645dd6a275::t_852bcc6be54e44 1-74
+test/fake-dialogs.test.ts
+  s_5da3645dd6a275::t_70ddbf2454ab4b 1-14
+test/gate.test.ts
+  s_5da3645dd6a275::t_c5e5ca11464ad6 1-48
+test/package.test.ts
+  s_5da3645dd6a275::t_8c66f300502120 19-23
+test/phase-end.test.ts
+  s_5da3645dd6a275::t_830c738e8ccb2b 1-86
+test/phases.test.ts
+  s_5da3645dd6a275::t_76f0046aab3cdb 3,37-42
+test/picks.test.ts
+  s_5da3645dd6a275::t_8c302304923a05 1-35
+test/prompts.test.ts
+  s_5da3645dd6a275::t_219a77f66383e2 9,32-38
+test/support/fake-dialogs.ts
+  s_5da3645dd6a275::t_e817032539a489 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c10fa316de5598deb19f5edd45511b88c59f141d",
+  "prompts": {},
+  "sessions": {
+    "s_5da3645dd6a275": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a283f5-34a7-74a1-9f9f-affcc5e77f75",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
