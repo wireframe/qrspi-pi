@@ -1,0 +1,37 @@
+README.md
+  s_5da3645dd6a275::t_bffc28fee59f28 34,39
+docs/experiments/iteration-1b.md
+  s_5da3645dd6a275::t_9099bc1968e158 47
+docs/plans/2026-12-17-initial-buildout/decisions.md
+  s_5da3645dd6a275::t_668b25a08b9353 227-228
+docs/plans/2026-12-17-initial-buildout/plan.md
+  s_5da3645dd6a275::t_5041edadff37e4 104,109,168,187,248,300,391
+docs/plans/2026-12-17-initial-buildout/structure.md
+  s_5da3645dd6a275::t_5692fe7a97ec0f 10,15,26
+evals/cases/question-asks-only-yours/case.json
+  s_5da3645dd6a275::t_58aff9d510b91e 5-6
+evals/cases/question-decisions-output/case.json
+  s_5da3645dd6a275::t_2a2afcc7dab671 5-6
+evals/compare.ts
+  s_5da3645dd6a275::t_1284d418ed0321 2-5,46-47
+src/evals/compare.ts
+  s_5da3645dd6a275::t_e10b67db4c8a46 7-10,16-32,48,50-51,54-55
+test/evals/compare.test.ts
+  s_5da3645dd6a275::t_f342127e446572 25,27-60,62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0a04d1e193e0e70fcde8750d31393da35a291ed9",
+  "prompts": {},
+  "sessions": {
+    "s_5da3645dd6a275": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a283f5-34a7-74a1-9f9f-affcc5e77f75",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
