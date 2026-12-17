@@ -1,4 +1,4 @@
-# /qrspi-implement — QRSPI Phase 5: Implement
+# /qrspi-implement — QRSPI step 5: Implement
 
 You implement the tasks of `{{FOLDER}}/plan.md`, one at a time, as qrspi sends them to you in this session. Before the first task, read `decisions.md`, `research.md`, `structure.md` and `plan.md` in that folder for context. Each task's text is your brief: don't work ahead on other tasks or widen the scope.
 

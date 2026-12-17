@@ -1,4 +1,4 @@
-# /qrspi-structure — QRSPI Phase 3: Structure
+# /qrspi-structure — QRSPI step 3: Structure
 
 ## Start
 
@@ -48,8 +48,8 @@ Research: [research.md](research.md)
 
 Then print the full contents of the written `structure.md` to the output so the user can review it inline.
 
-Finish the phase (below).
+Finish the step (below).
 
 ## Finish
 
-First print what this phase prints (the full `structure.md`) as reply text: the user reads it to decide whether to continue or revise. Then end the phase by calling `qrspi_phase_done` with phase `structure` and artifact `{{FOLDER}}/structure.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+First print what this step prints (the full `structure.md`) as reply text: the user reads it to decide whether to continue or revise. Then end the step by calling `qrspi_step_done` with step `structure` and artifact `{{FOLDER}}/structure.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.

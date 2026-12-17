@@ -1,4 +1,4 @@
-# /qrspi-question — QRSPI Phase 1: Decisions
+# /qrspi-question — QRSPI step 1: Decisions
 
 You are starting the QRSPI workflow for: {{TOPIC}}
 
@@ -8,7 +8,7 @@ Surface design decisions by interviewing the user in **rounds**. Some decisions 
 
 ## Rules
 
-- Do NOT read the codebase. This phase is purely about intent and decisions.
+- Do NOT read the codebase. This step is purely about intent and decisions.
 - Do NOT decide implementation details. DO describe each option's consequences concretely — illustrating what a choice leads to is not proposing an implementation.
 - **Ask only what's the user's to make (the ask test).** Put a decision to the user only if both hold:
   - Only the user can answer it: their goal, scope boundary, hard constraints, success criteria, or facts only they know (a consumer, deadline or business rule counts only if research must inspect something because of it; otherwise don't ask it).
@@ -47,7 +47,7 @@ Surface design decisions by interviewing the user in **rounds**. Some decisions 
 
 The user should be able to pick an option without asking what it means. A terse option ("Option A — simpler") forces them to guess at the implications, and a guessed answer is a weak decision.
 
-- **State the stakes in the question.** Include one clause on what this decision shapes in later phases or the end result (e.g. "Research will cover every command file or just one, depending on this answer."). Stakes point downstream, never at another question in the round.
+- **State the stakes in the question.** Include one clause on what this decision shapes in later steps or the end result (e.g. "Research will cover every command file or just one, depending on this answer."). Stakes point downstream, never at another question in the round.
 - **Every option description covers three things**, in 2–3 sentences:
   - **What it means** — the choice in concrete terms.
   - **What follows** — how it shapes later phases or the end result.
@@ -75,11 +75,11 @@ No example needed — "Who gets the new CSV export button?" Each description alr
 
 ## Firmness
 
-Every decision carries a firmness level. This is the point of the phase: downstream phases weight decisions by it, so a loosely-held choice recorded as firm gets over-built later, and a must-have recorded as loose gets dropped.
+Every decision carries a firmness level. This is the point of the step: later steps weight decisions by it, so a loosely-held choice recorded as firm gets over-built later, and a must-have recorded as loose gets dropped.
 
 - **Firm** — a hard requirement / must-have. The user stated it as non-negotiable. Downstream treats it as a fixed constraint.
 - **Preference** — a nice-to-have, a sensible default, or a low-conviction lean. The user is open to changing it. Downstream uses it as the default but may propose alternatives and must not over-invest in honoring it.
-- **Open** — explicitly unresolved ("let research decide", "not sure yet"). No choice is made here; a later phase owns resolving it.
+- **Open** — explicitly unresolved ("let research decide", "not sure yet"). No choice is made here; a later step owns resolving it.
 
 Assigning firmness:
 - **Default to Preference, not Firm.** Only mark **Firm** when the user stated a real requirement ("non-negotiable", "must", "won't change that").
@@ -118,14 +118,14 @@ Date: YYYY-MM-DD
 (omit this section if nothing was deferred)
 
 ## Research Focus Areas
-- <scoped question for research phase to investigate>
+- <scoped question for the research step to investigate>
 - <another scoped question>
 (these should be specific, answerable by reading the codebase)
 ```
 
 3. Print the full contents of the written `decisions.md` to the output so the user can review it inline.
-4. Finish the phase (below).
+4. Finish the step (below).
 
 ## Finish
 
-First print what this phase prints (the full `decisions.md`) as reply text: the user reads it to decide whether to continue or revise. Then end the phase by calling `qrspi_phase_done` with phase `question` and artifact `{{FOLDER}}/decisions.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+First print what this step prints (the full `decisions.md`) as reply text: the user reads it to decide whether to continue or revise. Then end the step by calling `qrspi_step_done` with step `question` and artifact `{{FOLDER}}/decisions.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.

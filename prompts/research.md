@@ -1,4 +1,4 @@
-# /qrspi-research — QRSPI Phase 2: Research
+# /qrspi-research — QRSPI step 2: Research
 
 ## Start
 
@@ -39,7 +39,7 @@ Decisions: [decisions.md](decisions.md)
 - <naming conventions, error handling patterns, architectural patterns found>
 
 ## Constraints Discovered
-- <things the decisions phase didn't anticipate>
+- <things the question step didn't anticipate>
 - <technical limitations found>
 
 ## Open Decisions (must be resolved before /qrspi-structure)
@@ -55,10 +55,10 @@ Research findings are usually too long to dump inline. Print an outline instead:
 
 If there are Open or Deferred Decisions, print those in full (title, options, tradeoffs) regardless of the outline-only rule above — the user needs that detail to resolve them — and tell the user which ones still need a call before `/qrspi-structure`.
 
-Finish the phase (below).
+Finish the step (below).
 
 ## Finish
 
-First print what this phase prints (the outline, and every Open and Deferred decision in full) as reply text: the user reads it to decide whether to continue or revise. Then end the phase by calling `qrspi_phase_done` with phase `research` and artifact `{{FOLDER}}/research.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+First print what this step prints (the outline, and every Open and Deferred decision in full) as reply text: the user reads it to decide whether to continue or revise. Then end the step by calling `qrspi_step_done` with step `research` and artifact `{{FOLDER}}/research.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
 
 Pass every still-unresolved Open decision and every unresolved Deferred bullet as `picks`, so the user can settle them at the gate; their picks are recorded in `decisions.md` for you. Each pick is `kind` (`open` or `deferred`), `ref` (the D-id such as `D3` for Open, or the Deferred bullet's exact text), `title` (the decision's title; the bullet text for Deferred), and `options`: research's options as short labels naming each option, under 80 characters each; and `details`: each option with its tradeoffs, a line or two per option, as `research.md` states them. The pick dialog shows `details`, so it must stand on its own. Omit `picks` when there are none.

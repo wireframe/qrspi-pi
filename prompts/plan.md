@@ -1,4 +1,4 @@
-# /qrspi-plan — QRSPI Phase 4: Plan
+# /qrspi-plan — QRSPI step 4: Plan
 
 ## Start
 
@@ -61,8 +61,8 @@ Structure: [structure.md](structure.md)
 
 The plan is usually too long to dump inline. Print an outline instead: the Goal/Architecture/Tech Stack lines, then each phase's name and task count (e.g. `Phase 1: Auth setup — 5 tasks`) — not the task-by-task body. Tell the user the file path (`{{FOLDER}}/plan.md`) to read the full detail.
 
-Finish the phase (below).
+Finish the step (below).
 
 ## Finish
 
-First print what this phase prints (the plan outline) as reply text: the user reads it to decide whether to continue or revise. Then end the phase by calling `qrspi_phase_done` with phase `plan` and artifact `{{FOLDER}}/plan.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+First print what this step prints (the plan outline) as reply text: the user reads it to decide whether to continue or revise. Then end the step by calling `qrspi_step_done` with step `plan` and artifact `{{FOLDER}}/plan.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
