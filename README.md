@@ -2,12 +2,12 @@
 
 [qrspi](https://github.com/wireframe/qrspi)'s five-phase workflow (Question, Research, Structure, Plan, Implement), running on [pi](https://pi.dev). The workflow comes first; pi is the implementation detail.
 
-This repo is an experiment. It starts from the basic workflow, close to qrspi's prose, then moves one piece of control flow into extension code per iteration. An eval suite judges each iteration against the one before it, so every layer has to earn its place. The hypotheses come from reviewing the Claude Code version:
+This repo is an experiment. It starts from the basic workflow, close to qrspi's prose, then moves one piece of control flow into extension code per iteration. An eval suite judges each iteration against the one before it, so every layer has to earn its place. The hypotheses came from reviewing the Claude Code version, and the [experiment records](docs/experiments/) say how each one held up:
 
-- **Code beats prose for control flow.** About half of qrspi's text asks an LLM to count retries, stage files, chain phases and parse reply protocols.
-- **A question tool shaped like qrspi beats `AskUserQuestion`.** It asks for firmness directly, keeps clarification separate from answers, and handles Continue/Revise/Stop in code.
+- **Code beats prose for control flow.** About half of qrspi's text asks an LLM to count retries, stage files, chain phases and parse reply protocols. Held up: gates, phase chaining, picks, and implement's loop and reviews are code now, with no eval regressions (iterations 3 and 5).
+- **A question tool shaped like qrspi beats `AskUserQuestion`.** Dropped before it was built: typed replies carry nuance that dialogs lose. Iteration 4 simplified the markdown rounds instead, and a question you don't answer takes the recommendation.
 
-Model selection is deliberately left out. It's a candidate later iteration, built only if the cost data says it's worth it.
+Model selection is deliberately left out. Iteration 5's cost data says it isn't worth building yet.
 
 ## Install
 
