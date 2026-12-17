@@ -1,0 +1,21 @@
+evals/results/iteration-4.json
+  s_5da3645dd6a275::t_8d88ad0cb7bd04 1-189
+prompts/question.md
+  s_5da3645dd6a275::t_dc9e67b81d583e 7,25-29,44,86,91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f7e9e275aaef47f2f8d4825dab43e50a842b8a62",
+  "prompts": {},
+  "sessions": {
+    "s_5da3645dd6a275": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a283f5-34a7-74a1-9f9f-affcc5e77f75",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
