@@ -1,0 +1,14 @@
+docs/evals.md
+  h_6f54adc0957918 1,3,5,7,9-13,15,17-20,22,24,26,28-31,33-35,37-39,41,43,45-59,63-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6a327649e2814bec9c3e3d2a593aebb659577975",
+  "prompts": {},
+  "humans": {
+    "h_6f54adc0957918": {
+      "author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
