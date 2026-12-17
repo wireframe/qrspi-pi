@@ -1,0 +1,271 @@
+# Decisions: qrspi-pi initial buildout
+Date: 2026-12-17
+
+> Simulated run. The user asked for a new repo and handed the interview to the agent ("simulate the qrspi workflow"). Decisions the user stated are **Firm**: D1, and from the first gate revision D6, D7 and D20. Every other decision is the agent's recommendation, recorded as **Preference** per qrspi's delegation rule. Confirm or revise.
+>
+> Revision 2 (user): rename the plugin to `qrspi-pi` (recorded in D1).
+>
+> Revision 1 (user, at the plan gate): "Is the model switching necessary? Go back to the basics here first for the workflow. Model selection is an enhancement that may or may not be necessary. Vertical slice the structure to go through this in iterations and layer on functionality. Need to evaluate each step, and test at early stage, and build in some form of regression testing/evals."
+
+## D1: Repository and harness
+**Question:** Where does the pi version live, and does it keep Claude Code compatibility?
+**Depends on:** none
+**Firmness:** Firm
+**Options considered:**
+- **New repo, pi only:** a separate repo that targets pi alone. Research reads pi's extension and SDK docs and nothing about Claude Code. Cost: the method text forks from `wireframe/qrspi` and the two can drift.
+- **Same repo, both harnesses:** shared method prompts with per-harness adapters. Cost: every change is tested twice, and the Claude side keeps its prose orchestrator.
+**Chosen:** New repo, pi only, named `qrspi-pi` (repo and package)
+**Rationale:** Stated by the user ("create a new repo for the pi version to test this new approach"). The name is also the user's: "it's funnier, and keeps the focus on the workflow first, and the platform is an implementation detail second."
+
+## D2: Purpose of the buildout
+**Question:** Is this buildout an experiment to test the code-orchestrated approach, or a production replacement for qrspi? Research scope and the bar for polish depend on the answer.
+**Depends on:** D1
+**Firmness:** Preference
+**Options considered:**
+- **Experiment (Recommended):** build enough to test the hypotheses from the cruft review. Cost: rough edges (no publishing) remain after it ships.
+- **Production replacement:** feature parity with qrspi 0.7.1 and distribution. Cost: several times the work before learning whether the approach is better.
+**Chosen:** Experiment
+**Rationale:** Matches the user's "test this new approach". Would change if the experiment succeeds and the user wants to retire the Claude Code version.
+
+## D3: Scope of the initial buildout
+**Question:** Which parts of the workflow does the first buildout cover? Research will cover only the phases in scope.
+**Depends on:** D2, D20
+**Firmness:** Preference
+**Options considered:**
+- **All five phases, as iterations (Recommended):** first the basic workflow end to end, then code-owned layers one at a time. Research covers commands, RPC, dialogs, sessions and git. Cost: the most iterations; implement's code loop comes last.
+- **Phases 1–4 only:** implement waits. Cost: the code-orchestrated implement hypothesis stays untested.
+- **Question phase only:** the smallest slice. Cost: tests only the cheapest hypothesis.
+**Chosen:** All five phases, as iterations
+**Rationale:** Revision 1 asked for the basic workflow first with functionality layered on. Would narrow if an early iteration's evals show a layer isn't worth building.
+
+## D4: Where it must run
+**Question:** Which pi front ends must the workflow work in? Research will read the RPC extension-UI limits if bb is in scope.
+**Depends on:** none
+**Firmness:** Preference
+**Options considered:**
+- **bb and the terminal TUI (Recommended):** use only dialogs that work in both (`select`, `confirm`, `input`, `editor`). Cost: no custom TUI widgets.
+- **Terminal TUI only:** custom components allowed. Cost: breaks in bb, where this user works.
+- **bb only:** same limits as the first option; terminal untested.
+**Chosen:** bb and the terminal TUI
+**Rationale:** The user runs pi inside bb; the RPC subset also lets evals drive the same dialogs (D21).
+
+## D5: Relationship to the original qrspi
+**Question:** Does the pi version copy qrspi's method text and diverge, or stay in sync with it?
+**Depends on:** D1
+**Firmness:** Preference
+**Options considered:**
+- **Fork and diverge (Recommended):** copy the method once, then edit freely. Cost: later qrspi improvements are ported by hand.
+- **Keep in sync:** pull method text from `wireframe/qrspi`. Cost: forbids rewording the method for pi.
+**Chosen:** Fork and diverge
+**Rationale:** D1 already separates the repos. The first iteration forks the prompts nearly verbatim so the basic workflow is measured before anything changes.
+
+## D6: How each step is evaluated
+**Question:** What evidence decides whether an iteration worked and the next layer can start?
+**Depends on:** D2, D20
+**Firmness:** Firm
+**Options considered:**
+- **Eval suite from iteration 1, compared every iteration:** a regression suite of eval cases (ported qrspi cases plus fixtures) runs headless through pi; each iteration records pass rates, cost, wall time and turns against the previous iteration, and writes a keep, rework or revert call. Cost: eval runs cost money (qrspi: about $0.20 per phase case, $2 per implement case).
+- **Unit tests plus manual runs:** no model spend on evals. Cost: nothing catches a prompt regression, and layers can't be compared.
+**Chosen:** Eval suite from iteration 1, compared every iteration
+**Rationale:** Stated by the user ("need to evaluate each step, and test at early stage, and build in some form of regression testing/evals").
+
+## D7: Model selection
+**Question:** Does the basic workflow pin or switch models per role?
+**Depends on:** D3
+**Firmness:** Firm
+**Options considered:**
+- **Session model everywhere; model selection later, if evidence warrants it:** every phase, implementer and reviewer runs on the session's model, with no escalation. A model-selection iteration is built only if the eval cost records show it's worth it. Cost: none of the savings qrspi's model pins measured (about 16% on its comparison run).
+- **Cheap per task, strong at seams:** carries over qrspi's model-selection decisions. Cost: model plumbing before the basic workflow is proven.
+**Chosen:** Session model everywhere; model selection later, if evidence warrants it
+**Rationale:** Stated by the user ("model selection is an enhancement that may or may not be necessary"). The question of whether to add it later stays open until the iteration 5 cost data is in.
+
+## D8: Phase entry points
+**Question:** How are phase commands registered and their prompt text loaded?
+**Depends on:** D1
+**Firmness:** Preference
+**Options considered:** Extension commands reading `prompts/<phase>.md`; prompt templates; skills.
+**Chosen:** Extension commands `/qrspi-<phase>` that check the prerequisite artifact in code, read `prompts/<phase>.md` from the package and send the expanded prompt.
+**Rationale:** Needed from iteration 1: the eval harness loads the extension, and prompts need the package's prompt directory for chaining. Would change if command dispatch from `sendUserMessage` proves unreliable.
+
+## D9: Phase completion and the gate
+**Question:** How does a phase signal it finished, and how does the gate run?
+**Depends on:** D8, D20
+**Firmness:** Preference
+**Options considered:** `qrspi_phase_done` tool plus a gate on `agent_settled`; artifact polling on `agent_settled`; a gate in prose.
+**Chosen:** The basic workflow keeps qrspi's plain-text gate in prose. A later layer replaces it: the phase prompt ends with a `qrspi_phase_done` tool call (`terminate: true`), and the extension runs Continue/Revise/Stop on `agent_settled`. Continue dispatches `/qrspi-<next>` with `expandPromptTemplates: true`.
+**Rationale:** The layer's evals have a baseline to beat. Would revert the layer if it doesn't reduce turns or errors against the text gate.
+
+## D10: Session per phase
+**Question:** Does Continue start a fresh session for the next phase?
+**Depends on:** D9
+**Firmness:** Preference
+**Options considered:** Fresh session per phase; one session for all phases.
+**Chosen:** One session in the basic workflow, as in qrspi. A fresh session per phase arrives with the code gate.
+**Rationale:** Comparing the two answers whether the artifacts are enough of a hand-off. Would revert if the downstream phases' eval pass rates drop.
+
+## D11: Question rounds and firmness
+**Question:** How is a round presented, and how is firmness captured?
+**Depends on:** D4, D20
+**Firmness:** Preference
+**Options considered:** An end-of-round firmness pass; a confirm per answer; inference from typed text.
+**Chosen:** The basic workflow keeps qrspi's markdown rounds and its firmness inference. A later layer adds `qrspi_ask`: one `select` per question (recommendation first and marked, plus "Explain these options" and "Something else…"), then one end-of-round `select` "Which of these are hard requirements?" repeated until "None".
+**Rationale:** Asks firmness directly at one extra dialog per round. Would revert if the question evals regress or the firmness pass adds turns without better firmness records.
+
+## D12: Rendering decisions.md
+**Question:** Is `decisions.md` rendered by code or written by the model?
+**Depends on:** D11
+**Firmness:** Preference
+**Options considered:** A `qrspi_write_decisions` tool rendered by code; the model writes the file.
+**Chosen:** The model writes it in the basic workflow. `qrspi_write_decisions` arrives with `qrspi_ask`.
+**Rationale:** Guarantees the format downstream phases parse. Would change if the schema makes revisions awkward.
+
+## D13: Research coverage
+**Question:** How does research cover its focus areas?
+**Depends on:** D3
+**Firmness:** Preference
+**Options considered:** One session; parallel read-only child sessions.
+**Chosen:** One session.
+**Rationale:** No child sessions in the basic workflow. Would change if research contexts grow too large.
+
+## D14: Implementer execution
+**Question:** Where does implementer work run?
+**Depends on:** D7
+**Firmness:** Preference
+**Options considered:** In the session running the phase; a child session per task.
+**Chosen:** In the session running the phase, on the session model. The basic workflow does this from a prompt (TDD, run each Test, tick, commit per phase, report a blocker after three red attempts on a task). A later layer moves the loop into code, with a fresh session per plan phase. No model escalation.
+**Rationale:** The simplest shape that runs a plan; subagents and escalation only help if evals show context or difficulty problems.
+
+## D15: Reviewer sessions
+**Question:** How are reviewer sessions created?
+**Depends on:** D14
+**Firmness:** Preference
+**Options considered:** In-process `createAgentSession`; a `pi` subprocess.
+**Chosen:** In-process `createAgentSession` with an in-memory session, read-only tools and the session's model, falling back to a `pi --mode json` subprocess if in-process creation fails.
+**Rationale:** Isolation is for reviewer independence, not models. Would change only through the spike.
+
+## D16: Review roles
+**Question:** Which review roles run, and what replaces `/simplify` and `/code-review`?
+**Depends on:** D15
+**Firmness:** Preference
+**Options considered:** Per-task, phase and final reviews; phase and final reviews; a final review only.
+**Chosen:** No review in the basic workflow. The implement layer adds one phase review (spec compliance across the phase's tasks, qrspi's `code-review` checklist, a simplification rubric) and one final whole-diff review.
+**Rationale:** Measures what reviews add on top of the basic workflow. Would revisit if phase reviews find scope creep a per-task review would have caught earlier.
+
+## D17: Task verification
+**Question:** Who verifies a task passed?
+**Depends on:** D14
+**Firmness:** Preference
+**Options considered:** The extension runs the Test; the implementer reports.
+**Chosen:** The implementer runs it in the basic workflow; the implement layer has the extension run each task's Test with `bash -lc` and use the exit code.
+**Rationale:** Comparing the two shows how often a reported pass was not a pass.
+
+## D18: Pull request step
+**Question:** What happens at the pull request step?
+**Depends on:** D2
+**Firmness:** Preference
+**Options considered:** Write `pr-body.md` and stop; hand off to the environment's PR tooling.
+**Chosen:** Write `pr-body.md` into the plans folder and tell the user to open the PR with their usual tooling.
+**Rationale:** Environment-neutral, and leaves the installed PR guard in charge.
+
+## D19: Testing the extension
+**Question:** How is the extension's logic tested?
+**Depends on:** D1
+**Firmness:** Preference
+**Options considered:** `node --test` on TypeScript; `.mjs` plus a script; Vitest.
+**Chosen:** Pure logic in `src/*.ts` with only type imports from pi, tested with `node --test`. (Verified: Node 25.6.1 runs `node --test` on `test/*.test.ts` importing `../src/*.ts` without a build.)
+**Rationale:** No dependencies.
+
+## D20: Iterative delivery
+**Question:** How is the buildout sequenced?
+**Depends on:** D2
+**Firmness:** Firm
+**Options considered:**
+- **Iterations that each layer one capability on a working workflow:** iteration 1 runs the first phase end to end with evals; iteration 2 completes the basic workflow; each later iteration adds one layer and must hold or beat the previous iteration's evals before the next starts. Cost: some code is replaced as layers land (text gates, markdown rounds, the prose implement loop).
+- **Build the target design directly:** fewer throwaway pieces. Cost: nothing to compare against, so nothing shows which layers earn their keep.
+**Chosen:** Iterations that each layer one capability on a working workflow
+**Rationale:** Stated by the user ("vertical slice the structure to go through this in iterations and layer on functionality").
+
+> D21–D26 record picks for research's eval-harness Deferred Decisions, made by the agent as part of the simulation.
+
+## D21: How eval runs drive pi
+**Question:** How does the eval harness run a workflow headless?
+**Depends on:** D6
+**Firmness:** Preference
+**Options considered:** A `pi --mode rpc` subprocess with a small JSONL client; pi's exported `RpcClient`; an in-process SDK session with an injected UI context.
+**Chosen:** A `pi --mode rpc` subprocess driven by the repo's own JSONL client.
+**Rationale:** The same mode and dialog protocol bb uses. `RpcClient` exposes no way to answer extension dialogs.
+
+## D22: Simulated user
+**Question:** How is the user simulated in eval runs?
+**Depends on:** D21
+**Firmness:** Preference
+**Options considered:** Scripted answers per case; an LLM persona.
+**Chosen:** Scripted answers per case: an ordered list of text replies, and later dialog rules (match a dialog title or option, answer with a label or text).
+**Rationale:** Deterministic, so a regression comes from the workflow, not the simulated user. An LLM persona can be added if scripts prove too brittle.
+
+## D23: Graders
+**Question:** Which graders does the suite use, and who judges?
+**Depends on:** D21
+**Firmness:** Preference
+**Options considered:** Deterministic only; deterministic plus an LLM judge; an LLM judge only.
+**Chosen:** Deterministic graders (file exists, regex on a file or the transcript, tool-call match, command exit code) plus an LLM judge for rubric graders ported from qrspi, run with `pi -p` on the session's default model. Judged cases run three times and report a pass rate.
+**Rationale:** Keeps qrspi's existing rubrics, and records flakiness as a rate rather than hiding it.
+
+## D24: Eval case format
+**Question:** Where do eval cases live, and in what format?
+**Depends on:** D23
+**Firmness:** Preference
+**Options considered:** qrspi's layout (prompt, fixture, `graders/*.md` with frontmatter); cases written as TypeScript test files.
+**Chosen:** qrspi's layout under `evals/cases/<name>/`: `case.json` (prompt, user script, max turns, timeout), optional `fixture.sh`, `graders/*.md` with qrspi's frontmatter (`type: regex | tool_used | llm`, plus `file_exists` and `command`).
+**Rationale:** qrspi's cases port with only tool-name and command renames.
+
+## D25: Storing and comparing results
+**Question:** How are results stored and compared between iterations?
+**Depends on:** D6, D24
+**Firmness:** Preference
+**Options considered:** Committed results files with a compare script; results kept outside the repo.
+**Chosen:** `npm run evals -- --label iteration-<n>` writes `evals/results/iteration-<n>.json` (per case: pass rate per grader, cost, wall time, turns). The results are committed. `npm run evals:compare iteration-<a> iteration-<b>` prints the deltas and exits non-zero on any pass-rate drop; cost, time and turn changes are reported, not enforced.
+**Rationale:** Committed baselines make each iteration's evaluation reviewable in git.
+
+## D26: First eval cases
+**Question:** Which qrspi eval cases are ported first?
+**Depends on:** D24
+**Firmness:** Preference
+**Options considered:** Port every case at once; port each phase's cases in the iteration that adds that phase.
+**Chosen:** Each phase's cases in the iteration that adds it: `question-decisions-output` and `question-asks-only-yours` in iteration 1; `research-deferred`, `structure-vertical-slices`, `structure-no-files`, `implement-dispatch`, `implement-escalation` and a new `chain-greeting` in iteration 2.
+**Rationale:** Evals exist at the same time as the behavior they check.
+
+## Deferred
+- How phase commands are registered and how their prompt text is loaded. → resolved as D8
+- How a phase signals that it finished, and how the Continue/Revise/Stop gate runs. → resolved as D9
+- Whether Continue starts a fresh session for the next phase or keeps one session. → resolved as D10
+- How a question round is presented with bb-safe dialogs, and how firmness is captured. → resolved as D11
+- Whether `decisions.md` is rendered by code from structured answers or written by the model. → resolved as D12
+- How research covers its focus areas (one session, or parallel read-only child sessions). → resolved as D13
+- How implementer work runs (in the phase session, or an isolated child session per task). → resolved as D14
+- How reviewer sessions are created (in-process SDK session, or a `pi` subprocess). → resolved as D15
+- Which review roles run per task, per phase and at the end, and what replaces Claude Code's bundled `/simplify` and `/code-review`. → resolved as D16
+- Who verifies a task passed (the extension running the Test, or the implementer's report). → resolved as D17
+- What happens at the pull request step. → resolved as D18
+- How the extension's logic is tested. → resolved as D19
+- How eval runs drive pi headless. → resolved as D21
+- How the user is simulated in eval runs. → resolved as D22
+- Which graders the suite uses, and which model judges. → resolved as D23
+- Where eval cases live, and their format. → resolved as D24
+- How results are stored and compared between iterations. → resolved as D25
+- Which qrspi eval cases are ported first. → resolved as D26
+
+## Research Focus Areas
+- How a pi package declares and loads an extension, and how a local checkout is installed for testing.
+- How extensions register commands, receive arguments and send prompts; how prompt templates and skills compare as phase entry points.
+- Which agent lifecycle events and tool features let an extension know a phase finished.
+- Which session APIs exist for starting a fresh session and waiting for a run to finish, and where each is callable.
+- Which extension UI dialogs work in TUI and RPC modes, and what fails in RPC.
+- How an extension can run an isolated, read-only child agent, in process or as a subprocess.
+- How an extension runs shell commands (tests, git) and what it gets back.
+- How a headless client drives pi over RPC: prompting, run completion, answering dialogs, and reading cost and turn statistics.
+- How qrspi's eval cases and graders are structured, and what they cost to run.
+- Which text in qrspi's commands and agents is method versus control flow, with line references.
+- How the existing qrspi fixtures and comparison run are built, so they can be reused.
+- How existing pi packages in this environment test extension logic, and what Node version is available.
+- What constraints this environment places on opening pull requests.
