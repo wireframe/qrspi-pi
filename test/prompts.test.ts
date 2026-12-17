@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { stepPrompt } from "../src/step-prompt.ts";
+import { parseReview } from "../src/review.ts";
 import { STEPS } from "../src/steps.ts";
 
 const promptsDir = fileURLToPath(new URL("../prompts/", import.meta.url));
@@ -37,3 +38,9 @@ for (const step of STEPS.filter((candidate) => candidate.name !== "implement")) 
 		assert.match(prompt, new RegExp(`qrspi_step_done\\\` with step \\\`${step.name}\\\``));
 	});
 }
+
+test("the review prompt's example reply parses, and its verdict follows its findings' severities", () => {
+	const example = parseReview(readFileSync(`${promptsDir}review.md`, "utf8"));
+	const blocking = example.findings.some((finding) => finding.severity !== "Suggestion");
+	assert.equal(example.verdict, blocking ? "request_changes" : "approve");
+});
