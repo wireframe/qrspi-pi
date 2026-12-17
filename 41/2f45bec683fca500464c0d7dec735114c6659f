@@ -1,0 +1,21 @@
+.gitignore
+  s_175105200bd383::t_5fe78c96932964 1-2
+LICENSE
+  s_175105200bd383::t_3441dd016b289a 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "412f45bec683fca500464c0d7dec735114c6659f",
+  "prompts": {},
+  "sessions": {
+    "s_175105200bd383": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a283cd-8c6e-733e-b3f8-2b91bbf4fe12",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
