@@ -1,4 +1,4 @@
-import type { RpcEvent } from "./rpc-session.ts";
+import type { RpcEvent, UiAnswer } from "./rpc-session.ts";
 
 export type Turn = { userMessage: string; events: RpcEvent[] };
 
@@ -18,6 +18,7 @@ function renderEvent(event: RpcEvent): string[] {
 	if (text !== undefined) return [`Agent: ${text}`];
 	if (event.type === "tool_execution_start") return [`[${event.toolName}] ${truncate(JSON.stringify(event.args))}`];
 	if (event.type === "extension_ui_request" && event.title) return [`[${event.method} dialog] ${event.title}`];
+	if (event.type === "dialog_answer") return [`  → ${answerText(event.answer as UiAnswer)}`];
 	return [];
 }
 
@@ -26,6 +27,11 @@ function assistantText(event: RpcEvent): string | undefined {
 	if (message?.role !== "assistant" || !Array.isArray(message.content)) return undefined;
 	const text = message.content.filter((part) => part.type === "text").map((part) => part.text).join("\n");
 	return text || undefined;
+}
+
+function answerText(answer: UiAnswer): string {
+	if ("value" in answer) return answer.value;
+	return "confirmed" in answer ? String(answer.confirmed) : "(cancelled)";
 }
 
 function truncate(text: string): string {

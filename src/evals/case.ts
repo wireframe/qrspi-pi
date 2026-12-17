@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import type { DialogRule } from "./user.ts";
 
 export type Grader =
 	| { name: string; type: "file_exists"; file: string }
@@ -16,6 +17,7 @@ export type EvalCase = {
 	description: string;
 	prompt: string;
 	replies: string[];
+	dialogs: DialogRule[];
 	maxTurns: number;
 	timeoutSeconds: number;
 	runs: number;
@@ -34,6 +36,7 @@ export function loadCase(dir: string): EvalCase {
 		description: definition.description ?? "",
 		prompt: definition.prompt,
 		replies: definition.replies ?? [],
+		dialogs: definition.dialogs ?? [],
 		maxTurns: definition.maxTurns ?? 1,
 		timeoutSeconds: definition.timeoutSeconds ?? 300,
 		runs: definition.runs ?? 1,

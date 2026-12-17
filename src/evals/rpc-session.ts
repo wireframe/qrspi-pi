@@ -108,8 +108,8 @@ export class RpcSession {
 
 	private receive(record: RpcEvent) {
 		if (record.type === "response") return this.settleRequest(record);
-		if (record.type === "extension_ui_request" && DIALOG_METHODS.has(record.method as string)) this.answerDialog(record as unknown as UiRequest);
 		this.recordEvent(record);
+		if (record.type === "extension_ui_request" && DIALOG_METHODS.has(record.method as string)) this.answerDialog(record as unknown as UiRequest);
 	}
 
 	private settleRequest(record: RpcEvent) {
@@ -121,7 +121,9 @@ export class RpcSession {
 	}
 
 	private answerDialog(request: UiRequest) {
-		this.send({ type: "extension_ui_response", id: request.id, ...this.answerFor(request) });
+		const answer = this.answerFor(request);
+		this.send({ type: "extension_ui_response", id: request.id, ...answer });
+		this.recordEvent({ type: "dialog_answer", title: request.title, answer });
 	}
 
 	private answerFor(request: UiRequest): UiAnswer {

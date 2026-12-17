@@ -14,6 +14,11 @@ function caseDir(files: Record<string, string>): string {
 
 const caseJson = JSON.stringify({ description: "d", prompt: "/qrspi-question x", maxTurns: 3, timeoutSeconds: 60 });
 
+test("loads dialog rules", () => {
+	const json = JSON.stringify({ prompt: "p", dialogs: [{ title: "What next", choose: "^Stop" }, { title: "revision", text: "t" }] });
+	assert.deepEqual(loadCase(caseDir({ "case.json": json })).dialogs, [{ title: "What next", choose: "^Stop" }, { title: "revision", text: "t" }]);
+});
+
 test("loads the case definition with defaults", () => {
 	const loaded = loadCase(caseDir({ "case.json": caseJson }));
 	assert.equal(loaded.prompt, "/qrspi-question x");

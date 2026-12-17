@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import type { UiAnswer, UiRequest } from "../../src/evals/rpc-session.ts";
 import assert from "node:assert/strict";
 import type { EvalCase } from "../../src/evals/case.ts";
 import { runCase, type CasePorts, type SessionPort } from "../../src/evals/run-case.ts";
@@ -9,6 +10,7 @@ const baseCase: EvalCase = {
 	description: "",
 	prompt: "/qrspi-question add caching",
 	replies: ["go with your recommendations", "1"],
+	dialogs: [],
 	maxTurns: 5,
 	timeoutSeconds: 60,
 	runs: 1,
@@ -24,6 +26,7 @@ function fakeSession(overrides: Partial<SessionPort> = {}) {
 		stopped: false,
 		killed: false,
 		harnessErrors: [],
+		onUiRequest: () => {},
 		prompt: async (message) => {
 			prompts.push(message);
 			return [assistant(`reply to ${message}`)];
@@ -119,6 +122,18 @@ test("a timed-out turn keeps its partial events in the transcript", async () => 
 	const { transcript, result } = await runCase(baseCase, ports(session));
 	assert.match(transcript, /User: \/qrspi-question add caching\nAgent: still thinking about it/);
 	assert.equal(result.turns, 1);
+});
+
+test("the case's dialog rules answer the session's dialogs, and misses are errors", async () => {
+	let handler: ((request: UiRequest) => UiAnswer) | undefined;
+	const session = fakeSession({ onUiRequest: (h) => (handler = h) });
+	session.prompt = async () => {
+		assert.deepEqual(handler!({ id: "u", method: "select", title: "What next?", options: ["Stop here for now"] }), { value: "Stop here for now" });
+		handler!({ id: "u", method: "editor", title: "Unscripted" });
+		return [];
+	};
+	const { result } = await runCase({ ...baseCase, replies: [], dialogs: [{ title: "What next", choose: "^Stop" }] }, ports(session));
+	assert.deepEqual(result.errors, ["No dialog rule answers editor: Unscripted"]);
 });
 
 test("harness errors from the session are recorded", async () => {

@@ -120,6 +120,17 @@ test("answers dialogs with the handler's answer under the request id", async () 
 	assert.deepEqual(child().written.at(-1), { type: "extension_ui_response", id: "ui-1", value: "B" });
 });
 
+test("each dialog answer is recorded in the run's events", async () => {
+	const { session } = startSession((command, fake) => {
+		fake.respond(command, { disposition: "started" });
+		fake.emit({ type: "extension_ui_request", id: "ui-1", method: "select", title: "Pick", options: ["A", "B"] });
+		fake.emit({ type: "agent_settled" });
+	});
+	session.onUiRequest(() => ({ value: "B" }));
+	const events = await session.prompt("go", 1000);
+	assert.deepEqual(events.find((event) => event.type === "dialog_answer"), { type: "dialog_answer", title: "Pick", answer: { value: "B" } });
+});
+
 test("cancels dialogs nobody handles and records a harness error", async () => {
 	const { session, child } = startSession((command, fake) => {
 		fake.respond(command, { disposition: "started" });

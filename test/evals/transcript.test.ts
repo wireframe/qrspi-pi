@@ -40,3 +40,8 @@ test("the final text is the last assistant message's text", () => {
 test("the final text is empty when the agent never spoke", () => {
 	assert.equal(finalTextOf([{ userMessage: "x", events: [] }]), "");
 });
+
+test("renders the answer given to a dialog", () => {
+	const turns = [{ userMessage: "go", events: [{ type: "dialog_answer", title: "Pick", answer: { value: "B" } }, { type: "dialog_answer", title: "Other", answer: { cancelled: true } }] }];
+	assert.deepEqual(renderTranscript(turns).split("\n").slice(1), ["  → B", "  → (cancelled)"]);
+});

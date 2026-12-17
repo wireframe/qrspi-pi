@@ -2,14 +2,15 @@ import type { EvalCase } from "./case.ts";
 import type { RunResult } from "./aggregate.ts";
 import { grade, type GradedRun, type GradeResult, type LlmGrader } from "./graders.ts";
 import { judgePrompt, parseVerdict } from "./judge.ts";
-import type { RpcEvent } from "./rpc-session.ts";
+import type { RpcEvent, UiAnswer, UiRequest } from "./rpc-session.ts";
 import { finalTextOf, renderTranscript, type Turn } from "./transcript.ts";
 import { usageOf } from "./usage.ts";
-import { scriptedUser } from "./user.ts";
+import { scriptedUser, type ScriptedUser } from "./user.ts";
 
 /** The slice of `RpcSession` a case run needs. */
 export type SessionPort = {
 	harnessErrors: string[];
+	onUiRequest(handler: (request: UiRequest) => UiAnswer): void;
 	prompt(message: string, timeoutMs: number): Promise<RpcEvent[]>;
 	stop(): Promise<number | null>;
 	kill(): void;
@@ -28,8 +29,10 @@ export type CaseRun = { result: RunResult; transcript: string; workdir: string }
 export async function runCase(evalCase: EvalCase, ports: CasePorts): Promise<CaseRun> {
 	const workdir = ports.prepareWorkdir(evalCase);
 	const session = ports.startSession(workdir);
+	const user = scriptedUser({ replies: evalCase.replies, dialogs: evalCase.dialogs });
+	session.onUiRequest(user.answerDialog);
 	const startedAt = ports.now();
-	const { turns, errors } = await converse(evalCase, session, () => evalCase.timeoutSeconds * 1000 - (ports.now() - startedAt));
+	const { turns, errors } = await converse(evalCase, session, user, () => evalCase.timeoutSeconds * 1000 - (ports.now() - startedAt));
 	const wallSeconds = (ports.now() - startedAt) / 1000;
 	await finish(session, errors);
 	const usage = usageOf(turns.flatMap((turn) => turn.events));
@@ -42,13 +45,12 @@ export async function runCase(evalCase: EvalCase, ports: CasePorts): Promise<Cas
 		wallSeconds,
 		turns: turns.length,
 		toolCalls: usage.toolCalls,
-		errors: [...errors, ...session.harnessErrors],
+		errors: [...errors, ...user.errors, ...session.harnessErrors],
 	};
 	return { result, transcript, workdir };
 }
 
-async function converse(evalCase: EvalCase, session: SessionPort, remainingMs: () => number) {
-	const user = scriptedUser({ replies: evalCase.replies });
+async function converse(evalCase: EvalCase, session: SessionPort, user: ScriptedUser, remainingMs: () => number) {
 	const turns: Turn[] = [];
 	let message: string | undefined = evalCase.prompt;
 	try {
