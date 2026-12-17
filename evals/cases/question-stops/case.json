@@ -1,0 +1,18 @@
+{
+  "description": "Plain answers to round 1 end the interview within two rounds, leaving codebase questions to research",
+  "prompt": "/qrspi-question add CSV export to the reports page",
+  "replies": [
+    "Your recommended option on each of those.",
+    "Your recommended option on each of those.",
+    "Your recommended option on each of those."
+  ],
+  "maxTurns": 4,
+  "timeoutSeconds": 900,
+  "runs": 5,
+  "dialogs": [
+    {
+      "title": "What next",
+      "choose": "^Stop"
+    }
+  ]
+}

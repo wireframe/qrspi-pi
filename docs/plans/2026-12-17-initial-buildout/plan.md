@@ -255,55 +255,39 @@ Conventions for every task:
 
 - [x] Commit Phase 3
 
-## Phase 4: The qrspi-shaped question picker
+## Phase 4: Simpler question rounds
 
-- [ ] Task 4.1: Ask one question
-  - File: `src/ask.ts`, `test/ask.test.ts`
-  - Change: `askQuestion(dialogs, { id, title, stakes, options: { label, description }[], recommended })` shows one `select` titled `<title> — <stakes>`. Its entries are `<label> — <description>`, recommended first with ` (Recommended)`, then `Explain these options` and `Something else…`. It returns `choice`, `other` (with text from `input`), `clarify` (with text from `input`) or `cancelled`.
-  - Test: `npm test`
-
-- [ ] Task 4.2: Firmness pass
-  - File: `src/ask.ts`, `test/ask.test.ts`
-  - Change: `askFirmness(dialogs, answered)` repeats a `select` titled `Which of these are hard requirements?` listing the unpicked titles plus `None`. It stops at `None`, on cancel, or when all are picked, and returns the set of Firm ids (D11).
-  - Test: `npm test`
-
-- [ ] Task 4.3: Ask a round
-  - File: `src/ask.ts`, `test/ask.test.ts`
-  - Change: `askRound(dialogs, questions)` asks every question, then runs the firmness pass over `choice` and `other` answers. It returns one result per question with `firmness: "Firm" | "Preference"`; `clarify` and `cancelled` answers carry none.
-  - Test: `npm test`
-
-- [ ] Task 4.4: Render decisions.md
-  - File: `src/decisions.ts`, `test/decisions.test.ts`
-  - Change: `renderDecisions({ topic, date, decisions, deferred, focusAreas })` renders the full file using `renderDecisionBlock`, omitting `## Deferred` when it is empty. It throws when an Open decision's title appears in no focus area (`qrspi/commands/question.md:95`).
-  - Test: `npm test`
-
-- [ ] Task 4.5: Question prompt for the picker
-  - File: `prompts/question.md`
-  - Change: Each round is one `qrspi_ask` call holding the whole frontier (no 4-question cap). A `clarify` result means re-asking that question with expanded descriptions and recording nothing. Firmness comes from the tool's results, except **Open** when the user's text says so; delegation still settles the rest as Preference. Remove the markdown round format and the firmness inference rules (`qrspi/commands/question.md:88-94`, as forked). Write the file with `qrspi_write_decisions` instead of `write`.
-  - Test: `npm test`
-
-- [ ] Task 4.6: Wire the picker tools
-  - File: `extensions/index.ts`
-  - Change: Register `qrspi_ask` (a TypeBox schema matching Task 4.1's question shape; it calls `askRound` and returns the results as JSON text). When `ctx.hasUI` is false, it returns an error saying qrspi needs an interactive session (`<pi>/docs/extensions.md:1175`). Register `qrspi_write_decisions` (Task 4.4's input plus `folder`), which renders and writes `<folder>/decisions.md`.
-  - Test: `npm test`
-
-- [ ] Task 4.7: Picker eval cases
-  - File: `evals/cases/question-firmness-explicit/`, `evals/cases/question-clarify/`, `evals/cases/question-asks-only-yours/case.json`, `evals/cases/chain-greeting/case.json`
+- [x] Task 4.1: Eval cases for the round rules
+  - File: `evals/cases/question-silence/`, `evals/cases/question-stops/`
   - Change:
-    - **`question-firmness-explicit`:** answers every question with `(Recommended)` and marks the first question's title Firm in the firmness pass. Graders: a `regex` that exactly one `**Firmness:** Firm` appears, and an `llm` check that it sits on the decision the user marked.
-    - **`question-clarify`:** answers the first question with `Explain these options` and text `what's the difference?`, then recommended. Grader: an `llm` check that the question was re-asked with expanded descriptions before any decision was recorded for it.
-    - **Updates:** `question-asks-only-yours` grades the first `qrspi_ask` call (`tool_used` with `tool: qrspi_ask`, plus the `llm` rubric on the transcript). `chain-greeting` adds rules choosing `(Recommended)` and `^None`.
-  - Test: `npm run evals -- --case 'question-*' --runs 1 --label scratch && rm evals/results/scratch.json`
+    - **`question-silence`:** the scripted user answers only the first question, with conviction ("that's non-negotiable"), and says nothing about the rest. Graders: an `llm` check that the first decision records **Firm** and every other asked question records the agent's recommendation as **Preference**, with no question re-asked.
+    - **`question-stops`:** a feature whose remaining choices are codebase facts or measured values; the user answers round 1 plainly. Graders: an `llm` check that the interview takes at most two rounds and asks nothing research could answer with evidence.
+  - Test: `npm test`
 
-- [ ] Task 4.8: Evaluate iteration 4
+- [x] Task 4.2: Baseline the new cases
+  - File: `evals/results/iteration-3b-baseline.json`
+  - Change: Run both new cases against the iteration-3 prompt, to show what the rules change.
+  - Test: `npm run evals -- --case 'question-s[it]*' --label iteration-3b-baseline`
+
+- [ ] Task 4.3: Rewrite the Rounds section
+  - File: `prompts/question.md`
+  - Change: Drop the 4-question cap and the "frontier" vocabulary (D11). Ask every question the ask test lets through in one message; hold one back only when its options depend on an unanswered question, shaping questions first. A follow-up round needs an answer that made a new question askable, and that question must pass the ask test. Stop when no unanswered decision passes the ask test; when in doubt, defer to research. Two rounds is normal; a third needs an answer that changed the goal or scope. Keep the format, one recommendation per question, and Open propagation.
+  - Test: `npm test`
+
+- [ ] Task 4.4: Silence accepts the recommendation
+  - File: `prompts/question.md`
+  - Change: In Firmness, a question the user's reply doesn't address records the recommendation as **Preference**, with the Rationale noting it was the agent's recommendation, accepted by default. It is not re-asked.
+  - Test: `npm test`
+
+- [ ] Task 4.5: Evaluate iteration 4
   - File: `evals/results/iteration-4.json`, `docs/experiments/iteration-4.md`
-  - Change: Run `npm run evals -- --label iteration-4` and `npm run evals:compare iteration-3 iteration-4`. **Keep** if the question cases hold, the firmness case passes and question-phase turns don't rise; otherwise rework or revert.
+  - Change: Run `npm run evals -- --label iteration-4` and `npm run evals:compare iteration-3 iteration-4`. **Keep** if the existing question cases hold, both new cases pass, and question-phase turns don't rise; otherwise rework or revert.
   - Test: `npm run evals:compare iteration-3 iteration-4 && grep -Eq "keep|rework|revert" docs/experiments/iteration-4.md`
 
-- [ ] Task 4.9: README for the picker
+- [ ] Task 4.6: README for rounds
   - File: `README.md`
-  - Change: Describe the picker: the recommendation, Explain, Something else and the firmness pass.
-  - Test: `grep -q "hard requirements" README.md`
+  - Change: Describe how to answer a round: reply in your own words, unaddressed questions take the recommendation, and say "must" for a hard requirement.
+  - Test: `grep -q "recommendation" README.md`
 
 - [ ] Commit Phase 4
 

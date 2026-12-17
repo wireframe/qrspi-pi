@@ -65,7 +65,7 @@ npm run evals:compare iteration-2 iteration-3     # exits 1 on a drop of more th
 | 1c | Fix: stakes don't pass the ask test (public contracts go to Deferred) | [iteration-1c.md](docs/experiments/iteration-1c.md) |
 | 2 | Basic workflow end to end: the baseline later layers are judged against | [iteration-2.md](docs/experiments/iteration-2.md) |
 | 3 | Code-owned gates and a fresh session per phase | [iteration-3.md](docs/experiments/iteration-3.md) |
-| 4 | The qrspi-shaped question picker | — |
+| 4 | Simpler question rounds | — |
 | 5 | Code-driven implement with verification and reviews | — |
 
 ## Related Documents
