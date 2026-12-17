@@ -11,11 +11,16 @@ Model selection is deliberately left out. It's a candidate later iteration, buil
 
 ## Install
 
-From a checkout:
+```bash
+pi install git:github.com/wireframe/qrspi-pi
+```
+
+To try it for one session without installing: `pi -e git:github.com/wireframe/qrspi-pi`.
+
+To develop on a checkout, install the checkout instead. pi loads it live, so local edits apply after `/reload`:
 
 ```bash
-pi install ~/Projects/qrspi-pi        # adds it to your pi settings
-pi -e ~/Projects/qrspi-pi/extensions/index.ts   # or load it for one session only
+git clone https://github.com/wireframe/qrspi-pi && pi install ./qrspi-pi
 ```
 
 ## Use
