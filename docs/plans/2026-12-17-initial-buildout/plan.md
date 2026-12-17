@@ -24,37 +24,37 @@ Conventions for every task:
 
 ## Phase 1: Question phase with an eval harness
 
-- [ ] Task 1.1: Package scaffold
+- [x] Task 1.1: Package scaffold
   - File: `package.json`, `extensions/index.ts`, `test/package.test.ts`
   - Change: `package.json` with `"name": "qrspi-pi"`, `"version": "0.0.0"`, `"type": "module"`, `"license": "MIT"`, `"keywords": ["pi-package"]`, `"pi": { "extensions": ["./extensions/index.ts"] }`, `"peerDependencies": { "@earendil-works/pi-coding-agent": "*", "typebox": "*" }` (never `dependencies`; `<pi>/docs/packages.md:112-114`), and scripts `"test": "node --test"`, `"evals": "node evals/run.ts"`, `"evals:compare": "node evals/compare.ts"`. `extensions/index.ts` exports a default `(pi: ExtensionAPI) => {}`. The test asserts every `pi.extensions` path exists and no host package is in `dependencies`.
   - Test: `npm test`
 
-- [ ] Task 1.2: Prompt expansion
+- [x] Task 1.2: Prompt expansion
   - File: `src/prompt.ts`, `test/prompt.test.ts`
   - Change: `expandPrompt(template, vars: Record<string, string>)` replaces `{{NAME}}` and throws when a placeholder has no value or a value goes unused.
   - Test: `npm test`
 
-- [ ] Task 1.3: Plans folder naming
+- [x] Task 1.3: Plans folder naming
   - File: `src/plans-folder.ts`, `test/plans-folder.test.ts`
   - Change: `plansFolderFor(topic, today: Date)` returns `docs/plans/YYYY-MM-DD-<slug>`, where the slug is lowercase ASCII kebab-case of at most 5 words (`"Add rate limiting to the API"` → `add-rate-limiting-to-the`).
   - Test: `npm test`
 
-- [ ] Task 1.4: Question prompt, forked nearly verbatim
+- [x] Task 1.4: Question prompt, forked nearly verbatim
   - File: `prompts/question.md`, `test/prompts.test.ts`
   - Change: Copy `qrspi/commands/question.md` without frontmatter. Replace `$ARGUMENTS` with `{{TOPIC}}`. In Rounds, make the markdown round format (`:34-46`) the only format, removing the `AskUserQuestion` call and the "if `AskUserQuestion` isn't available" condition; keep the 4-question cap and the firmness inference rules unchanged (basic workflow, D11). In Output, write to `{{FOLDER}}`. Make the Continue Gate a plain-text prompt offering Revise and Stop; Continue arrives in iteration 2. `test/prompts.test.ts` asserts no file in `prompts/` contains `AskUserQuestion`, `CLAUDE_PLUGIN_ROOT`, `SendMessage`, `subagent_type` or `$ARGUMENTS`.
   - Test: `npm test`
 
-- [ ] Task 1.5: Wire /qrspi-question
+- [x] Task 1.5: Wire /qrspi-question
   - File: `extensions/index.ts`
   - Change: Register `/qrspi-question` (`<pi>/docs/extensions.md:1754`). It computes the folder with `plansFolderFor(args, new Date())`, reads `prompts/question.md` resolved from `import.meta.url`, expands `{{TOPIC}}` and `{{FOLDER}}`, and sends it with `pi.sendUserMessage`. Empty args notify `Usage: /qrspi-question <topic>`.
   - Test: `npm test`; then in a scratch git repo, `pi -e <repo>/extensions/index.ts`, run `/qrspi-question add a --shout flag to greet.sh`, answer one markdown round, and check `docs/plans/<date>-add-a-shout-flag-to/decisions.md` exists.
 
-- [ ] Task 1.6: JSONL framing
+- [x] Task 1.6: JSONL framing
   - File: `src/evals/jsonl.ts`, `test/evals/jsonl.test.ts`
   - Change: `createLineSplitter(onRecord)` accepts stdout chunks, splits on `\n` only, strips a trailing `\r`, parses each line as JSON and buffers partial lines. Cases: a record split across chunks; a JSON string containing `U+2028` stays one record (`<pi>/docs/rpc.md:50-54`).
   - Test: `npm test`
 
-- [ ] Task 1.7: RPC session
+- [x] Task 1.7: RPC session
   - File: `src/evals/rpc-session.ts`, `test/evals/rpc-session.test.ts`
   - Change: `RpcSession` over an injected `spawn(cmd, args, { cwd })` port returning `{ stdin, stdout, stderr, exit }`.
     - `start({ cwd, extensionPath })` spawns `pi --mode rpc --no-session -e <extensionPath>`.
@@ -66,27 +66,27 @@ Conventions for every task:
     Test with a fake child that replays recorded JSONL.
   - Test: `npm test`
 
-- [ ] Task 1.8: Scripted user (text replies)
+- [x] Task 1.8: Scripted user (text replies)
   - File: `src/evals/user.ts`, `test/evals/user.test.ts`
   - Change: `scriptedUser({ replies: string[] })` returns `{ nextReply(): string | undefined }`, handing out replies in order and `undefined` once they run out (D22). Dialog rules come in Task 3.5.
   - Test: `npm test`
 
-- [ ] Task 1.9: Case loading
+- [x] Task 1.9: Case loading
   - File: `src/evals/case.ts`, `test/evals/case.test.ts`
   - Change: `loadCase(dir)` reads `case.json` (`description`, `prompt`, `replies?: string[]`, `maxTurns`, `timeoutSeconds`, `runs?`) plus an optional `fixture.sh` path, and parses each `graders/*.md` into `{ name, type, ...flat frontmatter, rubric: body }`. Frontmatter is flat `key: value` lines, with values optionally single-quoted. Types are `file_exists` (`file`, a glob), `regex` (`file` glob or `transcript: true`, `pattern`), `tool_used` (`tool`, `input_match`, `min`, default 1), `command` (`command`, passing on exit 0) and `llm` (`focus: output | transcript`). An unknown type or missing key throws.
   - Test: `npm test`
 
-- [ ] Task 1.10: Deterministic graders
+- [x] Task 1.10: Deterministic graders
   - File: `src/evals/graders.ts`, `test/evals/graders.test.ts`
   - Change: `grade(grader, run)` where `run = { workdir, events, transcript, exec }`. File globs resolve with `fs.globSync` in `workdir`. `regex` passes if any matched file (or the transcript) matches. `tool_used` counts `tool_execution_start` events whose `toolName` equals `tool` and whose `JSON.stringify(args)` matches `input_match` (`<pi>/docs/json.md:105`). `command` runs `bash -lc <command>` in `workdir`. Returns `{ passed, detail }`.
   - Test: `npm test`
 
-- [ ] Task 1.11: LLM judge
+- [x] Task 1.11: LLM judge
   - File: `src/evals/judge.ts`, `test/evals/judge.test.ts`
   - Change: `judgePrompt(rubric, { focus, finalText, transcript })` frames the rubric and asks for `PASS` or `FAIL` on the first line, then one sentence why. `parseVerdict(text)` returns `{ passed, reason }` and throws on any other first word. `runJudge(prompt, exec)` calls `pi -p --no-session --no-extensions --no-skills --no-context-files --tools read,grep,find,ls` in the run's workdir (`<pi>/docs/cli.md:47`, `:102`, `:123`) on the session's default model (D23).
   - Test: `npm test`
 
-- [ ] Task 1.12: Eval runner and results
+- [x] Task 1.12: Eval runner and results
   - File: `src/evals/aggregate.ts`, `test/evals/aggregate.test.ts`, `evals/run.ts`
   - Change: `aggregate(label, runs)` builds `{ label, date, cases: { <name>: { runs, graders: { <grader>: passRate }, meanCost, meanWallSeconds, meanTurns, meanToolCalls } } }`.
 
@@ -99,19 +99,19 @@ Conventions for every task:
     It writes `evals/results/<label>.json` (refusing to overwrite without `--force`) and prints a per-case table.
   - Test: `npm test`
 
-- [ ] Task 1.13: Compare results
+- [x] Task 1.13: Compare results
   - File: `src/evals/compare.ts`, `test/evals/compare.test.ts`, `evals/compare.ts`
   - Change: `compareResults(before, after)` returns one row per case and grader with both pass rates and the cost, time and turn deltas, plus `regressions` (any pass-rate drop, or a case or grader missing from `after`). `evals/compare.ts <labelA> <labelB>` reads both files, prints the table and exits 1 when there are regressions (D25).
   - Test: `npm test`
 
-- [ ] Task 1.14: Port the question cases
+- [x] Task 1.14: Port the question cases
   - File: `evals/cases/question-decisions-output/`, `evals/cases/question-asks-only-yours/`
   - Change: Create each case's `case.json` from qrspi's `prompt.md`, with `/qrspi:question` replaced by `/qrspi-question` and `maxTurns` copied. Port the graders, replacing "Claude" with "the agent" in rubrics:
     - `question-decisions-output` (`qrspi/evals/question-decisions-output/graders/`): `wrote-decisions` becomes `file_exists` on `docs/plans/*/decisions.md`; `has-deferred` becomes `regex` on that glob with `## Deferred\n+- `; `has-depends-on` and `firmness-and-facts` are ported as their types require.
     - `question-asks-only-yours`: its `llm` grader with `focus: output` and `maxTurns: 1`.
   - Test: `npm run evals -- --case 'question-*' --runs 1 --label scratch && rm evals/results/scratch.json`
 
-- [ ] Task 1.15: Evaluate iteration 1
+- [x] Task 1.15: Evaluate iteration 1
   - File: `evals/results/iteration-1.json`, `docs/experiments/iteration-1.md`
   - Change: Run `npm run evals -- --label iteration-1 --runs 3`. Write `docs/experiments/iteration-1.md` with:
     - purpose and audience;
@@ -122,12 +122,12 @@ Conventions for every task:
     - Related Documents.
   - Test: `test -s evals/results/iteration-1.json && grep -q "keep" docs/experiments/iteration-1.md`
 
-- [ ] Task 1.16: README
+- [x] Task 1.16: README
   - File: `README.md`
   - Change: Rename to `# qrspi-pi`; add install (`pi install ./` or `pi -e ./extensions/index.ts`), `/qrspi-question <topic>`, `npm test`, `npm run evals`, `npm run evals:compare`, the iteration plan, and Related Documents linking this plans folder and `docs/experiments/`.
   - Test: `grep -q "npm run evals" README.md && grep -q "qrspi-question" README.md`
 
-- [ ] Commit Phase 1
+- [x] Commit Phase 1
 
 ## Phase 2: Basic workflow end to end
 

@@ -1,0 +1,20 @@
+{
+  "name": "qrspi-pi",
+  "version": "0.0.0",
+  "description": "qrspi's Question, Research, Structure, Plan, Implement workflow, running on pi.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["pi-package"],
+  "pi": {
+    "extensions": ["./extensions/index.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "scripts": {
+    "test": "node --test",
+    "evals": "node evals/run.ts",
+    "evals:compare": "node evals/compare.ts"
+  }
+}

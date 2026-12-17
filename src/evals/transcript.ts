@@ -1,0 +1,33 @@
+import type { RpcEvent } from "./rpc-session.ts";
+
+export type Turn = { userMessage: string; events: RpcEvent[] };
+
+const MAX_ARGS_CHARS = 300;
+
+export function renderTranscript(turns: Turn[]): string {
+	return turns.flatMap((turn) => [`User: ${turn.userMessage}`, ...turn.events.flatMap(renderEvent)]).join("\n");
+}
+
+export function finalTextOf(turns: Turn[]): string {
+	const texts = turns.flatMap((turn) => turn.events.map(assistantText)).filter((text) => text !== undefined);
+	return texts.at(-1) ?? "";
+}
+
+function renderEvent(event: RpcEvent): string[] {
+	const text = assistantText(event);
+	if (text !== undefined) return [`Agent: ${text}`];
+	if (event.type === "tool_execution_start") return [`[${event.toolName}] ${truncate(JSON.stringify(event.args))}`];
+	if (event.type === "extension_ui_request" && event.title) return [`[${event.method} dialog] ${event.title}`];
+	return [];
+}
+
+function assistantText(event: RpcEvent): string | undefined {
+	const message = event.type === "message_end" ? (event.message as { role?: string; content?: unknown }) : undefined;
+	if (message?.role !== "assistant" || !Array.isArray(message.content)) return undefined;
+	const text = message.content.filter((part) => part.type === "text").map((part) => part.text).join("\n");
+	return text || undefined;
+}
+
+function truncate(text: string): string {
+	return text.length > MAX_ARGS_CHARS ? `${text.slice(0, MAX_ARGS_CHARS)}…` : text;
+}

@@ -1,0 +1,6 @@
+{
+  "description": "First round asks only what the user alone can answer",
+  "prompt": "/qrspi-question add rate limiting to our public REST API",
+  "maxTurns": 1,
+  "timeoutSeconds": 300
+}

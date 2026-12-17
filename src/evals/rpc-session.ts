@@ -1,0 +1,178 @@
+import { createLineSplitter } from "./jsonl.ts";
+
+/** The slice of a child process the session needs, so tests can supply a fake. */
+export interface ChildPort {
+	write(line: string): void;
+	end(): void;
+	kill(): void;
+	onStdout(listener: (chunk: string) => void): void;
+	onExit(listener: (code: number | null) => void): void;
+	stderr(): string;
+}
+
+export type SpawnPort = (command: string, args: string[], options: { cwd: string }) => ChildPort;
+
+export type RpcEvent = { type: string; [key: string]: unknown };
+
+export type UiRequest = {
+	id: string;
+	method: "select" | "confirm" | "input" | "editor";
+	title: string;
+	options?: string[];
+	message?: string;
+	placeholder?: string;
+	prefill?: string;
+};
+
+export type UiAnswer = { value: string } | { confirmed: boolean } | { cancelled: true };
+
+type Pending = { resolve: (data: any) => void; reject: (error: Error) => void };
+
+type Run = { events: RpcEvent[]; started: boolean; settled: boolean; wake: () => void };
+
+const DIALOG_METHODS = new Set(["select", "confirm", "input", "editor"]);
+
+/**
+ * Drives one `pi --mode rpc` child: sends prompts, collects each run's events until
+ * `agent_settled`, and answers extension dialogs through a pluggable handler.
+ */
+export class RpcSession {
+	readonly harnessErrors: string[] = [];
+	private readonly spawn: SpawnPort;
+	private readonly handledGraceMs: number;
+	private child: ChildPort | undefined;
+	private readonly pending = new Map<string, Pending>();
+	private nextId = 0;
+	private run: Run | undefined;
+	private exitError: Error | undefined;
+	private uiHandler: ((request: UiRequest) => UiAnswer) | undefined;
+	private exited: Promise<number | null> = Promise.resolve(null);
+
+	constructor(spawn: SpawnPort, options: { handledGraceMs?: number } = {}) {
+		this.spawn = spawn;
+		this.handledGraceMs = options.handledGraceMs ?? 3000;
+	}
+
+	start(options: { cwd: string; extensionPath: string }) {
+		const child = this.spawn("pi", ["--mode", "rpc", "--no-session", "-e", options.extensionPath], { cwd: options.cwd });
+		this.child = child;
+		child.onStdout(createLineSplitter((record) => this.receive(record as RpcEvent)));
+		this.exited = new Promise((resolve) => child.onExit((code) => resolve(this.handleExit(code))));
+	}
+
+	onUiRequest(handler: (request: UiRequest) => UiAnswer) {
+		this.uiHandler = handler;
+	}
+
+	async prompt(message: string, timeoutMs: number): Promise<RpcEvent[]> {
+		const run = this.beginRun();
+		try {
+			const response = await this.request("prompt", { message });
+			await this.waitForRunEnd(run, response?.disposition, timeoutMs);
+			return run.events;
+		} catch (error) {
+			throw Object.assign(error as Error, { events: run.events });
+		} finally {
+			this.run = undefined;
+		}
+	}
+
+	stats(): Promise<Record<string, unknown>> {
+		return this.request("get_session_stats");
+	}
+
+	state(): Promise<Record<string, unknown>> {
+		return this.request("get_state");
+	}
+
+	async lastText(): Promise<string | null> {
+		return (await this.request("get_last_assistant_text"))?.text ?? null;
+	}
+
+	async stop(): Promise<number | null> {
+		this.child?.end();
+		return this.exited;
+	}
+
+	kill() {
+		this.child?.kill();
+	}
+
+	private request(type: string, fields: Record<string, unknown> = {}): Promise<any> {
+		if (this.exitError) return Promise.reject(this.exitError);
+		const id = `q${++this.nextId}`;
+		const reply = new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
+		this.send({ id, type, ...fields });
+		return reply;
+	}
+
+	private send(record: object) {
+		this.child!.write(`${JSON.stringify(record)}\n`);
+	}
+
+	private receive(record: RpcEvent) {
+		if (record.type === "response") return this.settleRequest(record);
+		if (record.type === "extension_ui_request" && DIALOG_METHODS.has(record.method as string)) this.answerDialog(record as unknown as UiRequest);
+		this.recordEvent(record);
+	}
+
+	private settleRequest(record: RpcEvent) {
+		const pending = this.pending.get(record.id as string);
+		if (!pending) return;
+		this.pending.delete(record.id as string);
+		if (record.success) pending.resolve(record.data);
+		else pending.reject(new Error(`${record.command} failed: ${record.error}`));
+	}
+
+	private answerDialog(request: UiRequest) {
+		this.send({ type: "extension_ui_response", id: request.id, ...this.answerFor(request) });
+	}
+
+	private answerFor(request: UiRequest): UiAnswer {
+		if (this.uiHandler) return this.uiHandler(request);
+		this.harnessErrors.push(`Unanswered ${request.method} dialog: ${request.title}`);
+		return { cancelled: true };
+	}
+
+	private recordEvent(event: RpcEvent) {
+		const run = this.run;
+		if (!run) return;
+		run.events.push(event);
+		if (event.type === "agent_start") run.started = true;
+		if (event.type === "agent_settled") run.settled = true;
+		run.wake();
+	}
+
+	private beginRun(): Run {
+		this.run = { events: [], started: false, settled: false, wake: () => {} };
+		return this.run;
+	}
+
+	private waitForRunEnd(run: Run, disposition: string | undefined, timeoutMs: number): Promise<void> {
+		return new Promise((resolve, reject) => {
+			const finish = (error?: Error) => {
+				clearTimeout(deadline);
+				clearTimeout(grace);
+				run.wake = () => {};
+				error ? reject(error) : resolve();
+			};
+			const deadline = setTimeout(() => finish(new Error(`Run timed out after ${timeoutMs}ms`)), timeoutMs);
+			const grace = setTimeout(() => !run.started && disposition === "handled" && finish(), this.handledGraceMs);
+			run.wake = () => this.checkRun(run, finish);
+			run.wake();
+		});
+	}
+
+	private checkRun(run: Run, finish: (error?: Error) => void) {
+		if (this.exitError) return finish(this.exitError);
+		if (run.settled) finish();
+	}
+
+	private handleExit(code: number | null): number | null {
+		this.exitError = new Error(`pi exited with code ${code}: ${this.child?.stderr() ?? ""}`);
+		for (const pending of this.pending.values()) pending.reject(this.exitError);
+		this.pending.clear();
+		this.run?.wake();
+		return code;
+	}
+}

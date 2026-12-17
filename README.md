@@ -9,24 +9,47 @@ This repo is an experiment. It starts from the basic workflow, close to qrspi's 
 
 Model selection is deliberately left out. It's a candidate later iteration, built only if the cost data says it's worth it.
 
+## Install
+
+From a checkout:
+
+```bash
+pi install ~/Projects/qrspi-pi        # adds it to your pi settings
+pi -e ~/Projects/qrspi-pi/extensions/index.ts   # or load it for one session only
+```
+
+## Use
+
+```
+/qrspi-question add rate limiting to the API
+```
+
+This asks the decisions only you can make, in rounds of numbered questions, each with a recommended answer. Reply by number, or in your own words. When nothing is left to ask, it writes `docs/plans/<date>-<topic>/decisions.md`. A plain-text gate then lets you revise the file or stop. The remaining phases arrive in iteration 2.
+
+## Develop
+
+```bash
+npm test                                          # unit tests, no model calls
+npm run evals -- --label scratch --case 'question-*' --runs 1   # eval cases through pi, costs money
+npm run evals:compare iteration-1 iteration-2     # exits 1 on any pass-rate drop
+```
+
+- **Cases:** each case lives in `evals/cases/<name>/`: `case.json` (the prompt, scripted replies, max turns, timeout), an optional `fixture.sh` that builds the repo the run starts in, and `graders/*.md`.
+- **Graders:** `file_exists`, `regex`, `tool_used` and `command` are deterministic; `llm` is a rubric judged by an isolated, read-only `pi -p`.
+- **Results:** committed to `evals/results/<label>.json`. Each run's transcript and grader details go to `evals/runs/<label>/`, which is git-ignored.
+
 ## Iterations
 
-1. Question phase plus the eval harness: the baseline.
-2. Basic workflow end to end: the baseline later layers are judged against.
-3. Code-owned gates and a fresh session per phase.
-4. The qrspi-shaped question picker.
-5. Code-driven implement with verification and reviews.
-
-## Status
-
-Planning is done; nothing is built yet. The buildout's artifacts were produced by simulating the qrspi workflow. Decisions the user stated are Firm, and the rest are the agent's recommendations, recorded as Preference to confirm:
-
-- [decisions.md](docs/plans/2026-12-17-initial-buildout/decisions.md)
-- [research.md](docs/plans/2026-12-17-initial-buildout/research.md)
-- [structure.md](docs/plans/2026-12-17-initial-buildout/structure.md)
-- [plan.md](docs/plans/2026-12-17-initial-buildout/plan.md)
+| Iteration | Adds | Record |
+|---|---|---|
+| 1 | Question phase plus the eval harness: the baseline | [iteration-1.md](docs/experiments/iteration-1.md) |
+| 2 | Basic workflow end to end: the baseline later layers are judged against | — |
+| 3 | Code-owned gates and a fresh session per phase | — |
+| 4 | The qrspi-shaped question picker | — |
+| 5 | Code-driven implement with verification and reviews | — |
 
 ## Related Documents
 
+- [Initial buildout](docs/plans/2026-12-17-initial-buildout/): [decisions](docs/plans/2026-12-17-initial-buildout/decisions.md), [research](docs/plans/2026-12-17-initial-buildout/research.md), [structure](docs/plans/2026-12-17-initial-buildout/structure.md), [plan](docs/plans/2026-12-17-initial-buildout/plan.md). Produced by simulating qrspi; decisions the user didn't state are Preferences to confirm.
+- [Experiment records](docs/experiments/)
 - [wireframe/qrspi](https://github.com/wireframe/qrspi): the Claude Code plugin this forks its method from (0.7.1, `28300f7`)
-- [comparison.md](https://github.com/wireframe/qrspi/blob/main/docs/plans/2026-11-01-implement-model-selection/comparison.md): qrspi's cost and time baseline
