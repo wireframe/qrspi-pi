@@ -16,10 +16,16 @@ export function finalTextOf(turns: Turn[]): string {
 function renderEvent(event: RpcEvent): string[] {
 	const text = assistantText(event);
 	if (text !== undefined) return [`Agent: ${text}`];
+	if (isDisplayedCustomMessage(event)) return [`[${event.message.customType}] ${event.message.content}`];
 	if (event.type === "tool_execution_start") return [`[${event.toolName}] ${truncate(JSON.stringify(event.args))}`];
 	if (event.type === "extension_ui_request" && event.title) return [`[${event.method} dialog] ${event.title}`];
 	if (event.type === "dialog_answer") return [`  → ${answerText(event.answer as UiAnswer)}`];
 	return [];
+}
+
+function isDisplayedCustomMessage(event: RpcEvent): event is RpcEvent & { message: { customType: string; content: string } } {
+	const message = event.message as { role?: string; display?: boolean } | undefined;
+	return event.type === "message_end" && message?.role === "custom" && message.display === true;
 }
 
 function assistantText(event: RpcEvent): string | undefined {
