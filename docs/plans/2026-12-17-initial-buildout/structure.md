@@ -23,7 +23,7 @@ A regression (a pass-rate drop of more than one run's worth, confirmed by a reru
 
 There are no subagents, reviews or model switches. The phase's eval cases are ported: `research-deferred`, `structure-vertical-slices`, `structure-no-files`, `implement-dispatch`, and `implement-escalation` (which now expects a blocker and no commit). A new `chain-greeting` case runs question through implement on the greeting fixture. The README documents the full chain. This iteration is the **basic-workflow baseline** later layers are judged against.
 **Depends on:** Phase 1
-**Verification:** `npm test` (phase registry and prerequisite checks); `npm run evals -- --label iteration-2`; `npm run evals:compare iteration-1b iteration-2` shows no drop on the question cases; `docs/experiments/iteration-2.md` records the baseline per case.
+**Verification:** `npm test` (phase registry and prerequisite checks); `npm run evals -- --label iteration-2`; `npm run evals:compare iteration-1c iteration-2` shows no drop on the question cases; `docs/experiments/iteration-2.md` records the baseline per case.
 
 ## Phase 3: Code-owned gates and a fresh session per phase
 **Goal:** Each phase prompt ends with a `qrspi_phase_done` tool call, and the extension runs Continue/Revise/Stop as dialogs (D9). Continue starts the next phase in a fresh session linked to its parent, with the artifacts as the only hand-off (D10). At the research gate, Deferred and Open picks are asked as dialogs and written into `decisions.md` by code. The prompts lose their gate sections. The scripted user learns to answer dialogs, and the README describes the new gate.

@@ -40,10 +40,10 @@ Both arms ran 5 times on `anthropic/claude-opus-5-5:high`, pi 1.8.0, 2026-12-17.
 
 ## Call
 
-**Keep.** `iteration-1b` replaces `iteration-1` as the question-phase baseline for iteration 2's comparison.
+**Keep.** `iteration-1b` replaced `iteration-1` as the question-phase baseline, and was itself replaced by [iteration 1c](iteration-1c.md).
 
 Open for the user:
-1. **The response-contract D-entries:** tighten the prompt, or loosen the rubric?
+1. **The response-contract D-entries:** tighten the prompt, or loosen the rubric? *Resolved:* the prompt was tightened in [iteration 1c](iteration-1c.md).
 2. **The regression rule:** D25's "any pass-rate drop" produces false alarms at small sample sizes. *Resolved:* D25 now flags only drops larger than one run's worth, lists smaller ones as "watch", and sets runs per case (5 for phase cases, 3 for implement cases).
 
 ## Related Documents

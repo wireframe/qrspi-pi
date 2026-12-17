@@ -31,7 +31,7 @@ This asks the decisions only you can make, in rounds of numbered questions, each
 ```bash
 npm test                                          # unit tests, no model calls
 npm run evals -- --label scratch --case 'question-*' --runs 1   # eval cases through pi, costs money
-npm run evals:compare iteration-1b iteration-2    # exits 1 on a drop of more than one run's worth
+npm run evals:compare iteration-1c iteration-2    # exits 1 on a drop of more than one run's worth
 ```
 
 - **Cases:** each case lives in `evals/cases/<name>/`: `case.json` (the prompt, scripted replies, max turns, timeout), an optional `fixture.sh` that builds the repo the run starts in, and `graders/*.md`.
@@ -45,6 +45,7 @@ npm run evals:compare iteration-1b iteration-2    # exits 1 on a drop of more th
 |---|---|---|
 | 1 | Question phase plus the eval harness: the baseline | [iteration-1.md](docs/experiments/iteration-1.md) |
 | 1b | Fix: Open decisions must pass the ask test (limit values go to Deferred) | [iteration-1b.md](docs/experiments/iteration-1b.md) |
+| 1c | Fix: stakes don't pass the ask test (public contracts go to Deferred) | [iteration-1c.md](docs/experiments/iteration-1c.md) |
 | 2 | Basic workflow end to end: the baseline later layers are judged against | — |
 | 3 | Code-owned gates and a fresh session per phase | — |
 | 4 | The qrspi-shaped question picker | — |
