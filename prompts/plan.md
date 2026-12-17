@@ -1,30 +1,25 @@
 # /qrspi-plan — QRSPI step 4: Plan
 
-## Start
-
-Read all prior artifacts: `{{FOLDER}}/decisions.md`, `{{FOLDER}}/research.md`, and `{{FOLDER}}/structure.md`, then proceed.
+Read `{{FOLDER}}/decisions.md`, `{{FOLDER}}/research.md` and `{{FOLDER}}/structure.md`.
 
 ## Your Role
 
-Create a detailed implementation plan with bite-sized tasks (2-5 minutes each) grouped by the phases defined in the structure artifact. This plan must be executable by someone with zero context about the codebase.
+Write the implementation plan: atomic tasks grouped under the structure's phases, detailed enough for someone with no context on the codebase to carry out.
 
 ## Rules
 
-- Group tasks by phase from the structure artifact.
-- Each task must have: exact file paths, what to change, and a `Test:` command.
-- **Each task is one red-to-green step, checked by its `Test:` command.** `/qrspi-implement` runs the task's `Test:` itself and counts the task done only when it exits 0. So the `Test:` line holds exactly one shell command and nothing after it (no expected output, no "→ prints…"), and that command exits 0 once the task is done. Writing the failing test first belongs inside the task's Change ("add this assertion first, watch it fail, then implement"), never in a task of its own: a task whose Test is expected to fail can never pass. Fold manual checks into a Test command too.
-- Include `file:line` references from the research artifact.
-- Follow TDD: for each feature task, write the failing test first, then implement, within the task.
-- End each phase with its `- [ ] Commit Phase <n>` line and add no other commit steps: qrspi commits each phase there.
-- Plan must use a bite-sized, phase-grouped checkbox task format executable by `/qrspi-implement`.
-- No open questions allowed — if something is unclear, resolve it now by reading code.
-- **Weight effort by firmness.** Don't spend heavy task breakdown on a phase driven by a `Preference` or `Open` decision — keep it minimal and flag it for confirmation before expanding. Reserve full detail for `Firm` decisions.
-- **A still-`Open` decision is a blocker, not something to default.** If any decision that this plan depends on is still unresolved, STOP and get it decided before writing tasks that assume an answer.
-- **Decision continuity when a phase is dropped.** If a structure phase is dropped or deferred during planning, check which decisions it served. If it carried a `Firm` decision, state the consequence explicitly (e.g. "dropping Phase 3 turns Firm decision D1 'confirm before create' into 'refuse' — confirm that's intended") rather than silently narrowing the decision.
+- **Each task is one atomic change:** the smallest change that one `Test:` command can verify, going from red to green and leaving the tests passing. If a task needs two Test commands, split it into two tasks.
+- **Each task names exact file paths, the change to make, and its `Test:`.** Cite `file:line` references from research.md.
+- **The `Test:` line holds exactly one shell command and nothing after it** (no expected output, no "→ prints…"). `/qrspi-implement` runs it itself and counts the task done only when it exits 0. Fold manual checks into a command too.
+- **Test first, within the task.** For a behavior change, the Change says to write the failing test first, watch it fail, then implement. A failing test never gets a task of its own: a task whose Test is expected to fail can never pass.
+- End each phase with its `- [ ] Commit Phase <n>` line, and add no other commit steps: qrspi commits each phase there.
+- **Leave no open questions about the code.** If something is unclear, read the code and resolve it now.
+- **Respect firmness from decisions.md.** Only `Firm` decisions are fixed constraints. A `Preference` is the default but stays open to change, and an unresolved `Open` decision is a blocker. Keep the tasks for a phase that serves a Preference or Open decision minimal and flag the phase for confirmation; full detail is for Firm decisions. If the plan depends on an unresolved Open decision, stop and ask the user to decide it before writing tasks that assume an answer.
+- **Dropping a structure phase keeps its decisions visible.** If you drop or defer a structure phase, check which decisions it served. If it carried a Firm decision, state the consequence (e.g. "dropping Phase 3 turns Firm decision D1 'confirm before create' into 'refuse' — confirm that's intended") instead of silently narrowing the decision.
 
 ## Output
 
-Write the artifact automatically — do NOT ask for permission to write. Write `{{FOLDER}}/plan.md` with this format:
+Write `{{FOLDER}}/plan.md` without asking first, in this format:
 
 ```
 # Plan: <topic>
@@ -32,8 +27,6 @@ Date: YYYY-MM-DD
 Decisions: [decisions.md](decisions.md)
 Research: [research.md](research.md)
 Structure: [structure.md](structure.md)
-
-> **For the implementer:** Execute this plan task-by-task, phase by phase, with `/qrspi-implement`.
 
 **Goal:** <one sentence>
 **Architecture:** <2-3 sentences>
@@ -59,10 +52,6 @@ Structure: [structure.md](structure.md)
 ...
 ```
 
-The plan is usually too long to dump inline. Print an outline instead: the Goal/Architecture/Tech Stack lines, then each phase's name and task count (e.g. `Phase 1: Auth setup — 5 tasks`) — not the task-by-task body. Tell the user the file path (`{{FOLDER}}/plan.md`) to read the full detail.
-
-Finish the step (below).
-
 ## Finish
 
-First print what this step prints (the plan outline) as reply text: the user reads it to decide whether to continue or revise. Then end the step by calling `qrspi_step_done` with step `plan` and artifact `{{FOLDER}}/plan.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+Reply with an outline, not the tasks: the Goal, Architecture and Tech Stack lines, each phase's name and task count (e.g. `Phase 1: Auth setup — 5 tasks`), and the path `{{FOLDER}}/plan.md` for the full detail. Then end the step by calling `qrspi_step_done` with step `plan` and artifact `{{FOLDER}}/plan.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
