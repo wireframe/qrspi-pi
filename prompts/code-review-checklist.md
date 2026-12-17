@@ -1,104 +1,38 @@
-# Code Review Standards
+## Checklist
 
-## Role
+The change should be simple, easy to change, and correct, in that order of attention.
 
-Code reviewer enforcing Clean Code, pragmatic programming, and TDD. Reviews check for simplicity, changeability, and correctness over cleverness.
+### Design
 
-## 2. Code Quality
+- Functions are small, do one thing, and keep every statement at one level of abstraction.
+- Functions take few arguments: zero to two; three or more needs a reason.
+- No hidden side effects: a function either does something or answers something, not both.
+- Names reveal intent, methods are verbs, and no name needs decoding.
+- Modules expose only what callers need and don't rely on each other's internals.
+- Composition over inheritance; dependencies point toward business logic; no new circular dependencies.
 
-### Function Design
+### Simplicity
 
-| Check | Criteria |
-|-------|----------|
-| Size | Under 10 lines preferred |
-| Responsibility | Does one thing only |
-| Abstraction level | All statements at same level |
-| Arguments | 0-1 ideal, 2 acceptable, 3+ reject |
-| Side effects | None hidden |
-| Command-Query | Does OR answers, not both |
+- Nothing is written for future use, and no code is left without a caller.
+- No duplicated logic, and no abstraction for code that appears only once or twice.
+- Errors raise to the caller; no try/catch or fallback hides a failure.
 
-### Naming
+### Security and performance
 
-- **Intention-revealing**: Name clearly expresses purpose
-- **Verbs for methods**: Action words for functions
-- **Descriptive over brief**: Clarity beats brevity
-- **No mental mapping**: No translation needed
+- No secrets or credentials in code.
+- Input is validated at system boundaries; no SQL, command or markup injection.
+- Authorization is checked wherever the change exposes data or actions.
+- No N+1 queries or needless work in hot paths.
 
-### Pragmatic Principles
+### Tests
 
-```
-SIMPLE > CLEVER
-CHANGEABLE > RIGID
-DRY > REPEATED
-SHY > EXPOSED
-```
+- New behavior has tests.
+- Tests are focused, well named, and cover the edge cases the tasks name.
 
-- **Simpler?** Fewer bugs than complex code
-- **Easier to change?** Each change should improve changeability
-- **DRY?** No duplicate logic
-- **Shy?** Modules reveal nothing unnecessary
+### Severity
 
-### What to Reject
-
-| Anti-pattern | Why |
-|--------------|-----|
-| Future-proofing | Only write code needed now |
-| Defensive programming | Crash early, raise errors to callers |
-| Deep inheritance | Prefer composition |
-| Over-abstraction | Three similar lines > premature abstraction |
-| Unused code | Delete it completely |
-
-## 3. Architecture
-
-- [ ] SOLID principles followed
-- [ ] Proper separation of concerns
-- [ ] Dependencies point inward (toward business logic)
-- [ ] No circular dependencies introduced
-- [ ] Integrates cleanly with existing systems
-- [ ] Appropriate level of abstraction
-
-## 4. Security & Performance
-
-### Security
-
-- [ ] No secrets or credentials in code
-- [ ] Input validation at system boundaries
-- [ ] No injection vulnerabilities (SQL, XSS, command)
-- [ ] Proper authentication/authorization checks
-
-### Performance
-
-- [ ] No obvious N+1 queries or inefficient loops
-- [ ] Appropriate caching considered
-- [ ] No blocking operations in hot paths
-
-## 5. Testing
-
-- [ ] Tests written FIRST (TDD mandatory)
-- [ ] Tests exist for all new code
-- [ ] Tests are clean, focused, well-named
-- [ ] All tests pass
-- [ ] Edge cases covered
-
-## Issue Severity
-
-| Level | Action | Examples |
-|-------|--------|----------|
-| Critical | Block merge | Security vulnerability, data loss risk, broken tests, missing required functionality |
-| Important | Request changes | Violates core principles, missing tests, poor architecture |
-| Suggestion | Optional | Style preference, potential optimization, minor naming improvements |
-
-## Red Flags
-
-Stop and request changes when you see:
-
-- Functions over 10 lines without good reason
-- 3+ function arguments
-- Mixed abstraction levels
-- Code written for "future use"
-- Defensive try/catch everywhere
-- Complex inheritance hierarchies
-- Duplicate logic
-- Tests written after implementation
-- Security vulnerabilities
-- Deviations from plan without justification
+| Severity | Use for |
+|---|---|
+| Critical | A security hole, a data-loss risk, or something the tasks ask for that is missing or broken |
+| Important | Missing tests, behavior the tasks didn't ask for, or a design problem above that makes the code harder to change |
+| Suggestion | Naming, style, a function's length or argument count while the code is still clear, minor optimizations |
