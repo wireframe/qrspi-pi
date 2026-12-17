@@ -1,0 +1,97 @@
+.gitignore
+  s_5da3645dd6a275::t_fb52081c194031 3
+README.md
+  s_5da3645dd6a275::t_4f3cb67006bf29 12-21,23-25,27,29-41,43-49,53-54
+docs/plans/2026-12-17-initial-buildout/plan.md
+  s_5da3645dd6a275::t_e247d72ddae568 27,32,37,42,47,52,57,69,74,79,84,89,102,107,114,125,130
+evals/cases/question-asks-only-yours/case.json
+  s_5da3645dd6a275::t_4365790fefec86 1-6
+evals/cases/question-asks-only-yours/graders/only-user-decisions.md
+  s_5da3645dd6a275::t_636b6cf5476bdb 1-12
+evals/cases/question-decisions-output/case.json
+  s_5da3645dd6a275::t_0a8a46eca343a7 1-6
+evals/cases/question-decisions-output/graders/firmness-and-facts.md
+  s_5da3645dd6a275::t_fabca79d5ca7dd 1-17
+evals/cases/question-decisions-output/graders/has-deferred.md
+  s_5da3645dd6a275::t_ba2d2e1aea1115 1-5
+evals/cases/question-decisions-output/graders/has-depends-on.md
+  s_5da3645dd6a275::t_607f47855e1e85 1-5
+evals/cases/question-decisions-output/graders/wrote-decisions.md
+  s_5da3645dd6a275::t_a405cb999e7721 1-4
+evals/results/iteration-1.json
+  s_5da3645dd6a275::t_efbc72e9006a2d 1-35
+evals/run.ts
+  s_5da3645dd6a275::t_c202289778e4cc 1-165
+extensions/index.ts
+  s_5da3645dd6a275::t_b4641ab566fbab 1-26
+package.json
+  s_5da3645dd6a275::t_fc8358df34fec8 1-20
+prompts/question.md
+  s_5da3645dd6a275::t_99ddce34d4d7d5 1-133
+src/evals/aggregate.ts
+  s_5da3645dd6a275::t_6aa93c864be595 1-55
+src/evals/case.ts
+  s_5da3645dd6a275::t_5213b732852e8f 1-113
+src/evals/compare.ts
+  s_5da3645dd6a275::t_f2a2df8b32466f 1-47
+src/evals/graders.ts
+  s_5da3645dd6a275::t_78adf200ae22fd 1-75
+src/evals/jsonl.ts
+  s_5da3645dd6a275::t_ca094d9923ffde 1-15
+src/evals/judge.ts
+  s_5da3645dd6a275::t_63ecd5a994deb5 1-35
+src/evals/rpc-session.ts
+  s_5da3645dd6a275::t_3d0c1735ec2a7e 1-178
+src/evals/run-case.ts
+  s_5da3645dd6a275::t_1e1c7c849db271 1-98
+src/evals/transcript.ts
+  s_5da3645dd6a275::t_ffc47a5f7430b4 1-33
+src/evals/user.ts
+  s_5da3645dd6a275::t_36e327afb518c9 1-9
+src/plans-folder.ts
+  s_5da3645dd6a275::t_a12514c4fd9316 1-17
+src/prompt.ts
+  s_5da3645dd6a275::t_df1484333cca97 1-22
+test/evals/aggregate.test.ts
+  s_5da3645dd6a275::t_07413d92da18bf 1-44
+test/evals/case.test.ts
+  s_5da3645dd6a275::t_082b30762e0d8a 1-81
+test/evals/compare.test.ts
+  s_5da3645dd6a275::t_6b120a525324c3 1-49
+test/evals/graders.test.ts
+  s_5da3645dd6a275::t_4dcb4b8aecfe33 1-78
+test/evals/jsonl.test.ts
+  s_5da3645dd6a275::t_3d83cf73bac3b6 1-39
+test/evals/judge.test.ts
+  s_5da3645dd6a275::t_316c1c0ce16490 1-40
+test/evals/rpc-session.test.ts
+  s_5da3645dd6a275::t_577855a85e8faa 1-178
+test/evals/run-case.test.ts
+  s_5da3645dd6a275::t_311d8506de04f6 1-120
+test/evals/transcript.test.ts
+  s_5da3645dd6a275::t_639158599e26ee 1-42
+test/evals/user.test.ts
+  s_5da3645dd6a275::t_4efad648939563 1-20
+test/plans-folder.test.ts
+  s_5da3645dd6a275::t_f1332a883f5520 1-21
+test/prompt.test.ts
+  s_5da3645dd6a275::t_e07ffc22b72277 1-23
+test/prompts.test.ts
+  s_5da3645dd6a275::t_e687e6ef2f169f 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "62c3c2c66ed7c6e46d9b5fa487e8307df2e8ca05",
+  "prompts": {},
+  "sessions": {
+    "s_5da3645dd6a275": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a283f5-34a7-74a1-9f9f-affcc5e77f75",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
