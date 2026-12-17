@@ -34,7 +34,7 @@ This starts the chain. Each phase writes one artifact to `docs/plans/<date>-<top
 | `/qrspi-plan <folder>` | `plan.md` | Writes the task-by-task, test-first plan. |
 | `/qrspi-implement <folder>` | commits, `pr-body.md` | Runs the plan in the session: test first, one commit per phase, a blocker report after three failing runs of a task's Test. It writes `pr-body.md` and leaves opening the PR to you. |
 
-At each gate, reply `1` to continue to the next phase, `2` to stop, or type a revision to apply to the artifact. You can also resume later by running the next command with the plans folder; each command refuses if the previous phase's artifact is missing.
+At each gate, reply `1` to continue to the next phase, `2` to stop, or type a revision to apply to the artifact. You can also resume later by running the next command with the plans folder; each command refuses if the previous phase's artifact is missing. `/qrspi-implement` is re-runnable: after a blocker or an interruption, run it again and it picks up at the first unticked task.
 
 Iteration 2 is prose-driven, like qrspi: the gates, chaining and retry counting are instructions to the model, all in one session. Later iterations move them into code.
 

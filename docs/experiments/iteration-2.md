@@ -59,6 +59,17 @@ The harness also changed: graders now run with `bash -c` instead of `bash -lc`. 
 - **`chain-greeting`'s replies** include one revision at the research gate ("Pick the simplest option for each Open or Deferred decision and record it in decisions.md."). Research lists Deferred decisions that "must be resolved before structure", and without it structure would face an unresolved blocker.
 - **`implement-escalation`'s `no-commit`** checks that no commit was made at all (as qrspi's original did), not just no `Phase 1` commit.
 
+## Follow-up: implement is re-runnable
+
+`/qrspi-implement` now resumes by default: rerun after a blocker or an interruption, it skips committed phases and ticked tasks, keeps staged and unstaged work, and starts at the first unticked task. The unused base-SHA step was removed. A new `implement-resume` case starts from the state a blocker leaves (Phase 1 committed, Task 2.1 ticked and staged, Task 2.2 open).
+
+| 3 runs each | Before the prompt change ([resume-before](../../evals/results/resume-before.json)) | After ([resume-after](../../evals/results/resume-after.json)) |
+|---|---|---|
+| `implement-resume` | 4/4 graders at 100%, $0.16 | 4/4 at 100%, $0.14 |
+| `implement-dispatch`, `implement-escalation` | (iteration-2) all 100% | all 100% |
+
+The model already resumed correctly without being told. The change makes the behavior a stated contract instead of an inference, and the case guards it from iteration 3 on.
+
 ## Call
 
 **Keep.** This is the basic-workflow baseline. Iterations 3–5 compare against `iteration-2`.

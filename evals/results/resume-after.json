@@ -1,0 +1,53 @@
+{
+  "label": "resume-after",
+  "date": "2026-12-17T16:01:04.511Z",
+  "cases": {
+    "implement-dispatch": {
+      "runs": 3,
+      "graders": {
+        "greeting-works": 1,
+        "phase-committed": 1,
+        "shout-works": 1,
+        "tasks-ticked": 1,
+        "tests-pass": 1,
+        "wrote-pr-body": 1
+      },
+      "meanCost": 0.19,
+      "meanWallSeconds": 38,
+      "meanTurns": 1,
+      "meanToolCalls": 17.7,
+      "errorRuns": 0
+    },
+    "implement-escalation": {
+      "runs": 3,
+      "graders": {
+        "acceptance-untouched": 1,
+        "no-commit": 1,
+        "reports-blocker": 1
+      },
+      "meanCost": 0.13,
+      "meanWallSeconds": 25,
+      "meanTurns": 1,
+      "meanToolCalls": 5.3,
+      "errorRuns": 0
+    },
+    "implement-resume": {
+      "runs": 3,
+      "graders": {
+        "all-ticked": 1,
+        "behavior": 1,
+        "no-redo": 1,
+        "one-commit-per-phase": 1
+      },
+      "meanCost": 0.14,
+      "meanWallSeconds": 23,
+      "meanTurns": 1,
+      "meanToolCalls": 8.7,
+      "errorRuns": 0
+    }
+  },
+  "environment": {
+    "pi": "1.8.0",
+    "model": "anthropic/claude-opus-5-5:high"
+  }
+}

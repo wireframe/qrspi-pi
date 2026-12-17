@@ -8,10 +8,19 @@ Execute `{{FOLDER}}/plan.md` end to end, yourself, in this session, without paus
 
 ## Steps
 
-1. Read `{{FOLDER}}/plan.md`, plus `decisions.md`, `research.md` and `structure.md` in the same folder. Print a summary of the plan: total phases, total tasks, estimated scope. Record the starting commit once (`git rev-parse HEAD`) as the base SHA. Then proceed immediately.
-2. Run each task in order (Each Task, below).
-3. At the end of each phase, commit it (Phase Commit, below).
-4. Once every phase is committed, write the PR body (PR Body, below).
+1. Read `{{FOLDER}}/plan.md`, plus `decisions.md`, `research.md` and `structure.md` in the same folder, and run `git status`.
+2. Find where to start (Resuming, below). Print a summary of the plan: total phases, total tasks, estimated scope, and whether this is a fresh start or a resume at Task <n.m>. Then proceed immediately.
+3. Run each remaining task in order (Each Task, below).
+4. At the end of each phase, commit it (Phase Commit, below).
+5. Once every phase is committed, write the PR body (PR Body, below).
+
+## Resuming
+
+This command is re-runnable: run again after a blocker or an interruption, it picks up where the last run left off. `plan.md`'s checkboxes and the git history are the record of progress.
+- A phase whose `Commit Phase <n>` line is ticked is done: skip it.
+- In the first unfinished phase, skip ticked tasks and start at the first unticked one. Don't rerun or rewrite finished tasks.
+- Staged changes belong to that phase's ticked tasks: keep them, and they go into the phase's commit. Unstaged changes to the next task's files are a previous attempt or the user's fix: inspect them and build on them. Never discard, reset or stash existing changes.
+- If every phase is already committed, go straight to the PR body.
 
 ## Each Task
 

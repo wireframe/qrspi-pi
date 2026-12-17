@@ -16,12 +16,12 @@ for (const name of readdirSync(casesDir)) {
 
 	const { fixture } = loadCase(join(casesDir, name));
 	if (!fixture) continue;
-	test(`case ${name}'s fixture builds a repo with one commit`, () => {
+	test(`case ${name}'s fixture builds a committed repo`, () => {
 		const workdir = mkdtempSync(join(tmpdir(), "qrspi-fixture-"));
 		try {
 			const setup = spawnSync("bash", [fixture], { cwd: workdir, encoding: "utf8" });
 			assert.equal(setup.status, 0, setup.stderr);
-			assert.equal(spawnSync("git", ["rev-list", "--count", "HEAD"], { cwd: workdir, encoding: "utf8" }).stdout.trim(), "1");
+			assert.ok(Number(spawnSync("git", ["rev-list", "--count", "HEAD"], { cwd: workdir, encoding: "utf8" }).stdout) >= 1);
 		} finally {
 			rmSync(workdir, { recursive: true, force: true });
 		}
