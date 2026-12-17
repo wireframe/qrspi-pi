@@ -1,0 +1,33 @@
+evals/cases/question-decisions-output/graders/printed-before-gate.md
+  s_ee41b9987033fa::t_5798e3ee563596 3-4,7
+evals/cases/structure-no-files/graders/printed-before-gate.md
+  s_ee41b9987033fa::t_3d803f789f697e 3-4,7
+evals/cases/structure-vertical-slices/graders/printed-before-gate.md
+  s_ee41b9987033fa::t_769cec567c4d83 3-4,7
+extensions/index.ts
+  s_ee41b9987033fa::t_535c3e9e25ab82 94
+prompts/question.md
+  s_ee41b9987033fa::t_da7eba01de760e 125
+prompts/structure.md
+  s_ee41b9987033fa::t_98f348fe902d7e 44
+src/step-end.ts
+  s_ee41b9987033fa::t_03c87c3e032121 19,22-24,30,32
+test/step-end.test.ts
+  s_ee41b9987033fa::t_e52d067864f060 11,19,21,53-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0fab98f59053f2cd26cb907493257849f414330d",
+  "prompts": {},
+  "sessions": {
+    "s_ee41b9987033fa": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a285db-2ea8-749d-8cd8-c901716b2fc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
