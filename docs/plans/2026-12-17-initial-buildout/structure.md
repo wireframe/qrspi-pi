@@ -19,7 +19,7 @@ A regression (a pass-rate drop of more than one run's worth, confirmed by a reru
 - TDD, each task's Test run by the model (D17), checkboxes ticked;
 - one commit per phase;
 - a blocker report after three red attempts on a task;
-- `pr-body.md` written at the end (D18).
+- a PR body drafted at the end and printed in the final reply, template-aware (D18).
 
 There are no subagents, reviews or model switches. The phase's eval cases are ported: `research-deferred`, `structure-vertical-slices`, `structure-no-files`, `implement-dispatch`, and `implement-escalation` (which now expects a blocker and no commit). A new `chain-greeting` case runs question through implement on the greeting fixture. The README documents the full chain. This iteration is the **basic-workflow baseline** later layers are judged against.
 **Depends on:** Phase 1
@@ -41,7 +41,7 @@ There are no subagents, reviews or model switches. The phase's eval cases are po
 - the extension runs each Test itself (D17) and sends red output back for up to three attempts, on the session model with no escalation (D7, D14);
 - stage each task's files and commit each phase.
 
-After each phase, a read-only reviewer session (D15) checks spec compliance, qrspi's checklist and simplification (D16). Its findings go back to the phase session, and a snapshot is restored if they turn tests red. A final whole-diff review follows, then `pr-body.md`. Release bookkeeping: version `0.1.0`, the README's implement and review sections, and a cost breakdown in `docs/experiments/iteration-5.md` that answers D7's open question: is a model-selection iteration worth building?
+After each phase, a read-only reviewer session (D15) checks spec compliance, qrspi's checklist and simplification (D16). Its findings go back to the phase session, and a snapshot is restored if they turn tests red. A final whole-diff review follows, then the PR body in the final reply. Release bookkeeping: version `0.1.0`, the README's implement and review sections, and a cost breakdown in `docs/experiments/iteration-5.md` that answers D7's open question: is a model-selection iteration worth building?
 **Depends on:** Phase 4
 **Verification:** `npm test` (plan parser, task loop, git helpers, review parser, review loop, snapshot, PR body); `npm run evals -- --label iteration-5`; compare with iteration 4. **Keep** if `implement-dispatch`, `implement-escalation` and `chain-greeting` hold. The record reports reported-versus-real Test passes from iteration 2, review findings, and cost and time against iteration 2.
 

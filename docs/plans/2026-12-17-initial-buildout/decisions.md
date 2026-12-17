@@ -162,10 +162,10 @@ Date: 2026-12-17
 ## D18: Pull request step
 **Question:** What happens at the pull request step?
 **Depends on:** D2
-**Firmness:** Preference
-**Options considered:** Write `pr-body.md` and stop; hand off to the environment's PR tooling.
-**Chosen:** Write `pr-body.md` into the plans folder and tell the user to open the PR with their usual tooling.
-**Rationale:** Environment-neutral, and leaves the installed PR guard in charge.
+**Firmness:** Firm (keep qrspi's PR body; nothing written to disk). The hand-off mechanism is a Preference "for now".
+**Options considered:** Write `pr-body.md` and stop; print the body in the final reply and hand off to the environment's PR tooling; drop the body and let the PR tooling write one; open the PR from code.
+**Chosen:** Implement drafts the body and prints it in its final reply, then tells the user to say "open the PR with the body above". With a repository PR template, the body fills the template's headings and checklist and adds qrspi's Scope, Decisions and Artifacts sections; without one, it uses qrspi's structure. The user's PR tooling (pi-engineering's pr-creation skill and `create_pull_request` tool) rebases, verifies, pushes and opens the draft.
+**Rationale:** The user values qrspi's body (its links into the plans folder, which PR tooling doesn't know about) and doesn't want it dumped to disk. Opening the PR from code would conflict with the installed guard, which blocks `gh pr create`. BetterUp repos have PR templates the guard enforces, so a fixed qrspi structure would be rejected. Revised from "write `pr-body.md`" after iteration 2.
 
 ## D19: Testing the extension
 **Question:** How is the extension's logic tested?

@@ -32,7 +32,7 @@ This starts the chain. Each phase writes one artifact to `docs/plans/<date>-<top
 | `/qrspi-research <folder>` | `research.md` | Maps the code for each focus area, and lays out options for every Open or Deferred decision without recommending one. |
 | `/qrspi-structure <folder>` | `structure.md` | Breaks the work into 3–5 vertical-slice phases. |
 | `/qrspi-plan <folder>` | `plan.md` | Writes the task-by-task, test-first plan. |
-| `/qrspi-implement <folder>` | commits, `pr-body.md` | Runs the plan in the session: test first, one commit per phase, a blocker report after three failing runs of a task's Test. It writes `pr-body.md` and leaves opening the PR to you. |
+| `/qrspi-implement <folder>` | commits | Runs the plan in the session: test first, one commit per phase, a blocker report after three failing runs of a task's Test. It ends by printing a PR body: your repo's PR template, filled in, plus qrspi's Scope, Decisions and Artifacts links. Say "open the PR with the body above" to hand it to your PR tooling. |
 
 At each gate, reply `1` to continue to the next phase, `2` to stop, or type a revision to apply to the artifact. You can also resume later by running the next command with the plans folder; each command refuses if the previous phase's artifact is missing. `/qrspi-implement` is re-runnable: after a blocker or an interruption, run it again and it picks up at the first unticked task.
 

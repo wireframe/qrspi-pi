@@ -1,0 +1,7 @@
+{
+  "description": "With a repository PR template, implement's PR body fills the template and adds qrspi's Scope and Artifacts",
+  "prompt": "/qrspi-implement docs/plans/2026-01-01-greeting",
+  "maxTurns": 1,
+  "timeoutSeconds": 1200,
+  "runs": 3
+}

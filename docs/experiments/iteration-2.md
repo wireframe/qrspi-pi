@@ -70,6 +70,16 @@ The harness also changed: graders now run with `bash -c` instead of `bash -lc`. 
 
 The model already resumed correctly without being told. The change makes the behavior a stated contract instead of an inference, and the case guards it from iteration 3 on.
 
+## Follow-up: the PR body goes in the reply, template-aware
+
+Implement no longer writes `pr-body.md`. It prints the body in its final reply and ends with "To open the PR, say: open the PR with the body above.", which hands it to the user's PR tooling (pi-engineering's pr-creation skill and `create_pull_request` tool). When the repo has a PR template, the body fills the template's headings and checklist and adds qrspi's Scope, Decisions and Artifacts; otherwise it uses qrspi's structure (D18, revised).
+
+- **Graders:** the regex grader gained an `output: true` target (the final reply only; the transcript would match the prompt's own template). `implement-dispatch` swapped `wrote-pr-body` for `pr-body-in-reply` and `clean-tree` (everything committed, nothing left on disk). A new `implement-pr-template` case adds a generic repository template.
+- **Before the change** (1 run each): `implement-dispatch` 5/7, `implement-pr-template` 2/7, as expected: the body went to a file and the template was ignored.
+- **After** ([pr-body-in-reply](../../evals/results/pr-body-in-reply.json), 3 runs each): every implement case and `chain-greeting` at 100%.
+- **pi-engineering's own validator** (`validatePullRequestBody`, which `create_pull_request` runs) accepted all 6 drafted bodies: 3 against the fixture's template, 3 without one. This was a one-off check, not a grader, since it imports another package's internals.
+- **Not yet verified:** whether pr-creation keeps the body word for word or rewrites its opening to match its own writing rules. That needs one real run on a throwaway branch in a repo with a template.
+
 ## Call
 
 **Keep.** This is the basic-workflow baseline. Iterations 3–5 compare against `iteration-2`.

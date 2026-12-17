@@ -372,13 +372,13 @@ Conventions for every task:
   - Change: `reviewRange({ review, snapshot, restore, sendFix, verify })`. On `request_changes` it snapshots, sends the findings and verifies; red restores the snapshot and logs the round as reverted. After at most 3 rounds still at `request_changes`, it returns `blocked`. It returns `{ status, rounds, summary }`.
   - Test: `npm test`
 
-- [ ] Task 5.12: Wire reviews, reviews.md and pr-body.md
+- [ ] Task 5.12: Wire reviews, reviews.md and the PR body
   - File: `extensions/index.ts`, `src/pr-body.ts`, `test/pr-body.test.ts`
   - Change:
-    - **`src/pr-body.ts`:** `githubSlug` (`"Phase 1: Greeting options"` → `phase-1-greeting-options`), `parseRemote` (SSH and HTTPS), and `renderPrBody` following `qrspi/commands/implement.md:87-102`. It lists only Firm decisions, puts `**Artifacts:**` last, and uses relative links with a leading `<!-- no GitHub remote: links are relative -->` when no remote exists.
+    - **`src/pr-body.ts`:** `githubSlug` (`"Phase 1: Greeting options"` → `phase-1-greeting-options`), `parseRemote` (SSH and HTTPS), and `renderPrBody` following `prompts/implement.md`'s PR Body section: template-aware (fill a repository PR template's headings and checklist, then add qrspi's Scope, Decisions and Artifacts), qrspi's structure otherwise. It lists only Firm decisions, puts `**Artifacts:**` last, and uses relative links with a leading `<!-- no GitHub remote: links are relative -->` when no remote exists.
     - **Phase review:** after each phase commit, run `reviewRange` over `git diff <phaseStart>..HEAD` with fixes sent to the phase session. Record review usage with `appendUsage({ kind: "subagent", note: "phase-review" })` (`<pi>/docs/extensions.md:1701-1714`), append each round to `<folder>/reviews.md`, and commit fixes as `Phase <n> quality gate`.
     - **Final review:** after the last phase, run a final review over `<baseSha>..HEAD` and commit `Final review fixes`.
-    - **PR body:** write `<folder>/pr-body.md` using the final review's summary. Never call `gh pr create`.
+    - **PR body:** print it in the final reply using the final review's summary, followed by "To open the PR, say: open the PR with the body above." Never write it to disk; never call `gh pr create`.
   - Test: `npm test`; `npm run evals -- --case implement-dispatch --runs 1 --label scratch && rm evals/results/scratch.json`
 
 - [ ] Task 5.13: Implement case graders for iteration 5
@@ -398,7 +398,7 @@ Conventions for every task:
 
 - [ ] Task 5.15: Release 0.1.0
   - File: `package.json`, `README.md`
-  - Change: Set `"version": "0.1.0"`. Document code-driven implement, reviews, `reviews.md`, `pr-body.md`, the experiment records and the Out of Scope list from [structure.md](structure.md).
+  - Change: Set `"version": "0.1.0"`. Document code-driven implement, reviews, `reviews.md`, the PR body hand-off, the experiment records and the Out of Scope list from [structure.md](structure.md).
   - Test: `grep -q '"version": "0.1.0"' package.json && grep -q "reviews.md" README.md`
 
 - [ ] Commit Phase 5
