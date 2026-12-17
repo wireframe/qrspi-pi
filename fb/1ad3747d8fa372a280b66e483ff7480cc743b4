@@ -1,0 +1,25 @@
+src/evals/case.ts
+  s_5da3645dd6a275::t_b2cc768ab9dbb1 8,81-82
+src/evals/graders.ts
+  s_5da3645dd6a275::t_5c862c868552f2 25,50-56
+test/evals/case.test.ts
+  s_5da3645dd6a275::t_a5e2e232f97607 49-53,76
+test/evals/graders.test.ts
+  s_5da3645dd6a275::t_0d23bdab72034b 51-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fb1ad3747d8fa372a280b66e483ff7480cc743b4",
+  "prompts": {},
+  "sessions": {
+    "s_5da3645dd6a275": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a283f5-34a7-74a1-9f9f-affcc5e77f75",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
