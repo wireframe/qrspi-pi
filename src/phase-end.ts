@@ -2,7 +2,7 @@ import { dirname } from "node:path";
 import type { Dialogs } from "./dialogs.ts";
 import { revisionPrompt, runGate } from "./gate.ts";
 import { nextPhase, phaseNamed } from "./phases.ts";
-import { applyPicks, askPicks, type Pick } from "./picks.ts";
+import { applyPicks, askPicks, type Pick, type UnrecordedPick } from "./picks.ts";
 
 /** A phase that called `qrspi_phase_done` and waits for the user's gate choice. */
 export type PendingGate = { phase: string; folder: string; artifact: string; picks: Pick[] };
@@ -38,11 +38,18 @@ async function recordPicks(gate: PendingGate, ports: PhaseEndPorts) {
 	const answered = await askPicks(ports.dialogs, gate.picks);
 	if (answered.length === 0) return;
 	const path = `${gate.folder}/decisions.md`;
-	ports.writeFile(path, applyPicks(ports.readFile(path)!, answered));
+	const { markdown, unrecorded } = applyPicks(ports.readFile(path)!, answered);
+	ports.writeFile(path, markdown);
+	if (unrecorded.length > 0) ports.notify(unrecordedNotice(unrecorded));
 }
 
 function toPick(raw: NonNullable<PhaseDoneCall["picks"]>[number]): Pick {
 	return raw.kind === "open"
 		? { kind: "open", id: raw.ref, title: raw.title, options: raw.options, details: raw.details }
 		: { kind: "deferred", bullet: raw.ref, options: raw.options, details: raw.details };
+}
+
+function unrecordedNotice(unrecorded: UnrecordedPick[]): string {
+	const lines = unrecorded.map(({ chosen, reason }) => `- ${reason}: you chose "${chosen}"`);
+	return `Couldn't record ${unrecorded.length === 1 ? "this pick" : "these picks"} in decisions.md; add them by hand or in a revision:\n${lines.join("\n")}`;
 }

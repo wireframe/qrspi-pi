@@ -49,10 +49,6 @@ test("a Deferred pick marks its bullet resolved", () => {
 	assert.match(updated, /^- How `--shout` combines with a missing name$/m);
 });
 
-test("a Deferred pick for a bullet that isn't there throws", () => {
-	assert.throws(() => recordDeferredPick(decisions, { bullet: "Something else", options: ["a"], chosen: "a" }), /No unresolved Deferred bullet: Something else/);
-});
-
 test("an Open pick settles that entry as a Preference", () => {
 	const updated = recordOpenPick(decisions, { id: "D2", chosen: "world" });
 	const block = updated.slice(updated.indexOf("## D2:"), updated.indexOf("## Deferred"));
@@ -71,4 +67,19 @@ test("picks containing $ patterns are recorded literally", () => {
 	assert.match(open, /\*\*Chosen:\*\* costs \$1 \(\$& off\)\n/);
 	const deferred = recordDeferredPick(decisions, { bullet: "Whether options use getopts or manual parsing", options: ["a"], chosen: "$1" });
 	assert.match(deferred, /\*\*Chosen:\*\* \$1\n/);
+});
+
+test("a Deferred ref differing only in whitespace, case or trailing punctuation still finds its bullet", () => {
+	const updated = recordDeferredPick(decisions, { bullet: "whether options use  getopts or manual parsing.", options: ["getopts", "manual"], chosen: "manual" });
+	assert.match(updated, /^- Whether options use getopts or manual parsing → resolved as D3$/m);
+});
+
+test("a Deferred ref that shortens its bullet finds the one bullet it starts", () => {
+	const long = decisions.replace("- Whether options use getopts or manual parsing", "- Whether options use getopts or manual parsing. Hard to undo once scripts depend on it.");
+	const updated = recordDeferredPick(long, { bullet: "Whether options use getopts or manual parsing", options: ["getopts"], chosen: "getopts" });
+	assert.match(updated, /^- Whether options use getopts or manual parsing\. Hard to undo once scripts depend on it\. → resolved as D3$/m);
+});
+
+test("a Deferred ref matching no bullet is an error naming the ref", () => {
+	assert.throws(() => recordDeferredPick(decisions, { bullet: "Which shell to target", options: ["bash"], chosen: "bash" }), /Which shell to target/);
 });

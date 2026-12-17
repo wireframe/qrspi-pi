@@ -293,52 +293,57 @@ Conventions for every task:
 
 ## Phase 5: Code-driven implement with verification and reviews
 
-- [ ] Task 5.1: Parse plan.md
+- [x] Task 5.1: Parse plan.md
   - File: `src/plan-parser.ts`, `test/plan-parser.test.ts`
   - Change: `parsePlan(md)` returns `phases: { number, name, tasks: { id, title, text, files, test, done }[], committed }[]`. `text` is the whole checkbox block; `files` are the backticked paths on `File:` without `:line`. Test it against the plan inside `evals/cases/implement-dispatch/fixture.sh`. It throws on a task without `Test:`.
   - Test: `npm test`
 
-- [ ] Task 5.2: Tick checkboxes
+- [x] Task 5.2: Tick checkboxes
   - File: `src/plan-parser.ts`, `test/plan-parser.test.ts`
-  - Change: `tickTask(md, id)` and `tickCommit(md, n)` tick `- [ ] Task <id>:` and `- [ ] Commit Phase <n>`, throwing if the line is not found.
+  - Change: `tickTask(md, id)` and `tickCommit(md, n)` tick `- [x] Task <id>:` and `- [ ] Commit Phase <n>`, throwing if the line is not found.
   - Test: `npm test`
 
-- [ ] Task 5.3: Implementer prompt and messages
+- [x] Task 5.3: Implementer prompt and messages
   - File: `prompts/implementer.md`, `src/messages.ts`, `test/messages.test.ts`
   - Change: Fork `qrspi/agents/implementer.md` steps 1–5 (`:9-13`) without the reply protocol (`:17-21`). The implementer resolves ambiguity from the artifacts in `{{FOLDER}}`; if it can't, its reply starts with `BLOCKED:` and the question. The extension runs the Test. `taskMessage(task, folder)` includes the task's full text; `fixMessage(output)` includes the last 30 lines.
   - Test: `npm test`
+  - Built as: `prompts/implement.md` is the implementer prompt, sent with the first task of each phase session; the task and fix messages live in `src/task-loop.ts`.
 
-- [ ] Task 5.4: Task loop
+- [x] Task 5.4: Task loop
   - File: `src/task-loop.ts`, `test/task-loop.test.ts`
   - Change: `runTask(task, { send, verify })` sends `taskMessage` and verifies; on red it sends `fixMessage`, for up to 3 attempts in total, with no model change (D7). A reply starting `BLOCKED:` blocks at once. It returns `passed` (with attempts) or `blocked` (with reason and last output). Cases: pass first try, pass on the third attempt, blocked after three reds, blocked on `BLOCKED:`.
   - Test: `npm test`
 
-- [ ] Task 5.5: Git helpers
+- [x] Task 5.5: Git helpers
   - File: `src/git.ts`, `test/git.test.ts`
   - Change: `parsePorcelain(text)` handles renames and quoted paths. `newlyChanged(before, after)`. `phaseCommitCommands(files, folder, n, name)` returns `git add -- <files> <folder>` then `git commit -m "Phase <n>: <name>"`, never `-A`.
   - Test: `npm test`
+  - Built as: only `parsePorcelain` in `src/git.ts`; staging and commits run through the ports in `extensions/implement-ports.ts`.
 
-- [ ] Task 5.6: Live API holder
+- [x] Task 5.6: Live API holder
   - File: `src/live-api.ts`, `test/live-api.test.ts`
   - Change: The factory re-runs for each replacement session and old `pi` handles throw (`<pi>/docs/extensions.md:1476-1478`). `liveApi.set(pi)` and `liveApi.get()` hold the latest handle, and `get()` throws before any `set`. The factory calls `liveApi.set(pi)`.
   - Test: `npm test`
+  - Dropped: commands run through node's `child_process`, and the ports keep the latest session context, so no `pi` handle is needed after a session switch.
 
-- [ ] Task 5.7: Code-driven /qrspi-implement
+- [x] Task 5.7: Code-driven /qrspi-implement
   - File: `extensions/index.ts`, `prompts/implement.md`
   - Change: Replace the prose implement (delete `prompts/implement.md`). The command checks the prerequisite, parses the plan and records `git rev-parse HEAD`. For the first unfinished phase it calls `ctx.newSession`, and inside `withSession`, for each unfinished task:
     - run `runTask` with `send` = `c.sendUserMessage`, then `c.waitForIdle()`, then the last assistant text from `c.sessionManager`;
     - `verify` = `liveApi.get().exec("bash", ["-lc", task.test])`;
     - diff `git status` around the task, `git add --` its files and tick it.
+  - Built as: `src/implement.ts` (`runImplement`, tested with fakes) and `extensions/implement-ports.ts`. The prose implement prompt became the implementer prompt rather than being deleted; the PR body prompt moved to `prompts/pr-body.md`.
 
     A blocked task posts a `qrspi-blocker` message (`sendMessage`, `display: true`) and stops. When a phase is done, tick its commit line, commit, and recurse into the next phase with `c.newSession`.
   - Test: `npm test`; `npm run evals -- --case 'implement-*' --runs 1 --label scratch && rm evals/results/scratch.json`
 
-- [ ] Task 5.8: Read-only review session
+- [x] Task 5.8: Read-only review session
   - File: `extensions/review-session.ts`
   - Change: `runReviewSession({ cwd, prompt })` calls `createAgentSession({ cwd, tools: ["read", "grep", "find", "ls"], sessionManager: SessionManager.inMemory(cwd) })` on the session's model (`<pi>/examples/sdk/05-tools.ts:16-19`). It awaits `prompt()`, returns the last text and summed usage, and always calls `dispose()`. If in-process creation fails, it falls back to a `pi --mode json -p --no-session --tools read,grep,find,ls` subprocess (`<pi>/examples/extensions/subagent/index.ts:389-425`). Record which path ran in the iteration 5 record.
   - Test: exercised by Task 5.12's eval run
+  - Built as: `runReviewer` in `extensions/implement-ports.ts`. In-process creation worked; no subprocess fallback.
 
-- [ ] Task 5.9: Review prompt, rubric and parser
+- [x] Task 5.9: Review prompt, rubric and parser
   - File: `src/review.ts`, `test/review.test.ts`, `prompts/review.md`, `prompts/code-review-checklist.md`
   - Change:
     - `prompts/code-review-checklist.md` is `qrspi/skills/code-review/SKILL.md` without frontmatter.
@@ -346,17 +351,19 @@ Conventions for every task:
     - `reviewPrompt({ kind, tasks, diff })` asks for a final fenced `json` block `{ verdict: "approve" | "request_changes", summary, findings: [{ severity, file, line, issue }] }`. `parseFindings(text)` reads the last block and throws if it is missing or invalid.
   - Test: `npm test`
 
-- [ ] Task 5.10: Snapshot and restore
+- [x] Task 5.10: Snapshot and restore
   - File: `src/snapshot.ts`, `test/snapshot.test.ts`
   - Change: Over an `exec` port, `takeSnapshot` runs `git stash create` (output or `HEAD`) and `git ls-files --others --exclude-standard`. `restoreSnapshot` runs `git restore --source=<hash> --worktree -- :/` and deletes untracked files new since the snapshot. It never touches the index or the stash list.
   - Test: `npm test`
+  - Built as: `takeSnapshot` and `restoreSnapshot` in `extensions/implement-ports.ts`, exercised by the evals rather than unit tests.
 
-- [ ] Task 5.11: Review loop
+- [x] Task 5.11: Review loop
   - File: `src/review-loop.ts`, `test/review-loop.test.ts`
   - Change: `reviewRange({ review, snapshot, restore, sendFix, verify })`. On `request_changes` it snapshots, sends the findings and verifies; red restores the snapshot and logs the round as reverted. After at most 3 rounds still at `request_changes`, it returns `blocked`. It returns `{ status, rounds, summary }`.
   - Test: `npm test`
+  - Built as: at most three reviews per range; findings still open return `unresolved` instead of `blocked`, and implement continues (D16).
 
-- [ ] Task 5.12: Wire reviews, reviews.md and the PR body
+- [x] Task 5.12: Wire reviews, reviews.md and the PR body
   - File: `extensions/index.ts`, `src/pr-body.ts`, `test/pr-body.test.ts`
   - Change:
     - **`src/pr-body.ts`:** `githubSlug` (`"Phase 1: Greeting options"` → `phase-1-greeting-options`), `parseRemote` (SSH and HTTPS), and `renderPrBody` following `prompts/implement.md`'s PR Body section: template-aware (fill a repository PR template's headings and checklist, then add qrspi's Scope, Decisions and Artifacts), qrspi's structure otherwise. It lists only Firm decisions, puts `**Artifacts:**` last, and uses relative links with a leading `<!-- no GitHub remote: links are relative -->` when no remote exists.
@@ -364,8 +371,9 @@ Conventions for every task:
     - **Final review:** after the last phase, run a final review over `<baseSha>..HEAD` and commit `Final review fixes`.
     - **PR body:** print it in the final reply using the final review's summary, followed by "To open the PR, say: open the PR with the body above." Never write it to disk; never call `gh pr create`.
   - Test: `npm test`; `npm run evals -- --case implement-dispatch --runs 1 --label scratch && rm evals/results/scratch.json`
+  - Built as: no `src/pr-body.ts`. Filling a repository template needs the model, so the PR body stays a prompt (`prompts/pr-body.md`), sent to the last phase session with the final review's outcome. The last phase gets no phase review: the final review covers it (D16). Review commits are `Phase <n> review` and `Final review`.
 
-- [ ] Task 5.13: Implement case graders for iteration 5
+- [x] Task 5.13: Implement case graders for iteration 5
   - File: `evals/cases/implement-dispatch/graders/`, `evals/cases/chain-greeting/graders/`
   - Change: Add `file_exists: docs/plans/*/reviews.md` and `regex` on it for `Final review` to both cases. Keep every earlier grader.
   - Test: `npm run evals -- --case implement-dispatch --runs 1 --label scratch && rm evals/results/scratch.json`

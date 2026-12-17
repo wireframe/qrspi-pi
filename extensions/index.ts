@@ -23,7 +23,12 @@ export default function qrspi(pi: ExtensionAPI) {
 	pi.on("agent_settled", async (event, ctx) => {
 		const gate = pendingGate;
 		pendingGate = undefined;
-		if (gate && !event.aborted) await endPhase(gate, phaseEndPorts(pi, ctx));
+		if (!gate || event.aborted) return;
+		try {
+			await endPhase(gate, phaseEndPorts(pi, ctx));
+		} catch (error) {
+			ctx.ui.notify(`qrspi couldn't finish the ${gate.phase} phase: ${errorMessage(error)}`, "error");
+		}
 	});
 }
 
@@ -37,8 +42,22 @@ async function runPhase(pi: ExtensionAPI, phase: Phase, args: string, ctx: Exten
 }
 
 async function implement(folder: string, implementerPrompt: string, ctx: ExtensionCommandContext) {
-	const prBodyPrompt = expandPrompt(readFileSync(resolve(PROMPTS_DIR, "pr-body.md"), "utf8"), { FOLDER: folder });
-	await runImplement({ folder, implementerPrompt, prBodyPrompt }, implementPorts(ctx, folder));
+	const prBodyPrompt = expandPrompt(readPrompt("pr-body.md"), { FOLDER: folder });
+	const checklist = readPrompt("code-review-checklist.md");
+	const reviewPrompt = (label: string, tasks: string, diff: string) => expandPrompt(readPrompt("review.md"), { KIND: label, TASKS: tasks, CHECKLIST: checklist, DIFF: diff });
+	const ports = implementPorts(ctx, folder);
+	ports.setStatus(`implementing ${folder}`);
+	try {
+		await runImplement({ folder, implementerPrompt, prBodyPrompt, reviewPrompt }, ports);
+	} catch (error) {
+		ports.notifyError(`/qrspi-implement stopped: ${errorMessage(error)}`);
+	} finally {
+		ports.setStatus(undefined);
+	}
+}
+
+function readPrompt(name: string): string {
+	return readFileSync(resolve(PROMPTS_DIR, name), "utf8");
 }
 
 function phaseDoneTool(onDone: (gate: PendingGate) => void) {
@@ -78,4 +97,8 @@ function phaseEndPorts(pi: ExtensionAPI, ctx: ExtensionContext) {
 function listFolder(cwd: string, folder: string): string[] {
 	const path = resolve(cwd, folder);
 	return existsSync(path) ? readdirSync(path) : [];
+}
+
+function errorMessage(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
 }

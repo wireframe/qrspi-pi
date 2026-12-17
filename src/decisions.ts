@@ -58,12 +58,24 @@ function decisionBlock(markdown: string, id: string): { start: number; end: numb
 	return { start, end: next < 0 ? markdown.length : start + 1 + next };
 }
 
-function markBulletResolved(markdown: string, bullet: string, id: string): string {
-	const line = new RegExp(`^- ${escapeRegExp(bullet)}$`, "m");
-	if (!line.test(markdown)) throw new Error(`No unresolved Deferred bullet: ${bullet}`);
-	return markdown.replace(line, () => `- ${bullet} → resolved as ${id}`);
+function markBulletResolved(markdown: string, ref: string, id: string): string {
+	const bullet = findUnresolvedBullet(markdown, ref);
+	return markdown.replace(`- ${bullet}\n`, () => `- ${bullet} → resolved as ${id}\n`);
 }
 
-function escapeRegExp(text: string): string {
-	return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The model names a bullet by its text, and doesn't always copy it exactly: match loosely, but only one bullet. */
+function findUnresolvedBullet(markdown: string, ref: string): string {
+	const wanted = looseText(ref);
+	const candidates = unresolvedBullets(markdown).filter((bullet) => looseText(bullet).startsWith(wanted));
+	if (candidates.length !== 1) throw new Error(`No single unresolved Deferred bullet matches: ${ref}`);
+	return candidates[0];
+}
+
+function unresolvedBullets(markdown: string): string[] {
+	const section = markdown.match(/^## Deferred\n([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1] ?? "";
+	return [...section.matchAll(/^- (.+)$/gm)].map((match) => match[1]).filter((bullet) => !bullet.includes("→ resolved as"));
+}
+
+function looseText(text: string): string {
+	return text.toLowerCase().replace(/\s+/g, " ").trim().replace(/[.;:,]+$/, "");
 }

@@ -28,8 +28,18 @@ test("a dismissed select leaves that pick unresolved", async () => {
 
 test("applying picks records each into decisions.md", () => {
 	const markdown = "## D1: A\n**Firmness:** Preference\n\n## D2: Default name\n**Firmness:** Open\n**Chosen:** unresolved\n**Rationale:** r\n\n## Deferred\n- Whether options use getopts\n";
-	const updated = applyPicks(markdown, [{ pick: picks[0], chosen: "world" }, { pick: picks[1], chosen: "manual" }]);
+	const { markdown: updated, unrecorded } = applyPicks(markdown, [{ pick: picks[0], chosen: "world" }, { pick: picks[1], chosen: "manual" }]);
+	assert.deepEqual(unrecorded, []);
 	assert.match(updated, /## D2: Default name\n\*\*Firmness:\*\* Preference\n\*\*Chosen:\*\* world/);
 	assert.match(updated, /## D3: Whether options use getopts\n/);
 	assert.match(updated, /- Whether options use getopts → resolved as D3/);
+});
+
+test("a pick that can't be recorded is returned with its reason, and the rest are still recorded", () => {
+	const markdown = "## D1: A\n**Firmness:** Preference\n\n## D2: Default name\n**Firmness:** Open\n**Chosen:** unresolved\n**Rationale:** r\n\n## Deferred\n- Something else entirely\n";
+	const { markdown: updated, unrecorded } = applyPicks(markdown, [{ pick: picks[1], chosen: "manual" }, { pick: picks[0], chosen: "world" }]);
+	assert.match(updated, /\*\*Chosen:\*\* world/);
+	assert.equal(unrecorded.length, 1);
+	assert.equal(unrecorded[0].chosen, "manual");
+	assert.match(unrecorded[0].reason, /Whether options use getopts/);
 });

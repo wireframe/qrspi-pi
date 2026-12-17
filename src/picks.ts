@@ -19,8 +19,20 @@ export async function askPicks(dialogs: Dialogs, picks: Pick[]): Promise<Answere
 	return answered;
 }
 
-export function applyPicks(markdown: string, answered: AnsweredPick[]): string {
-	return answered.reduce((updated, { pick, chosen }) => recordPick(updated, pick, chosen), markdown);
+export type UnrecordedPick = AnsweredPick & { reason: string };
+
+/** Records each pick on its own, so one the file can't take doesn't lose the others. */
+export function applyPicks(markdown: string, answered: AnsweredPick[]): { markdown: string; unrecorded: UnrecordedPick[] } {
+	const unrecorded: UnrecordedPick[] = [];
+	const updated = answered.reduce((current, answer) => {
+		try {
+			return recordPick(current, answer.pick, answer.chosen);
+		} catch (error) {
+			unrecorded.push({ ...answer, reason: error instanceof Error ? error.message : String(error) });
+			return current;
+		}
+	}, markdown);
+	return { markdown: updated, unrecorded };
 }
 
 function recordPick(markdown: string, pick: Pick, chosen: string): string {

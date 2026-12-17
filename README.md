@@ -37,17 +37,17 @@ This starts the chain. Each phase writes one artifact to `docs/plans/<date>-<top
 | `/qrspi-research <folder>` | `research.md` | Maps the code for each focus area, and lays out options for every Open or Deferred decision without recommending one. |
 | `/qrspi-structure <folder>` | `structure.md` | Breaks the work into 3–5 vertical-slice phases. |
 | `/qrspi-plan <folder>` | `plan.md` | Writes the task-by-task, test-first plan. |
-| `/qrspi-implement <folder>` | commits | Runs the plan in the session: test first, one commit per phase, a blocker report after three failing runs of a task's Test. It ends by printing a PR body: your repo's PR template, filled in, plus qrspi's Scope, Decisions and Artifacts links. Say "open the PR with the body above" to hand it to your PR tooling. |
+| `/qrspi-implement <folder>` | commits, `reviews.md` | Runs the plan from code: each plan phase in a fresh session, one task at a time. qrspi runs each task's Test itself and sends failures back, stopping with a blocker report after three failing runs. It commits each phase, and a read-only reviewer session reviews each phase and then the whole change; requested fixes that turn the tests red are reverted. It ends by printing a PR body: your repo's PR template, filled in, plus qrspi's Scope, Decisions and Artifacts links. Say "open the PR with the body above" to hand it to your PR tooling. |
 
 When a phase finishes, a dialog asks what next: continue to the next phase (in a fresh session), revise the artifact, or stop. At the end of research, a dialog for each decision research left to you shows its options with their tradeoffs, and your pick is recorded in `decisions.md`. You can also resume later by running the next command with the plans folder; each command refuses if the previous phase's artifact is missing. `/qrspi-implement` is re-runnable: after a blocker or an interruption, run it again and it picks up at the first unticked task.
 
-Since iteration 3 the gates and phase chaining are code; implement's retry counting is still an instruction to the model.
+Since iteration 3 the gates and phase chaining are code, and since iteration 5 so is implement's loop. Every review shows up in the session as it happens and is recorded in `reviews.md`, next to the other artifacts.
 
 ## Develop
 
 ```bash
 npm test                                          # unit tests, no model calls
-npm run evals -- --label scratch --case 'question-*' --runs 1   # eval cases through pi, costs money
+npm run evals -- --label scratch --case 'question-*' --runs 1   # eval cases through pi, 8 at a time (--jobs); costs money
 npm run evals:compare iteration-2 iteration-3     # exits 1 on a drop of more than one run's worth
 ```
 

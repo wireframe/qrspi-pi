@@ -60,6 +60,14 @@ test("research picks are asked first and recorded in decisions.md", async () => 
 	assert.equal(sent[0].message, "/qrspi-structure docs/plans/x");
 });
 
+test("a pick that can't be recorded is reported with the choice, and the gate still runs", async () => {
+	const picks = [{ kind: "deferred" as const, bullet: "Which shell", options: ["bash", "zsh"], details: "d" }];
+	const { endPorts, notices, sent } = ports(["zsh", "Continue to /qrspi-structure"], { "docs/plans/x/decisions.md": decisions });
+	await endPhase({ ...researchGate, picks }, endPorts);
+	assert.match(notices[0], /Couldn't record[\s\S]*Which shell[\s\S]*zsh/);
+	assert.equal(sent[0].message, "/qrspi-structure docs/plans/x");
+});
+
 test("picks all left unresolved leave decisions.md untouched", async () => {
 	const picks = [{ kind: "deferred" as const, bullet: "Parsing style", options: ["getopts"], details: "d" }];
 	const { endPorts, written } = ports(["Leave unresolved", "Stop here for now"], { "docs/plans/x/decisions.md": decisions });
