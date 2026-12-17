@@ -1,0 +1,39 @@
+extensions/implement-ports.ts
+  s_5da3645dd6a275::t_6077ab7b00cca0 1-78
+extensions/index.ts
+  s_5da3645dd6a275::t_2e32d5aaa36ac6 8-9,11-12,34,39-43
+prompts/implement.md
+  s_5da3645dd6a275::t_5f2089d40242d3 3,7-11,13,17-20,22
+prompts/pr-body.md
+  s_5da3645dd6a275::t_35bc91547ba918 1-40
+src/git.ts
+  s_5da3645dd6a275::t_5d7847fe9f2008 1-11
+src/implement.ts
+  s_5da3645dd6a275::t_54e7b98e5c45e1 1-75
+src/task-loop.ts
+  s_5da3645dd6a275::t_3e6605e5075f5e 1-34
+test/git.test.ts
+  s_5da3645dd6a275::t_50a157b605ed46 1-15
+test/plan-parser.test.ts
+  s_5da3645dd6a275::t_24f10ac007d0bd 1-77
+test/prompts.test.ts
+  s_5da3645dd6a275::t_3dd6ced37e9e7a 15-16
+test/task-loop.test.ts
+  s_5da3645dd6a275::t_888cd4fc448fdb 1-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6a49b5b4dca305750797cb283e9b9d60095eecc4",
+  "prompts": {},
+  "sessions": {
+    "s_5da3645dd6a275": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a283f5-34a7-74a1-9f9f-affcc5e77f75",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
