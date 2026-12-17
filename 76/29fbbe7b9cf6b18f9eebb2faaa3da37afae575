@@ -1,0 +1,41 @@
+README.md
+  s_5da3645dd6a275::t_9b7564c7eb62dc 37
+docs/experiments/iteration-2.md
+  s_5da3645dd6a275::t_3a5bf8fbd85bac 62-72
+evals/cases/implement-resume/case.json
+  s_5da3645dd6a275::t_b21def5e70efd2 1-7
+evals/cases/implement-resume/fixture.sh
+  s_5da3645dd6a275::t_71ab9bc78d4702 1-144
+evals/cases/implement-resume/graders/all-ticked.md
+  s_5da3645dd6a275::t_f6727b6406904d 1-4
+evals/cases/implement-resume/graders/behavior.md
+  s_5da3645dd6a275::t_7587426670d5db 1-6
+evals/cases/implement-resume/graders/no-redo.md
+  s_5da3645dd6a275::t_bd126162f861ea 1-6
+evals/cases/implement-resume/graders/one-commit-per-phase.md
+  s_5da3645dd6a275::t_1a1ff900c16948 1-6
+evals/results/resume-after.json
+  s_5da3645dd6a275::t_fef0668d77ed78 1-53
+evals/results/resume-before.json
+  s_5da3645dd6a275::t_8e44d76c7a56e3 1-24
+prompts/implement.md
+  s_5da3645dd6a275::t_baf6d84a6a05a4 11-23
+test/evals/cases.test.ts
+  s_5da3645dd6a275::t_4a5a7a3b603abe 19,24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7629fbbe7b9cf6b18f9eebb2faaa3da37afae575",
+  "prompts": {},
+  "sessions": {
+    "s_5da3645dd6a275": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a283f5-34a7-74a1-9f9f-affcc5e77f75",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
