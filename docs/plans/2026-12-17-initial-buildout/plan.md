@@ -269,27 +269,27 @@ Conventions for every task:
   - Change: Run both new cases against the iteration-3 prompt, to show what the rules change.
   - Test: `npm run evals -- --case 'question-s[it]*' --label iteration-3b-baseline`
 
-- [ ] Task 4.3: Rewrite the Rounds section
+- [x] Task 4.3: Rewrite the Rounds section
   - File: `prompts/question.md`
   - Change: Drop the 4-question cap and the "frontier" vocabulary (D11). Ask every question the ask test lets through in one message; hold one back only when its options depend on an unanswered question, shaping questions first. A follow-up round needs an answer that made a new question askable, and that question must pass the ask test. Stop when no unanswered decision passes the ask test; when in doubt, defer to research. Two rounds is normal; a third needs an answer that changed the goal or scope. Keep the format, one recommendation per question, and Open propagation.
   - Test: `npm test`
 
-- [ ] Task 4.4: Silence accepts the recommendation
+- [x] Task 4.4: Silence accepts the recommendation
   - File: `prompts/question.md`
   - Change: In Firmness, a question the user's reply doesn't address records the recommendation as **Preference**, with the Rationale noting it was the agent's recommendation, accepted by default. It is not re-asked.
   - Test: `npm test`
 
-- [ ] Task 4.5: Evaluate iteration 4
+- [x] Task 4.5: Evaluate iteration 4
   - File: `evals/results/iteration-4.json`, `docs/experiments/iteration-4.md`
   - Change: Run `npm run evals -- --label iteration-4` and `npm run evals:compare iteration-3 iteration-4`. **Keep** if the existing question cases hold, both new cases pass, and question-phase turns don't rise; otherwise rework or revert.
   - Test: `npm run evals:compare iteration-3 iteration-4 && grep -Eq "keep|rework|revert" docs/experiments/iteration-4.md`
 
-- [ ] Task 4.6: README for rounds
+- [x] Task 4.6: README for rounds
   - File: `README.md`
   - Change: Describe how to answer a round: reply in your own words, unaddressed questions take the recommendation, and say "must" for a hard requirement.
   - Test: `grep -q "recommendation" README.md`
 
-- [ ] Commit Phase 4
+- [x] Commit Phase 4
 
 ## Phase 5: Code-driven implement with verification and reviews
 

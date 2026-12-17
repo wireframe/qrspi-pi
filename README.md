@@ -29,11 +29,11 @@ git clone https://github.com/wireframe/qrspi-pi && pi install ./qrspi-pi
 /qrspi-question add rate limiting to the API
 ```
 
-This starts the chain. Each phase writes one artifact to `docs/plans/<date>-<topic>/`, then asks in plain text whether to continue:
+This starts the chain. Each phase writes one artifact to `docs/plans/<date>-<topic>/`, then a dialog asks whether to continue:
 
 | Command | Writes | What it does |
 |---|---|---|
-| `/qrspi-question <topic>` | `decisions.md` | Asks only the decisions you alone can make, in rounds of numbered questions with a recommended answer each. Reply by number or in your own words. |
+| `/qrspi-question <topic>` | `decisions.md` | Asks only the decisions you alone can make, in rounds of numbered questions with a recommended answer each. Reply in your own words: a question you don't mention takes the recommendation, and saying "must" or "non-negotiable" makes an answer a hard requirement. |
 | `/qrspi-research <folder>` | `research.md` | Maps the code for each focus area, and lays out options for every Open or Deferred decision without recommending one. |
 | `/qrspi-structure <folder>` | `structure.md` | Breaks the work into 3–5 vertical-slice phases. |
 | `/qrspi-plan <folder>` | `plan.md` | Writes the task-by-task, test-first plan. |
@@ -65,7 +65,7 @@ npm run evals:compare iteration-2 iteration-3     # exits 1 on a drop of more th
 | 1c | Fix: stakes don't pass the ask test (public contracts go to Deferred) | [iteration-1c.md](docs/experiments/iteration-1c.md) |
 | 2 | Basic workflow end to end: the baseline later layers are judged against | [iteration-2.md](docs/experiments/iteration-2.md) |
 | 3 | Code-owned gates and a fresh session per phase | [iteration-3.md](docs/experiments/iteration-3.md) |
-| 4 | Simpler question rounds | — |
+| 4 | Simpler question rounds | [iteration-4.md](docs/experiments/iteration-4.md) |
 | 5 | Code-driven implement with verification and reviews | — |
 
 ## Related Documents

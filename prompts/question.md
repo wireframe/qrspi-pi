@@ -4,7 +4,7 @@ You are starting the QRSPI workflow for: {{TOPIC}}
 
 ## Your Role
 
-Surface design decisions by interviewing the user in **rounds**. Model the decisions as a **design tree**: a decision can depend on other decisions being settled first. Each round asks the **frontier**: every unsettled decision whose prerequisites are already settled. Write every option per **Writing Options** below.
+Surface design decisions by interviewing the user in **rounds**. Some decisions depend on others: ask the ones that shape the rest first. Write every option per **Writing Options** below.
 
 ## Rules
 
@@ -22,11 +22,11 @@ Surface design decisions by interviewing the user in **rounds**. Model the decis
 
 ## Rounds
 
-- Ask each round as numbered markdown in the format below, with at most 4 questions, then end the turn and wait for the user to answer by number. Give each question 2-4 mutually exclusive options for that one decision, with their tradeoffs in the option descriptions (see Writing Options) — no "several of these" option and no "also tell me…" add-ons. Options say what the choice means for the user and where research will look, and never prescribe how it would be built or illustrate an option with implementation specifics. Put your recommended option first.
-- Each question asks exactly one thing and carries one unconditional recommendation. If your recommendation would hinge on something unknown, that unknown is a codebase fact (don't ask it; record the decision Open), a prerequisite that belongs in an earlier round, or something that fails the ask test (don't ask it; see Rules) — not a hedge inside the recommendation. Anything the user must answer separately is its own question.
-- Hold a question for a later round if its options or recommendation would change based on another unsettled answer; ask shaping questions (a primary goal, a scope boundary) first. Two questions in one round never offer the same choice or cross-reference each other ("this decides…", "could override Q3").
-- If the frontier has more than 4 questions, ask the 4 most foundational now; the rest stay on the frontier for the next round.
-- After each round, recompute the frontier. Answers unblock new questions, and a surprising answer can reopen an earlier branch. A decision recorded **Open** counts as settled: record each decision that depends on it as **Open** too, with `Depends on:` pointing at it, instead of asking it.
+- **Ask everything you can ask now in one round.** Put every question that passes the ask test in the round, as numbered markdown in the format below, then end the turn and wait for the user's reply. Hold a question back only when its options or recommendation depend on another unanswered question; ask shaping questions (a primary goal, a scope boundary) first.
+- Give each question 2-4 mutually exclusive options for that one decision, with their tradeoffs in the option descriptions (see Writing Options) — no "several of these" option and no "also tell me…" add-ons. Options say what the choice means for the user and where research will look, and never prescribe how it would be built or illustrate an option with implementation specifics. Put your recommended option first.
+- Each question asks exactly one thing and carries one unconditional recommendation. If your recommendation would hinge on something unknown, that unknown is a codebase fact (don't ask it; record the decision Open), a question held back for its round, or something that fails the ask test (don't ask it; see Rules) — not a hedge inside the recommendation. Two questions in one round never offer the same choice or cross-reference each other ("this decides…", "could override Q3").
+- **A follow-up round needs a reason.** After a reply, ask only questions that the reply made askable (a held-back question whose prerequisite is now answered, or a new branch the answer opened), and each must pass the ask test itself. "Related" or "nice to know" is not a reason. Two rounds is normal; a third needs an answer that changed the goal or scope.
+- A decision recorded **Open** counts as answered: record each decision that depends on it as **Open** too, with `Depends on:` pointing at it, instead of asking it.
 - Use this format, with the recommendation only on the ➡️ line:
 
   ```
@@ -41,7 +41,7 @@ Surface design decisions by interviewing the user in **rounds**. Model the decis
   ➡️ ...
   ```
 
-- **Stop when the frontier is empty**: every branch of the design tree visited, nothing silently assumed.
+- **Stop when no unanswered decision passes the ask test.** When in doubt, defer: a question research could inform with codebase evidence goes under `## Deferred` or "Research Focus Areas", and the user still picks it at the research gate, with better information.
 
 ## Writing Options
 
@@ -83,11 +83,12 @@ Every decision carries a firmness level. This is the point of the phase: downstr
 
 Assigning firmness:
 - **Default to Preference, not Firm.** Only mark **Firm** when the user stated a real requirement ("non-negotiable", "must", "won't change that").
+- **Silence accepts the recommendation.** A question the user's reply doesn't address records your recommended option as **Preference**, with the Rationale noting it was your recommendation, accepted by default. Don't ask it again or ask the user to confirm it.
 - **Picking an option is Preference.** On a decision question, a bare "yes", number or option-name reply (recommended or not) records as **Preference**, because it carries no signal of conviction. Infer firmness from any other typed text with the rules here. The answer to a firmness follow-up (below) sets firmness directly.
 - A drive-by suggestion ("while you're at it, also add X"), a batch answer ("all of them"), a shrug ("sure, whatever's normal"), or an answer that is itself a question ("do we even need that?") is **Preference** or **Open** — never Firm. Do NOT manufacture a rationale for it, and do NOT escalate it into a broader mandate.
 - If firmness is genuinely unclear and it matters downstream, ask ONE quick follow-up: "Is X a hard requirement, or a lean you're open to changing?"
 - Anything you decided yourself because the user didn't weigh in is **Preference** at most — record it as your default, not their requirement.
-- **Delegation settles the rest.** If the user hands the remaining decisions to you ("go with your recommendations", "wrap it up"), settle each remaining decision that passes the ask test with your recommendation as **Preference**, or **Open** if it genuinely needs research, until the frontier is empty. Remaining decisions that fail the ask test go under Deferred, not recorded as decisions; delegation never adds decisions you wouldn't have asked. Don't ask firmness follow-ups for delegated decisions.
+- **Delegation settles the rest.** If the user hands the remaining decisions to you ("go with your recommendations", "wrap it up"), settle each remaining decision that passes the ask test with your recommendation as **Preference**, or **Open** if it genuinely needs research, until no unanswered decision passes the ask test. Remaining decisions that fail the ask test go under Deferred, not recorded as decisions; delegation never adds decisions you wouldn't have asked. Don't ask firmness follow-ups for delegated decisions.
 - Every **Open** decision MUST also appear under "Research Focus Areas" — research owns resolving it.
 
 ## Output
