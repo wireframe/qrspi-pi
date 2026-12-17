@@ -1,0 +1,21 @@
+src/evals/rpc-session.ts
+  s_5da3645dd6a275::t_9085075ac03a03 31,141,146,172,183-188
+test/evals/rpc-session.test.ts
+  s_5da3645dd6a275::t_64e64df3ea0c08 112-123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c992ce93ef7116a2265ac1af2bd0252620b20f31",
+  "prompts": {},
+  "sessions": {
+    "s_5da3645dd6a275": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a283f5-34a7-74a1-9f9f-affcc5e77f75",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
