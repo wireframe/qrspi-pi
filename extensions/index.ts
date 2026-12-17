@@ -71,9 +71,9 @@ function stepDoneTool(onDone: (gate: PendingGate) => void) {
 			picks: Type.Optional(Type.Array(Type.Object({
 				kind: StringEnum(["open", "deferred"]),
 				ref: Type.String({ description: "The D-id for an Open decision, or the Deferred bullet's exact text" }),
-				title: Type.String(),
-				options: Type.Array(Type.String(), { description: "Short labels naming each option" }),
-				details: Type.String({ description: "Each option with its tradeoffs, a line or two per option, as research.md states them. Shown to the user in the pick dialog." }),
+				title: Type.String({ description: "The decision's title; for a Deferred bullet, the bullet text" }),
+				options: Type.Array(Type.String(), { description: "Short labels naming each option, under 80 characters each" }),
+				details: Type.String({ description: "Each option with its tradeoffs, a line or two per option, as research.md states them. The pick dialog shows this under the title, so it must stand on its own." }),
 			}), { description: "Research only: unresolved Open and Deferred decisions for the user to pick at the gate" })),
 		}),
 		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
