@@ -30,16 +30,20 @@ type Pending = { resolve: (data: any) => void; reject: (error: Error) => void };
 
 type Run = { events: RpcEvent[]; started: boolean; settled: boolean; wake: () => void };
 
+type RunWait = { run: Run; disposition: string | undefined; finish: (error?: Error) => void; quiet?: ReturnType<typeof setTimeout> };
+
 const DIALOG_METHODS = new Set(["select", "confirm", "input", "editor"]);
 
 /**
- * Drives one `pi --mode rpc` child: sends prompts, collects each run's events until
- * `agent_settled`, and answers extension dialogs through a pluggable handler.
+ * Drives one `pi --mode rpc` child: sends prompts, collects events until pi goes quiet,
+ * and answers extension dialogs through a pluggable handler. "Quiet" means no run has
+ * started within the grace period after a handled command or after `agent_settled`:
+ * a gate's Continue starts the next phase's run right after the previous one settles.
  */
 export class RpcSession {
 	readonly harnessErrors: string[] = [];
 	private readonly spawn: SpawnPort;
-	private readonly handledGraceMs: number;
+	private readonly graceMs: number;
 	private child: ChildPort | undefined;
 	private readonly pending = new Map<string, Pending>();
 	private nextId = 0;
@@ -48,9 +52,9 @@ export class RpcSession {
 	private uiHandler: ((request: UiRequest) => UiAnswer) | undefined;
 	private exited: Promise<number | null> = Promise.resolve(null);
 
-	constructor(spawn: SpawnPort, options: { handledGraceMs?: number } = {}) {
+	constructor(spawn: SpawnPort, options: { graceMs?: number } = {}) {
 		this.spawn = spawn;
-		this.handledGraceMs = options.handledGraceMs ?? 3000;
+		this.graceMs = options.graceMs ?? 3000;
 	}
 
 	start(options: { cwd: string; extensionPath: string }) {
@@ -77,16 +81,8 @@ export class RpcSession {
 		}
 	}
 
-	stats(): Promise<Record<string, unknown>> {
-		return this.request("get_session_stats");
-	}
-
 	state(): Promise<Record<string, unknown>> {
 		return this.request("get_state");
-	}
-
-	async lastText(): Promise<string | null> {
-		return (await this.request("get_last_assistant_text"))?.text ?? null;
 	}
 
 	async stop(): Promise<number | null> {
@@ -138,7 +134,7 @@ export class RpcSession {
 		const run = this.run;
 		if (!run) return;
 		run.events.push(event);
-		if (event.type === "agent_start") run.started = true;
+		if (event.type === "agent_start") Object.assign(run, { started: true, settled: false });
 		if (event.type === "agent_settled") run.settled = true;
 		run.wake();
 	}
@@ -150,22 +146,27 @@ export class RpcSession {
 
 	private waitForRunEnd(run: Run, disposition: string | undefined, timeoutMs: number): Promise<void> {
 		return new Promise((resolve, reject) => {
-			const finish = (error?: Error) => {
+			const wait: RunWait = { run, disposition, finish: () => {} };
+			const deadline = setTimeout(() => wait.finish(new Error(`Run timed out after ${timeoutMs}ms`)), timeoutMs);
+			wait.finish = (error?: Error) => {
 				clearTimeout(deadline);
-				clearTimeout(grace);
+				clearTimeout(wait.quiet);
 				run.wake = () => {};
 				error ? reject(error) : resolve();
 			};
-			const deadline = setTimeout(() => finish(new Error(`Run timed out after ${timeoutMs}ms`)), timeoutMs);
-			const grace = setTimeout(() => !run.started && disposition === "handled" && finish(), this.handledGraceMs);
-			run.wake = () => this.checkRun(run, finish);
+			run.wake = () => this.checkRun(wait);
 			run.wake();
 		});
 	}
 
-	private checkRun(run: Run, finish: (error?: Error) => void) {
-		if (this.exitError) return finish(this.exitError);
-		if (run.settled) finish();
+	private checkRun(wait: RunWait) {
+		if (this.exitError) return wait.finish(this.exitError);
+		clearTimeout(wait.quiet);
+		if (this.isIdle(wait)) wait.quiet = setTimeout(() => wait.finish(), this.graceMs);
+	}
+
+	private isIdle({ run, disposition }: RunWait): boolean {
+		return run.settled || (!run.started && disposition === "handled");
 	}
 
 	private handleExit(code: number | null): number | null {

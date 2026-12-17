@@ -4,13 +4,13 @@ import { grade, type GradedRun, type GradeResult, type LlmGrader } from "./grade
 import { judgePrompt, parseVerdict } from "./judge.ts";
 import type { RpcEvent } from "./rpc-session.ts";
 import { finalTextOf, renderTranscript, type Turn } from "./transcript.ts";
+import { usageOf } from "./usage.ts";
 import { scriptedUser } from "./user.ts";
 
 /** The slice of `RpcSession` a case run needs. */
 export type SessionPort = {
 	harnessErrors: string[];
 	prompt(message: string, timeoutMs: number): Promise<RpcEvent[]>;
-	stats(): Promise<Record<string, unknown>>;
 	stop(): Promise<number | null>;
 	kill(): void;
 };
@@ -31,16 +31,17 @@ export async function runCase(evalCase: EvalCase, ports: CasePorts): Promise<Cas
 	const startedAt = ports.now();
 	const { turns, errors } = await converse(evalCase, session, () => evalCase.timeoutSeconds * 1000 - (ports.now() - startedAt));
 	const wallSeconds = (ports.now() - startedAt) / 1000;
-	const stats = await finish(session, errors);
+	await finish(session, errors);
+	const usage = usageOf(turns.flatMap((turn) => turn.events));
 	const transcript = renderTranscript(turns);
 	const graded = gradedRun(workdir, turns, transcript, ports);
 	const result: RunResult = {
 		caseName: evalCase.name,
 		graders: await gradeAll(evalCase, graded),
-		cost: Number(stats.cost ?? 0),
+		cost: usage.cost,
 		wallSeconds,
 		turns: turns.length,
-		toolCalls: Number(stats.toolCalls ?? 0),
+		toolCalls: usage.toolCalls,
 		errors: [...errors, ...session.harnessErrors],
 	};
 	return { result, transcript, workdir };
@@ -64,11 +65,8 @@ async function converse(evalCase: EvalCase, session: SessionPort, remainingMs: (
 	}
 }
 
-async function finish(session: SessionPort, errors: string[]): Promise<Record<string, unknown>> {
-	if (errors.length > 0) return {};
-	const stats = await session.stats();
-	await session.stop();
-	return stats;
+async function finish(session: SessionPort, errors: string[]) {
+	if (errors.length === 0) await session.stop();
 }
 
 function gradedRun(workdir: string, turns: Turn[], transcript: string, ports: CasePorts): GradedRun {

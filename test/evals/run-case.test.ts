@@ -28,7 +28,6 @@ function fakeSession(overrides: Partial<SessionPort> = {}) {
 			prompts.push(message);
 			return [assistant(`reply to ${message}`)];
 		},
-		stats: async () => ({ cost: 0.5, toolCalls: 3 }),
 		stop: async () => {
 			session.stopped = true;
 			return 0;
@@ -67,11 +66,20 @@ test("stops at maxTurns even with replies left", async () => {
 	assert.equal(session.prompts.length, 2);
 });
 
-test("records cost, tool calls and wall time", async () => {
-	const { result } = await runCase(baseCase, ports(fakeSession()));
-	assert.equal(result.cost, 0.5);
+test("records cost and tool calls from every turn's events, and wall time", async () => {
+	const priced = { type: "message_end", message: { role: "assistant", content: [], usage: { cost: { total: 0.25 } } } };
+	const session = fakeSession({ prompt: async () => [{ type: "tool_execution_start", toolName: "bash", args: {} }, priced] });
+	const { result } = await runCase(baseCase, ports(session));
+	assert.equal(result.cost, 0.75);
 	assert.equal(result.toolCalls, 3);
 	assert.ok(result.wallSeconds > 0);
+});
+
+test("an errored run still records the cost it spent", async () => {
+	const priced = { type: "message_end", message: { role: "assistant", content: [], usage: { cost: { total: 0.4 } } } };
+	const timeout = Object.assign(new Error("Run timed out after 1ms"), { events: [priced] });
+	const { result } = await runCase(baseCase, ports(fakeSession({ prompt: async () => Promise.reject(timeout) })));
+	assert.equal(result.cost, 0.4);
 });
 
 test("grades with the transcript and final text", async () => {

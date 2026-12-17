@@ -48,14 +48,14 @@ class FakeChild implements ChildPort {
 	}
 }
 
-function startSession(onCommand: (command: Command, child: FakeChild) => void, handledGraceMs = 20) {
+function startSession(onCommand: (command: Command, child: FakeChild) => void, graceMs = 20) {
 	let child: FakeChild | undefined;
 	let spawned: { command: string; args: string[]; cwd: string } | undefined;
 	const session = new RpcSession((command, args, options) => {
 		spawned = { command, args, cwd: options.cwd };
 		child = new FakeChild(onCommand);
 		return child;
-	}, { handledGraceMs });
+	}, { graceMs });
 	session.start({ cwd: "/tmp/work", extensionPath: "/repo/extensions/index.ts" });
 	return { session, child: () => child!, spawned: () => spawned! };
 }
@@ -95,6 +95,20 @@ test("a handled prompt that starts a run waits for agent_settled", async () => {
 	assert.equal(events.at(-1)?.type, "agent_settled");
 });
 
+test("a run that chains into another after settling is collected until the last one settles", async () => {
+	const { session } = startSession((command, child) => {
+		child.respond(command, { disposition: "handled" });
+		child.emit({ type: "agent_start" });
+		child.emit({ type: "agent_settled" });
+		setTimeout(() => {
+			child.emit({ type: "agent_start" });
+			child.emit({ type: "agent_settled" });
+		}, 5);
+	}, 30);
+	const events = await session.prompt("/qrspi-question topic", 1000);
+	assert.deepEqual(events.map((event) => event.type), ["agent_start", "agent_settled", "agent_start", "agent_settled"]);
+});
+
 test("answers dialogs with the handler's answer under the request id", async () => {
 	const { session, child } = startSession((command, fake) => {
 		fake.respond(command, { disposition: "started" });
@@ -128,15 +142,6 @@ test("ignores fire-and-forget UI records", async () => {
 	assert.deepEqual(session.harnessErrors, []);
 });
 
-test("returns session stats and the last assistant text", async () => {
-	const { session } = startSession((command, child) => {
-		if (command.type === "get_session_stats") child.respond(command, { cost: 0.42, userMessages: 2 });
-		if (command.type === "get_last_assistant_text") child.respond(command, { text: "done" });
-	});
-	assert.deepEqual(await session.stats(), { cost: 0.42, userMessages: 2 });
-	assert.equal(await session.lastText(), "done");
-});
-
 test("returns session state", async () => {
 	const { session } = startSession((command, child) => child.respond(command, { model: { provider: "anthropic", id: "m" } }));
 	assert.deepEqual(await session.state(), { model: { provider: "anthropic", id: "m" } });
@@ -146,7 +151,7 @@ test("rejects a failed command with its error", async () => {
 	const { session } = startSession((command, child) =>
 		child.emit({ id: command.id, type: "response", command: command.type, success: false, error: "nope" }),
 	);
-	await assert.rejects(session.stats(), /nope/);
+	await assert.rejects(session.state(), /nope/);
 });
 
 test("rejects a run that outlives its timeout", async () => {
