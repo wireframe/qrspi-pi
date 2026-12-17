@@ -49,6 +49,6 @@ Decisions: [decisions.md](decisions.md)
 
 ## Finish
 
-Reply with an outline, not the findings: each focus area's title and finding count (e.g. `Rate limiting middleware — 4 findings`), whether Patterns Observed and Constraints Discovered have entries, the title of each Open and Deferred decision, and the path `{{FOLDER}}/research.md` for the full detail. Then end the step by calling `qrspi_step_done` with step `research` and artifact `{{FOLDER}}/research.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+First print an outline as reply text, not the findings: each focus area's title and finding count (e.g. `Rate limiting middleware — 4 findings`), whether Patterns Observed and Constraints Discovered have entries, the title of each Open and Deferred decision, and the path `{{FOLDER}}/research.md` for the full detail. Then end the step by calling `qrspi_step_done` with step `research` and artifact `{{FOLDER}}/research.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
 
 Pass every entry under Open Decisions and Deferred Decisions as `picks`, with its options and tradeoffs as `research.md` states them. The user picks from a dialog that shows only what you pass, and qrspi records each pick in `decisions.md`. Omit `picks` when there are none.

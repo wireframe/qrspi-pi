@@ -54,4 +54,4 @@ Structure: [structure.md](structure.md)
 
 ## Finish
 
-Reply with an outline, not the tasks: the Goal, Architecture and Tech Stack lines, each phase's name and task count (e.g. `Phase 1: Auth setup — 5 tasks`), and the path `{{FOLDER}}/plan.md` for the full detail. Then end the step by calling `qrspi_step_done` with step `plan` and artifact `{{FOLDER}}/plan.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+First print an outline as reply text, not the tasks: the Goal, Architecture and Tech Stack lines, each phase's name and task count (e.g. `Phase 1: Auth setup — 5 tasks`), and the path `{{FOLDER}}/plan.md` for the full detail. Then end the step by calling `qrspi_step_done` with step `plan` and artifact `{{FOLDER}}/plan.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
