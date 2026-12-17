@@ -1,0 +1,29 @@
+src/evals/rpc-session.ts
+  s_5da3645dd6a275::t_a0fb6b44edfbc9 33-34,38-41,46,55,57,137,149-151,153,157,162-169
+src/evals/run-case.ts
+  s_5da3645dd6a275::t_11005997c91380 7,34-35,41,44,68-69
+src/evals/usage.ts
+  s_5da3645dd6a275::t_f0c3dce5935be5 1-21
+test/evals/rpc-session.test.ts
+  s_5da3645dd6a275::t_28315bd2c5aa24 51,58,98-111,154
+test/evals/run-case.test.ts
+  s_5da3645dd6a275::t_7a26fe37b550c6 69-73,78-84
+test/evals/usage.test.ts
+  s_5da3645dd6a275::t_11b1a0951329ab 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7cbf0b666423db74a641acf823913951aee2ed61",
+  "prompts": {},
+  "sessions": {
+    "s_5da3645dd6a275": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a283f5-34a7-74a1-9f9f-affcc5e77f75",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
