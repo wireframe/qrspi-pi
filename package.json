@@ -13,12 +13,11 @@
     ]
   },
   "peerDependencies": {
-    "@earendil-works/pi-ai": "*",
     "@earendil-works/pi-coding-agent": "*",
     "typebox": "*"
   },
   "scripts": {
-    "test": "node --test",
-    "evals": "node evals/run.ts"
+    "test": "bin/test",
+    "evals": "bin/evals"
   }
 }

@@ -1,4 +1,3 @@
-import { StringEnum } from "@earendil-works/pi-ai";
 import { defineTool, type ExtensionAPI, type ExtensionCommandContext, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -76,10 +75,10 @@ function stepDoneTool(onDone: (gate: PendingGate) => void) {
 		label: "QRSPI step done",
 		description: "End a QRSPI step after writing its artifact. The user then chooses to continue, revise or stop.",
 		parameters: Type.Object({
-			step: StringEnum(GATED_STEPS),
+			step: stringEnum(GATED_STEPS),
 			artifact: Type.String({ description: "Path of the artifact this step wrote, relative to the working directory" }),
 			picks: Type.Optional(Type.Array(Type.Object({
-				kind: StringEnum(["open", "deferred"]),
+				kind: stringEnum(["open", "deferred"] as const),
 				ref: Type.String({ description: "The D-id for an Open decision, or the Deferred bullet's exact text" }),
 				title: Type.String({ description: "The decision's title; for a Deferred bullet, the bullet text" }),
 				options: Type.Array(Type.String(), { description: "Short labels naming each option, under 80 characters each" }),
@@ -91,6 +90,11 @@ function stepDoneTool(onDone: (gate: PendingGate) => void) {
 			return { content: [{ type: "text", text: "Step complete. The user chooses what happens next." }], details: undefined, terminate: true };
 		},
 	});
+}
+
+/** A plain `{ type: "string", enum }` schema, which every provider accepts, typed as its values for TypeBox. */
+function stringEnum<T extends string>(values: readonly T[]) {
+	return Type.Unsafe<T>({ type: "string", enum: [...values] });
 }
 
 function stepEndPorts(pi: ExtensionAPI, ctx: ExtensionContext) {

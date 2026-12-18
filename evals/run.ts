@@ -2,7 +2,7 @@
  * Runs eval cases headless through `pi --mode rpc`, compares them against the committed
  * evals/results.json, and merges them into the working copy. Exits 1 on a regression.
  *
- *   npm run evals [-- --case 'question-*'] [--runs 3] [--jobs 8]
+ *   bin/evals [--case 'question-*'] [--runs 3] [--jobs 8]
  */
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

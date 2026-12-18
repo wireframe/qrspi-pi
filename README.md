@@ -62,16 +62,20 @@ The extension owns the control flow, and the prompts in `prompts/` own the judgm
 
 ## Develop
 
-Install a checkout instead of the published package. pi loads it live, so local edits apply after `/reload`:
+Install a checkout instead of the published package. pi loads it live, so local edits apply after `/reload`, or in a new bb thread, since bb's pi has no `/reload`:
 
 ```bash
 git clone https://github.com/wireframe/qrspi-pi && pi install ./qrspi-pi
 ```
 
 ```bash
-npm test        # unit tests, no model calls
-npm run evals   # the eval suite through pi, compared against evals/results.json; costs money
+bin/check       # before committing: unit tests, then the type check; no model calls
+bin/test        # unit tests only; pass test files to run just those
+bin/typecheck   # type-checks against the pi on your machine (bin/pi-modules finds it)
+bin/evals       # the eval suite through pi, compared against evals/results.json; costs money
 ```
+
+`npm test` and `npm run evals` run the same scripts.
 
 See [docs/evals.md](docs/evals.md) for running and reading evals, writing cases, and lessons from past prompt changes.
 

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Everything to run before committing: the unit tests, then the type check. No model calls.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+bin/test
+bin/typecheck
