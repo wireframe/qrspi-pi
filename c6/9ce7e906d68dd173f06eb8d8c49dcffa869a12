@@ -1,0 +1,21 @@
+README.md
+  s_73ae309789398f::t_e5789cd9f5efbf 72
+bin/test
+  s_73ae309789398f::t_08c6d191a3b924 2-3,6-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c69ce7e906d68dd173f06eb8d8c49dcffa869a12",
+  "prompts": {},
+  "sessions": {
+    "s_73ae309789398f": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a28667-4bb6-7182-ba38-e217152206ec",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
