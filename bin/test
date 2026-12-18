@@ -1,5 +1,41 @@
 #!/usr/bin/env bash
-# Runs the unit tests; no model calls. Pass test files to run only those: bin/test test/steps.test.ts
+# Runs every check that needs no model calls: the unit tests, then the type check.
+# Pass test files to run only those tests: bin/test test/steps.test.ts. The type check always covers everything.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-exec node --test "$@"
+
+TYPESCRIPT=typescript@7.1.2
+
+main() {
+	node --test "$@"
+	typecheck
+}
+
+# pi's packages are peers, never installed here, so the type check borrows the node_modules of the pi you run.
+typecheck() {
+	if [[ ! -e node_modules ]]; then
+		local modules
+		modules=$(pi_node_modules)
+		ln -s "$modules" node_modules
+		trap 'rm node_modules' EXIT
+	fi
+	npx --yes --package "$TYPESCRIPT" tsc -p tsconfig.json
+}
+
+# PI_NODE_MODULES, else the pi on PATH: npm links it to pi-coding-agent/dist/cli.js, and wrapper scripts name that path.
+pi_node_modules() {
+	local dir="${PI_NODE_MODULES:-}"
+	[[ -n "$dir" ]] || dir=$(launcher_node_modules)
+	[[ -d "$dir/@earendil-works/pi-coding-agent" ]] && { echo "$dir"; return; }
+	echo "Can't find pi's packages for the type check. Put pi on PATH, or set PI_NODE_MODULES to the node_modules that holds @earendil-works/pi-coding-agent." >&2
+	return 1
+}
+
+launcher_node_modules() {
+	local launcher
+	launcher=$(realpath "$(command -v pi)") || return 0
+	{ echo "$launcher"; grep -ao "[^\"' ]*/node_modules/@earendil-works/pi-coding-agent" "$launcher" || true; } |
+		sed -n 's|^\(.*/node_modules\)/@earendil-works/pi-coding-agent.*|\1|p' | head -1
+}
+
+main "$@"
