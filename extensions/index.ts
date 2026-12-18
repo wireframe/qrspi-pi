@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
 import { stepCommand } from "../src/commands.ts";
 import { runImplement } from "../src/implement.ts";
-import { implementPorts } from "./implement-ports.ts";
+import { implementerSession, implementPorts } from "./implement-ports.ts";
+import { settledRuns } from "./settled-runs.ts";
 import { endStep, gateFromToolCall, type PendingGate } from "../src/step-end.ts";
 import { folderArgument, STEPS, type Step } from "../src/steps.ts";
 import { expandPrompt } from "../src/prompt.ts";
@@ -16,8 +17,9 @@ const GATED_STEPS = STEPS.filter((step) => step.name !== "implement").map((step)
 
 export default function qrspi(pi: ExtensionAPI) {
 	let pendingGate: PendingGate | undefined;
+	const runner = { pi, nextSettled: settledRuns(pi) };
 	for (const step of STEPS) {
-		pi.registerCommand(step.command, { description: step.description, handler: (args, ctx) => runStep(pi, step, args, ctx) });
+		pi.registerCommand(step.command, { description: step.description, handler: (args, ctx) => runStep(runner, step, args, ctx) });
 	}
 	pi.registerTool(stepDoneTool((gate) => (pendingGate = gate)));
 	pi.on("agent_settled", async (event, ctx) => {
@@ -32,20 +34,22 @@ export default function qrspi(pi: ExtensionAPI) {
 	});
 }
 
-async function runStep(pi: ExtensionAPI, step: Step, args: string, ctx: ExtensionCommandContext) {
+type StepRunner = { pi: ExtensionAPI; nextSettled: () => Promise<void> };
+
+/** Every step runs in the current session: bb's pi bridge can't follow a switch to a new one. */
+async function runStep({ pi, nextSettled }: StepRunner, step: Step, args: string, ctx: ExtensionCommandContext) {
 	const outcome = stepCommand(step, args, { promptsDir: PROMPTS_DIR, today: new Date(), listFolder: (folder) => listFolder(ctx.cwd, folder) });
 	if ("error" in outcome) return ctx.ui.notify(outcome.error, "warning");
-	if (step.name === "question") return pi.sendUserMessage(outcome.message);
-	if (step.name === "implement") return implement(folderArgument(args)!, outcome.message, ctx);
-	const message = outcome.message;
-	await ctx.newSession({ parentSession: ctx.sessionManager.getSessionFile(), withSession: (fresh) => fresh.sendUserMessage(message) });
+	if (step.name !== "implement") return pi.sendUserMessage(outcome.message);
+	const folder = folderArgument(args)!;
+	// Not awaited: pi answers a command only once its handler returns, and the runs come after that.
+	void implement(folder, outcome.message, implementPorts(ctx, folder, implementerSession(pi, ctx, nextSettled)));
 }
 
-async function implement(folder: string, implementerPrompt: string, ctx: ExtensionCommandContext) {
+async function implement(folder: string, implementerPrompt: string, ports: ReturnType<typeof implementPorts>) {
 	const prBodyPrompt = expandPrompt(readPrompt("pr-body.md"), { FOLDER: folder });
 	const checklist = readPrompt("code-review-checklist.md");
 	const reviewPrompt = (label: string, tasks: string, diff: string) => expandPrompt(readPrompt("review.md"), { KIND: label, TASKS: tasks, CHECKLIST: checklist, DIFF: diff });
-	const ports = implementPorts(ctx, folder);
 	ports.setStatus(`implementing ${folder}`);
 	try {
 		await runImplement({ folder, implementerPrompt, prBodyPrompt, reviewPrompt }, ports);

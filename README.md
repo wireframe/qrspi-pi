@@ -32,13 +32,13 @@ You rarely type the later commands: each step ends with a dialog that runs the n
 - **`/qrspi-research <folder>`** maps the code for each focus area in `decisions.md`. For every decision still open or deferred, it lays out the options and their tradeoffs without recommending one, and you pick in a dialog. Writes `research.md` and records your picks in `decisions.md`.
 - **`/qrspi-structure <folder>`** breaks the work into up to 5 phases, fewer for a small change. Each phase is a vertical slice: it ships one behavior end to end, with its tests and docs. Phases describe goals, dependencies and verification; file paths are left to the plan. Writes `structure.md`.
 - **`/qrspi-plan <folder>`** writes the task-by-task plan, grouped by phase. Each task is one atomic change with a single Test command that passes once the task is done. Writes `plan.md`.
-- **`/qrspi-implement <folder>`** runs the plan one task at a time, with each phase in a fresh session. qrspi runs each task's Test itself and sends failures back, stopping with a blocker report after three failing runs. It commits each phase. A read-only reviewer session reviews each phase and then the whole change, and requested fixes that turn the tests red are reverted. It ends by printing a PR body: your repo's PR template, filled in, plus links to the artifacts. Say "open the PR with the body above" to hand it to your PR tooling. Writes commits and `reviews.md`.
+- **`/qrspi-implement <folder>`** runs the plan one task at a time. qrspi runs each task's Test itself and sends failures back, stopping with a blocker report after three failing runs. It commits each phase. A read-only reviewer session reviews each phase and then the whole change, and requested fixes that turn the tests red are reverted. It ends by printing a PR body: your repo's PR template, filled in, plus links to the artifacts. Say "open the PR with the body above" to hand it to your PR tooling. Writes commits and `reviews.md`.
 
 A *step* is one of these five commands. A *phase* is one vertical slice of the work, as `structure.md` and `plan.md` lay it out.
 
 ### Between steps
 
-When a step finishes, question and structure show their artifact, and a dialog asks what next: continue to the next step in a fresh session, revise the artifact, or stop. To revise, describe the change and the step applies it in place.
+When a step finishes, question and structure show their artifact, and a dialog asks what next: continue to the next step, revise the artifact, or stop. To revise, describe the change and the step applies it in place.
 
 To resume later, run the next command with the plans folder. Each command refuses if the previous step's artifact is missing. `/qrspi-implement` can be run again: after a blocker or an interruption, it picks up at the first unticked task.
 
@@ -46,7 +46,8 @@ To resume later, run the next command with the plans folder. Each command refuse
 
 The extension owns the control flow, and the prompts in `prompts/` own the judgment calls:
 
-- **Gates and chaining:** each step ends by calling the `qrspi_step_done` tool. The extension then shows the dialogs, records research's picks, and starts the next step in a fresh session.
+- **Gates and chaining:** each step ends by calling the `qrspi_step_done` tool. The extension then shows the dialogs, records research's picks, and starts the next step.
+- **One session:** every step and every implement phase runs in the current session, so each step sees the conversation before it. bb's pi bridge can't follow a switch to a new session. For a clean context, start the step's command in a new session or bb thread yourself.
 - **Implement:** the extension parses `plan.md`, sends one task at a time, runs each Test, stages and ticks each task, and commits each phase. Reviews run in read-only sessions; each one shows up in the session and is recorded in `reviews.md`.
 
 ## Not supported yet

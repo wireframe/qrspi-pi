@@ -1,26 +1,22 @@
-import { createAgentSession, SessionManager, type ExtensionCommandContext, type ReplacedSessionContext } from "@earendil-works/pi-coding-agent";
+import { createAgentSession, SessionManager, type ExtensionAPI, type ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parsePorcelain } from "../src/git.ts";
-import type { ImplementPorts, PhaseSession } from "../src/implement.ts";
+import type { ImplementerSession, ImplementPorts } from "../src/implement.ts";
 import type { Verification } from "../src/task-loop.ts";
 
 const TEST_TIMEOUT_MS = 10 * 60 * 1000;
 const REVIEWER_TOOLS = ["read", "grep", "find", "ls"];
 
-/**
- * Real ports for runImplement. Commands run through node, not `pi.exec`: the `pi` handle goes
- * stale once a phase starts its own session. Sessions chain, so each new one starts from the latest.
- */
-export function implementPorts(ctx: ExtensionCommandContext, folder: string): ImplementPorts & { notifyError(message: string): void; setStatus(text: string | undefined): void } {
+/** Real ports for runImplement, which runs in the current session. */
+export function implementPorts(ctx: ExtensionCommandContext, folder: string, session: ImplementerSession): ImplementPorts & { notifyError(message: string): void; setStatus(text: string | undefined): void } {
 	const cwd = ctx.cwd;
 	const planPath = join(cwd, folder, "plan.md");
-	let current: ExtensionCommandContext = ctx;
 	const changedPaths = async () => parsePorcelain((await run(cwd, "git", ["status", "--porcelain", "-z", "--untracked-files=all"])).output);
 	return {
-		notifyError: (message) => current.ui.notify(message, "error"),
-		setStatus: (text) => current.ui.setStatus("qrspi", text),
+		notifyError: (message) => ctx.ui.notify(message, "error"),
+		setStatus: (text) => ctx.ui.setStatus("qrspi", text),
 		readPlan: () => readFileSync(planPath, "utf8"),
 		writePlan: (markdown) => writeFileSync(planPath, markdown),
 		changedPaths,
@@ -29,29 +25,23 @@ export function implementPorts(ctx: ExtensionCommandContext, folder: string): Im
 		verify: (command) => run(cwd, "bash", ["-c", command], TEST_TIMEOUT_MS),
 		diff: async (range) => (await mustRun(cwd, "git", ["diff", range, "--", ".", `:(exclude)${folder}`])).output,
 		baseCommit: () => baseCommit(cwd),
-		runReviewer: (prompt) => runReviewer(current, prompt),
+		runReviewer: (prompt) => runReviewer(ctx, prompt),
 		snapshot: () => takeSnapshot(cwd),
 		restore: (snapshot) => restoreSnapshot(cwd, snapshot),
 		appendReviews: (text) => appendReviews(join(cwd, folder, "reviews.md"), text),
-		startSession: async (body) => {
-			await current.newSession({
-				parentSession: current.sessionManager.getSessionFile(),
-				withSession: async (fresh) => {
-					current = fresh;
-					await body(phaseSession(fresh));
-				},
-			});
-		},
+		session,
 	};
 }
 
-function phaseSession(context: ReplacedSessionContext): PhaseSession {
+/** Sends to the current session and waits for the run it starts to settle; `nextSettled` comes from settledRuns. */
+export function implementerSession(pi: ExtensionAPI, ctx: ExtensionCommandContext, nextSettled: () => Promise<void>): ImplementerSession {
 	return {
-		post: (content, details) => context.sendMessage({ customType: "qrspi-review", content, display: true, details }),
+		post: async (content, details) => pi.sendMessage({ customType: "qrspi-review", content, display: true, details }),
 		send: async (message) => {
-			await context.sendUserMessage(message);
-			await context.waitForIdle();
-			return lastAssistantText(context);
+			const settled = nextSettled();
+			pi.sendUserMessage(message);
+			await settled;
+			return lastAssistantText(ctx);
 		},
 	};
 }
