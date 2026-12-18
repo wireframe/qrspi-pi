@@ -23,12 +23,16 @@ const PLAN = `## Phase 1: Options
 - [ ] Phase 2 checkpointed
 `;
 
+const PHASE_1_TASKS_DONE = PLAN.replace("- [ ] Task 1.2", "- [x] Task 1.2");
+const ALL_DONE = PLAN.replaceAll("- [ ]", "- [x]");
+
 const APPROVE = '```json\n{"verdict":"approve","summary":"Clean.","findings":[]}\n```';
 const CHANGES = '```json\n{"verdict":"request_changes","summary":"Dup.","findings":[{"severity":"Important","file":"greet.sh","issue":"duplicated"}]}\n```';
 
 function fakePorts(plan: string, failing: string[] = [], reviewerReplies: string[] = []) {
 	let current = plan;
 	const log: string[] = [];
+	const sent: string[] = [];
 	const ports: ImplementPorts = {
 		readPlan: () => current,
 		writePlan: (markdown) => void (current = markdown),
@@ -39,38 +43,40 @@ function fakePorts(plan: string, failing: string[] = [], reviewerReplies: string
 		},
 		session: {
 			post: async (content, details) => void log.push(`post ${content.split("\n")[0]} $${details.cost}`),
-			send: async (message) => (log.push(`send ${message.split("\n")[0]}`), replyTo(message)),
+			send: async (message) => (sent.push(message), log.push(`send ${message.split("\n")[0]}`), "done"),
 		},
 	};
-	return { ports, log, plan: () => current };
-}
-
-function replyTo(message: string): string {
-	const phase = message.match(/^Phase (\d+):/)?.[1];
-	if (phase) return `Checkpointed.\nshow phase ${phase}`;
-	return message.startsWith("A Phase") ? "Fixed.\nshow fixes" : "done";
+	return { ports, log, sent, plan: () => current };
 }
 
 const SETUP = {
 	folder: "docs/plans/x",
 	implementerPrompt: "You implement tasks.",
 	prBodyPrompt: "Print the PR body.",
-	reviewPrompt: (label: string, tasks: string, change: string) => `${label} | ${tasks.split("\n")[0]} | ${change.split("\n").at(-1)}`,
+	reviewPrompt: (label: string, tasks: string, change: string) => `${label} | ${tasks.split("\n")[0]} | ${change.split("\n")[0]}`,
 };
 
-const withoutReviews = (log: string[]) => log.filter((line) => !/^(reviewer|post)/.test(line));
-const firstLineOf = (message: string) => message.split("\n")[0];
+const CHECKPOINT_1 = "send Phase 1: Options passes its Tests and its review. Checkpoint it now with this repository's version control.";
+const CHECKPOINT_2 = "send Phase 2: Docs passes its Tests and its review. Checkpoint it now with this repository's version control.";
+const UNCOMMITTED = "The uncommitted changes in the working tree, including new untracked files. Use the repository's version control to see them.";
+const WHOLE_BRANCH = "Everything this branch changes compared with the main branch, committed or not, including new untracked files. Use the repository's version control to see it.";
 
-test("resumes at the first unticked task, ticking each task and asking the session to checkpoint each phase", async () => {
+test("each phase runs its unfinished tasks, then its review, then its checkpoint; the final review comes before the PR body", async () => {
 	const fake = fakePorts(PLAN);
 	await runImplement(SETUP, fake.ports);
-	assert.deepEqual(withoutReviews(fake.log), [
+	assert.deepEqual(fake.log, [
 		"send You implement tasks.",
 		"verify t12",
-		"send Phase 1: Options passes its Tests. Checkpoint it now with this repository's version control.",
+		`reviewer Phase 1 | - [x] Task 1.1: Shout | ${UNCOMMITTED}`,
+		"post **Phase 1 review:** approve. Clean. $0.1",
+		CHECKPOINT_1,
 		"send You implement tasks.",
 		"verify t21",
-		"send Phase 2: Docs passes its Tests. Checkpoint it now with this repository's version control.",
+		`reviewer Phase 2 | - [x] Task 2.1: Usage | ${UNCOMMITTED}`,
+		"post **Phase 2 review:** approve. Clean. $0.1",
+		CHECKPOINT_2,
+		`reviewer Final | - [x] Task 1.1: Shout | ${WHOLE_BRANCH}`,
+		"post **Final review:** approve. Clean. $0.1",
 		"send Print the PR body.",
 	]);
 	assert.doesNotMatch(fake.plan(), /- \[ \]/);
@@ -85,71 +91,72 @@ test("a phase's checkpoint line is ticked before the session checkpoints, so the
 	assert.deepEqual(ticked, [true]);
 });
 
-test("a blocked task asks the session for a blocker report and checkpoints nothing", async () => {
+test("the checkpoint request asks for one chunk, including changes already in the tree, following the user's conventions", async () => {
+	const fake = fakePorts(PLAN);
+	await runImplement(SETUP, fake.ports);
+	const checkpoint = fake.sent.find((message) => message.startsWith("Phase 1:"))!;
+	assert.match(checkpoint, /one chunk/);
+	assert.match(checkpoint, /already in the working tree/);
+	assert.match(checkpoint, /conventions/);
+});
+
+test("a blocked task asks the session for a blocker report, and reviews and checkpoints nothing", async () => {
 	const fake = fakePorts(PLAN, ["t12"]);
 	await runImplement(SETUP, fake.ports);
-	assert.ok(!fake.log.some((line) => line.startsWith("send Phase")));
+	assert.ok(!fake.log.some((line) => /^(reviewer|send Phase)/.test(line)));
 	assert.match(fake.log.at(-1)!, /^send Task 1\.2 is blocked/);
 	assert.match(fake.plan(), /- \[ \] Task 1\.2/);
 });
 
+test("a phase whose tasks are all done, but not checkpointed, resumes at its review", async () => {
+	const fake = fakePorts(PHASE_1_TASKS_DONE);
+	await runImplement(SETUP, fake.ports);
+	assert.match(fake.log[0], /^reviewer Phase 1/);
+});
+
 test("with every phase checkpointed it goes straight to the final review and the PR body", async () => {
-	const fake = fakePorts(PLAN.replaceAll("- [ ]", "- [x]"));
+	const fake = fakePorts(ALL_DONE);
 	await runImplement(SETUP, fake.ports);
-	assert.deepEqual(withoutReviews(fake.log), ["send Print the PR body."]);
+	assert.deepEqual(fake.log.slice(2), ["send Print the PR body."]);
+	assert.equal(fake.sent.at(-1), "Print the PR body.");
 });
 
-test("each phase is reviewed over the change its checkpoint reply names, except the last, which the final review covers against main", async () => {
-	const fake = fakePorts(PLAN.replace("- [ ] Task 1.2", "- [x] Task 1.2"));
+test("requested changes go to the session uncommitted, and every Test in the phase passes before the next review", async () => {
+	const fake = fakePorts(PHASE_1_TASKS_DONE, [], [CHANGES]);
 	await runImplement(SETUP, fake.ports);
-	const reviewLines = fake.log.filter((line) => /^(reviewer|post|send Phase|send Print)/.test(line));
-	assert.deepEqual(reviewLines.slice(0, 4), [
-		"send Phase 1: Options passes its Tests. Checkpoint it now with this repository's version control.",
-		"reviewer Phase 1 | - [x] Task 1.1: Shout | show phase 1",
-		"post **Phase 1 review:** approve. Clean. $0.1",
-		"send Phase 2: Docs passes its Tests. Checkpoint it now with this repository's version control.",
-	]);
-	assert.match(reviewLines[4], /^reviewer Final \| - \[x\] Task 1\.1: Shout \| .*main branch/);
-	assert.equal(reviewLines.at(-1), "send Print the PR body.");
-});
-
-test("requested changes go to the session, the phase's Tests run again, and the fix reply names the change to review next", async () => {
-	const fake = fakePorts(PLAN.replace("- [ ] Task 1.2", "- [x] Task 1.2"), [], [CHANGES]);
-	await runImplement(SETUP, fake.ports);
-	const fix = fake.log.findIndex((line) => line.startsWith("send A Phase 1 review"));
+	const fix = fake.log.indexOf("send A Phase 1 review requested changes:");
 	assert.ok(fix > 0, fake.log.join("\n"));
-	assert.deepEqual(fake.log.slice(fix + 1, fix + 3), ["verify t11", "verify t12"]);
-	assert.ok(fake.log.slice(fix).includes("reviewer Phase 1 | - [x] Task 1.1: Shout | show fixes"));
+	assert.deepEqual(fake.log.slice(fix + 1, fix + 4), ["verify t11", "verify t12", `reviewer Phase 1 | - [x] Task 1.1: Shout | ${UNCOMMITTED}`]);
+	assert.match(fake.sent.find((message) => message.startsWith("A Phase 1 review"))!, /Don't commit/);
+	assert.ok(fake.log.indexOf(CHECKPOINT_1) > fix);
 });
 
-test("review fixes that turn the Tests red stop the run with a blocker report", async () => {
-	const fake = fakePorts(PLAN.replace("- [ ] Task 1.2", "- [x] Task 1.2"), [], [CHANGES]);
-	const verify = fake.ports.verify;
-	let fixed = false;
-	fake.ports.verify = async (command) => (fixed ? { code: 1, output: "red" } : verify(command));
-	const send = fake.ports.session.send;
-	fake.ports.session.send = async (message) => ((fixed ||= message.startsWith("A Phase 1 review")), send(message));
+test("a fix whose Tests stay red gets the failing output back, then stops with a report after three runs", async () => {
+	const fake = fakePorts(PHASE_1_TASKS_DONE, [], [CHANGES]);
+	let fixing = false;
+	const { send } = fake.ports.session;
+	fake.ports.session.send = async (message) => ((fixing ||= message.startsWith("A Phase 1 review")), send(message));
+	const { verify } = fake.ports;
+	fake.ports.verify = async (command) => (fixing ? { code: 1, output: "red" } : verify(command));
 	await runImplement(SETUP, fake.ports);
-	assert.match(fake.log.at(-1)!, /^send The Phase 1 review's fixes turned the Tests red/);
-	assert.ok(!fake.log.some((line) => line.startsWith("send Phase 2")));
+	const sends = fake.log.filter((line) => line.startsWith("send"));
+	assert.deepEqual(sends.slice(0, 3), ["send A Phase 1 review requested changes:", "send `t11` failed (run 1 of 3). Its output:", "send `t11` failed (run 2 of 3). Its output:"]);
+	assert.match(sends[3], /^send The Phase 1 review's fixes are blocked: `t11` still fails after 3 runs/);
+	assert.equal(sends.length, 4);
 });
 
-test("the PR body request carries the final review's summary", async () => {
-	const fake = fakePorts(PLAN.replaceAll("- [ ]", "- [x]"));
-	const sent: string[] = [];
-	const ports = { ...fake.ports, session: { post: async () => {}, send: async (message: string) => (sent.push(message), "ok") } };
-	await runImplement(SETUP, ports);
-	assert.equal(sent.at(-1), "Print the PR body.\n\nThe final review: approve. Clean.");
-});
-
-test("the checkpoint request asks for one chunk following the user's conventions, and a command for the reviewer", async () => {
-	const sent: string[] = [];
-	const fake = fakePorts(PLAN);
-	const send = fake.ports.session.send;
-	fake.ports.session.send = async (message) => (sent.push(message), send(message));
+test("a review still requesting changes after three reviews stops with a report, and checkpoints nothing", async () => {
+	const fake = fakePorts(PHASE_1_TASKS_DONE, [], [CHANGES, CHANGES, CHANGES]);
 	await runImplement(SETUP, fake.ports);
-	const checkpoint = sent.find((message) => firstLineOf(message).startsWith("Phase 1:"))!;
-	assert.match(checkpoint, /one chunk/);
-	assert.match(checkpoint, /conventions/);
-	assert.match(checkpoint, /command that shows exactly this phase's change/);
+	assert.match(fake.log.at(-1)!, /^send The Phase 1 review still requests changes after 3 reviews/);
+	assert.match(fake.sent.at(-1)!, /duplicated/);
+	assert.match(fake.plan(), /- \[ \] Phase 1 checkpointed/);
+	assert.ok(!fake.log.includes(CHECKPOINT_1));
+});
+
+test("an unresolved final review stops before the PR body", async () => {
+	const fake = fakePorts(ALL_DONE, [], [CHANGES, CHANGES, CHANGES]);
+	await runImplement(SETUP, fake.ports);
+	assert.match(fake.log.at(-1)!, /^send The Final review still requests changes after 3 reviews/);
+	assert.ok(!fake.log.includes("send Print the PR body."));
 });

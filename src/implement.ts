@@ -1,9 +1,9 @@
 import { parsePlan, tickCheckpoint, tickTask, type PlanPhase, type PlanTask } from "./plan-parser.ts";
-import { reviewChange, type ReviewOutcome } from "./review-loop.ts";
+import { MAX_REVIEWS, reviewChange, type ReviewOutcome } from "./review-loop.ts";
 import { formatFindings, parseReview, type Review } from "./review.ts";
-import { runTask, type TaskResult, type Verification } from "./task-loop.ts";
+import { runTask, sendUntilGreen, type TaskPorts, type TaskResult, type Verification } from "./task-loop.ts";
 
-/** The session the implementer works in: every task, checkpoint, fix and the PR body go to it. */
+/** The session the implementer works in: every task, fix, checkpoint and the PR body go to it. */
 export type ImplementerSession = {
 	send(message: string): Promise<string>;
 	post(content: string, details: { cost: number }): Promise<void>;
@@ -25,86 +25,90 @@ export type ImplementSetup = {
 	reviewPrompt(label: string, tasks: string, change: string): string;
 };
 
-const WHOLE_CHANGE = "This is the whole change: everything this branch changes compared with the main branch. Use the repository's version control to see it.";
+const UNCOMMITTED = "The uncommitted changes in the working tree, including new untracked files. Use the repository's version control to see them.";
+const WHOLE_BRANCH = "Everything this branch changes compared with the main branch, committed or not, including new untracked files. Use the repository's version control to see it.";
 
 /**
- * Runs plan.md from the first unfinished phase, one task at a time, with the Tests run here.
- * The session checkpoints each phase, and a reviewer reviews it over the change the session names.
- * The final review, over the whole change, stands in for the last phase's. Ends with the PR body,
- * or a blocker report from the session.
+ * Runs plan.md from the first unfinished phase. Each phase runs its tasks one at a time with the Tests
+ * run here, then a reviewer reviews its uncommitted changes, and only then does the session checkpoint it.
+ * A final review over the whole branch comes before the PR body. Every stop ends in a report from the session.
  */
 export async function runImplement(setup: ImplementSetup, ports: ImplementPorts): Promise<void> {
-	const phase = firstUnfinishedPhase(ports);
-	if (!phase) return finish(setup, ports);
-	if (!(await runPhase(phase, setup, ports))) return;
-	const change = await checkpointPhase(phase, ports);
-	if (firstUnfinishedPhase(ports) && !(await reviewAndRecord(`Phase ${phase.number}`, change, phase.tasks, { setup, ports }))) return;
-	await runImplement(setup, ports);
+	for (let phase = firstUnfinishedPhase(ports); phase; phase = firstUnfinishedPhase(ports)) {
+		if (!(await completePhase(phase, { setup, ports }))) return;
+	}
+	await finish({ setup, ports });
 }
+
+type Context = { setup: ImplementSetup; ports: ImplementPorts };
 
 function firstUnfinishedPhase(ports: ImplementPorts): PlanPhase | undefined {
 	return parsePlan(ports.readPlan()).find((phase) => !phase.checkpointed);
 }
 
-async function runPhase(phase: PlanPhase, setup: ImplementSetup, ports: ImplementPorts): Promise<boolean> {
+async function completePhase(phase: PlanPhase, context: Context): Promise<boolean> {
+	if (!(await runPhase(phase, context))) return false;
+	if (!(await reviewPhase(phase.number, context))) return false;
+	await checkpointPhase(phase, context.ports);
+	return true;
+}
+
+/** Reads the phase afresh, so the reviewer sees its tasks ticked. */
+async function reviewPhase(number: number, context: Context): Promise<boolean> {
+	const phase = parsePlan(context.ports.readPlan()).find((candidate) => candidate.number === number)!;
+	return review({ label: `Phase ${number}`, change: UNCOMMITTED, tasks: phase.tasks }, context);
+}
+
+async function finish(context: Context): Promise<void> {
+	const tasks = parsePlan(context.ports.readPlan()).flatMap((phase) => phase.tasks);
+	if (await review({ label: "Final", change: WHOLE_BRANCH, tasks }, context)) await context.ports.session.send(context.setup.prBodyPrompt);
+}
+
+async function runPhase(phase: PlanPhase, { setup, ports }: Context): Promise<boolean> {
 	let preamble = setup.implementerPrompt;
 	for (const task of phase.tasks.filter((task) => !task.done)) {
 		const result = await runTrackedTask(task, preamble, ports);
-		if (result.status === "blocked") return reportBlocker(task, result.reason, ports.session);
+		if (result.status === "blocked") return reportStop(`Task ${task.id} is blocked: ${result.reason}`, ports.session);
 		preamble = "";
 	}
 	return true;
 }
 
 async function runTrackedTask(task: PlanTask, preamble: string, ports: ImplementPorts): Promise<TaskResult> {
-	const result = await runTask(task, preamble, { send: (message) => ports.session.send(message), verify: (command) => ports.verify(command) });
+	const result = await runTask(task, preamble, taskPorts(ports));
 	if (result.status === "passed") ports.writePlan(tickTask(ports.readPlan(), task.id));
 	return result;
 }
 
-async function reportBlocker(task: PlanTask, reason: string, session: ImplementerSession): Promise<false> {
-	await session.send(
-		`Task ${task.id} is blocked: ${reason}\n\nReport the blocker to the user in your reply: which task, what you tried, and the last lines of the failing output. Make no further changes, and don't checkpoint.`,
-	);
-	return false;
+function taskPorts(ports: ImplementPorts): TaskPorts {
+	return { send: (message) => ports.session.send(message), verify: (command) => ports.verify(command) };
 }
 
-/** Ticks the phase first so its checkpoint includes plan.md; returns how the session says to see the change. */
-async function checkpointPhase(phase: PlanPhase, ports: ImplementPorts): Promise<string> {
+/** Ticks the phase first so its checkpoint includes plan.md. */
+async function checkpointPhase(phase: PlanPhase, ports: ImplementPorts): Promise<void> {
 	ports.writePlan(tickCheckpoint(ports.readPlan(), phase.number));
-	return changeNamedIn(await ports.session.send(checkpointMessage(phase)));
+	await ports.session.send(checkpointMessage(phase));
 }
 
 function checkpointMessage(phase: PlanPhase): string {
-	return `Phase ${phase.number}: ${phase.name} passes its Tests. Checkpoint it now with this repository's version control.
-Make it one chunk, including plan.md's ticks, and follow the repository's and the user's conventions for it. End your reply with the command that shows exactly this phase's change: its reviewer runs it.`;
+	return `Phase ${phase.number}: ${phase.name} passes its Tests and its review. Checkpoint it now with this repository's version control.
+Make it one chunk: this phase's changes, plan.md's ticks, and any changes that were already in the working tree. Follow the repository's and the user's conventions for it.`;
 }
 
-function changeNamedIn(reply: string): string {
-	return `The implementer checkpointed this change and said how to see it:\n\n${reply}`;
-}
+/** What a reviewer reviews: `change` tells it how to see the change, and `tasks` what the change was asked to do. */
+type Reviewed = { label: string; change: string; tasks: PlanTask[] };
 
-async function finish(setup: ImplementSetup, ports: ImplementPorts): Promise<void> {
-	const allTasks = parsePlan(ports.readPlan()).flatMap((phase) => phase.tasks);
-	const outcome = await reviewAndRecord("Final", WHOLE_CHANGE, allTasks, { setup, ports });
-	if (outcome) await ports.session.send(`${setup.prBodyPrompt}\n\nThe final review: ${outcomeLine(outcome)}`);
-}
-
-type ReviewContext = { setup: ImplementSetup; ports: ImplementPorts };
-
-/** Reviews a change, posting every round to the session; a red fix ends in a blocker report and no outcome. */
-async function reviewAndRecord(label: string, change: string, tasks: PlanTask[], context: ReviewContext): Promise<ReviewOutcome | undefined> {
+/** Reviews a change until a reviewer approves it; anything else ends in a report from the session. */
+async function review(reviewed: Reviewed, context: Context): Promise<boolean> {
 	const { ports } = context;
-	const outcome = await reviewChange(change, {
-		review: (current) => review(label, current, tasks, context),
-		sendFix: async (requested) => changeNamedIn(await ports.session.send(fixMessage(label, requested))),
-		verify: () => allPass(tasks, ports),
+	const outcome = await reviewChange({
+		review: () => askReviewer(reviewed, context),
+		fix: (requested) => sendUntilGreen(fixMessage(reviewed.label, requested), testsOf(reviewed.tasks), taskPorts(ports)),
 	});
-	if (outcome.status !== "red") return outcome;
-	await reportRedFix(label, ports.session);
+	return outcome.status === "approved" || reportStop(stopReason(reviewed.label, outcome), ports.session);
 }
 
-async function review(label: string, change: string, tasks: PlanTask[], { setup, ports }: ReviewContext): Promise<Review> {
+async function askReviewer({ label, change, tasks }: Reviewed, { setup, ports }: Context): Promise<Review> {
 	const prompt = setup.reviewPrompt(label, tasks.map((task) => task.text).join("\n\n"), change);
 	const { text, cost } = await ports.runReviewer(prompt);
 	const result = parseReview(text);
@@ -118,22 +122,19 @@ function reviewMessage(label: string, result: Review): string {
 }
 
 function fixMessage(label: string, requested: Review): string {
-	return `A ${label} review requested changes:\n\n${formatFindings(requested.findings)}\n\nFix the Critical and Important findings test first, only in files the change already touches, and never change behavior the tasks asked for. Run the Tests, then checkpoint the fixes with the change they fix, following the same conventions. End your reply with the command that shows the whole reviewed change, fixes included. qrspi runs the Tests again itself.`;
+	return `A ${label} review requested changes:\n\n${formatFindings(requested.findings)}\n\nFix the Critical and Important findings test first, only in files the change already touches. Never change behavior the tasks asked for, and never revert changes that were already in the working tree. Don't commit: qrspi runs the Tests when you reply, then the change is reviewed again.`;
 }
 
-async function reportRedFix(label: string, session: ImplementerSession): Promise<void> {
-	await session.send(
-		`The ${label} review's fixes turned the Tests red, so qrspi stopped. Report this to the user in your reply: which review, which Tests fail, and the last lines of their output. Make no further changes.`,
-	);
+function testsOf(tasks: PlanTask[]): string[] {
+	return [...new Set(tasks.map((task) => task.test))];
 }
 
-async function allPass(tasks: PlanTask[], ports: ImplementPorts): Promise<boolean> {
-	for (const command of new Set(tasks.map((task) => task.test))) {
-		if ((await ports.verify(command)).code !== 0) return false;
-	}
-	return true;
+function stopReason(label: string, outcome: Exclude<ReviewOutcome, { status: "approved" }>): string {
+	if (outcome.status === "blocked") return `The ${label} review's fixes are blocked: ${outcome.reason}`;
+	return `The ${label} review still requests changes after ${MAX_REVIEWS} reviews:\n\n${formatFindings(outcome.review.findings)}`;
 }
 
-function outcomeLine(outcome: ReviewOutcome): string {
-	return outcome.status === "approved" ? `approve. ${outcome.summary}` : `findings still open after ${outcome.reviews} reviews. ${outcome.summary}`;
+async function reportStop(reason: string, session: ImplementerSession): Promise<false> {
+	await session.send(`${reason}\n\nReport this to the user in your reply: what stopped, what you tried, and the last lines of any failing output. Make no further changes, and don't checkpoint.`);
+	return false;
 }

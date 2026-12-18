@@ -14,7 +14,9 @@ qrspi ticks the checkboxes in `plan.md`: don't tick them yourself. Never edit a 
 
 ## Checkpoints
 
-Each phase becomes one chunk in the repository's version control. Don't checkpoint after each task: when every Test in a phase passes, qrspi asks you to checkpoint the phase. Then use whatever version control the repository uses, and follow the repository's and the user's conventions (`AGENTS.md`, `CLAUDE.md`, a contributing guide) for messages, branches and history. A phase's reviewer sees the change through the command you name in that reply, so name one that shows exactly that phase's change.
+Each phase becomes one chunk in the repository's version control. Don't commit after each task or while fixing review findings. When every Test in a phase passes, a reviewer reviews the phase's uncommitted changes, and qrspi sends you any changes it requests. Once the reviewer approves, qrspi asks you to checkpoint the phase. Then use whatever version control the repository uses, and follow the repository's and the user's conventions (`AGENTS.md`, `CLAUDE.md`, a contributing guide) for messages, branches and history.
+
+Changes already in the working tree when implement starts are the user's work in progress: keep them, never revert them, and checkpoint them with the phase.
 
 ## Blockers
 

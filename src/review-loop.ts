@@ -1,23 +1,23 @@
 import type { Review } from "./review.ts";
+import type { TaskResult } from "./task-loop.ts";
 
-/** `change` tells the reviewer how to see the change; each fix reply describes it afresh. */
+/** `fix` sends a review's findings to the implementer and runs the Tests until they pass or it gives up. */
 export type ReviewLoopPorts = {
-	review(change: string): Promise<Review>;
-	sendFix(review: Review): Promise<string>;
-	verify(): Promise<boolean>;
+	review(): Promise<Review>;
+	fix(review: Review): Promise<TaskResult>;
 };
 
-export type ReviewOutcome = { status: "approved" | "unresolved" | "red"; reviews: number; summary: string };
+export type ReviewOutcome = { status: "approved" } | { status: "unresolved"; review: Review } | { status: "blocked"; reason: string };
 
-const MAX_REVIEWS = 3;
+export const MAX_REVIEWS = 3;
 
-/** Reviews a change, sending requested changes back for fixing, up to three reviews. A red fix stops the loop. */
-export async function reviewChange(change: string, ports: ReviewLoopPorts): Promise<ReviewOutcome> {
+/** Reviews a change, sending requested changes back for fixing, up to three reviews. */
+export async function reviewChange(ports: ReviewLoopPorts): Promise<ReviewOutcome> {
 	for (let count = 1; ; count++) {
-		const review = await ports.review(change);
-		if (review.verdict === "approve") return { status: "approved", reviews: count, summary: review.summary };
-		if (count === MAX_REVIEWS) return { status: "unresolved", reviews: count, summary: review.summary };
-		change = await ports.sendFix(review);
-		if (!(await ports.verify())) return { status: "red", reviews: count, summary: review.summary };
+		const review = await ports.review();
+		if (review.verdict === "approve") return { status: "approved" };
+		if (count === MAX_REVIEWS) return { status: "unresolved", review };
+		const fix = await ports.fix(review);
+		if (fix.status === "blocked") return fix;
 	}
 }
