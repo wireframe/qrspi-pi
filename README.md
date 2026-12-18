@@ -69,9 +69,7 @@ git clone https://github.com/wireframe/qrspi-pi && pi install ./qrspi-pi
 ```
 
 ```bash
-bin/check       # before committing: unit tests, then the type check; no model calls
-bin/test        # unit tests only; pass test files to run just those
-bin/typecheck   # type-checks against the pi on your machine (bin/pi-modules finds it)
+bin/test        # unit tests, then a type check against the pi on your PATH; no model calls
 bin/evals       # the eval suite through pi, compared against evals/results.json; costs money
 ```
 
