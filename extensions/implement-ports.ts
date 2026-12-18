@@ -1,6 +1,6 @@
 import { createAgentSession, SessionManager, type ExtensionAPI, type ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import { spawn } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ImplementerSession, ImplementPorts } from "../src/implement.ts";
 import type { Verification } from "../src/task-loop.ts";
@@ -19,7 +19,6 @@ export function implementPorts(ctx: ExtensionCommandContext, folder: string, ses
 		writePlan: (markdown) => writeFileSync(planPath, markdown),
 		verify: (command) => runTest(cwd, command),
 		runReviewer: (prompt) => runReviewer(ctx, prompt),
-		appendReviews: (text) => appendReviews(join(cwd, folder, "reviews.md"), text),
 		session,
 	};
 }
@@ -56,11 +55,6 @@ async function runReviewer(context: ExtensionCommandContext, prompt: string): Pr
 	} finally {
 		session.dispose();
 	}
-}
-
-function appendReviews(path: string, text: string): void {
-	if (!existsSync(path)) writeFileSync(path, "# Reviews\n");
-	appendFileSync(path, `\n${text}\n`);
 }
 
 function runTest(cwd: string, command: string): Promise<Verification> {

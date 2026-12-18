@@ -1,6 +1,6 @@
 # /qrspi-implement — PR body
 
-Every phase of `{{FOLDER}}/plan.md` is implemented and checkpointed. First checkpoint anything still outstanding, such as `reviews.md`, with the repository's version control and the same conventions. Then draft the pull request body, without asking first. Don't open the pull request or run `gh pr create`: the user hands the body to their usual PR tooling, which pushes and opens it. The body goes in your final reply, not in a file.
+Every phase of `{{FOLDER}}/plan.md` is implemented and checkpointed. First checkpoint anything still outstanding with the repository's version control and the same conventions. Then draft the pull request body, without asking first. Don't open the pull request or run `gh pr create`: the user hands the body to their usual PR tooling, which pushes and opens it. The body goes in your final reply, not in a file.
 
 1. **Resolve link targets.**
    - Try `gh repo view --json owner,name`, and find the name of the branch this change is on with the repository's version control. If both succeed, build a blob URL prefix `https://github.com/{owner}/{repo}/blob/{branch}/` and link every artifact as `{prefix}{path relative to repo root}`. Relative links in PR bodies resolve against the default branch and 404 before merge.

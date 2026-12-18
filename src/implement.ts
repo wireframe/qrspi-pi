@@ -15,7 +15,6 @@ export type ImplementPorts = {
 	writePlan(markdown: string): void;
 	verify(command: string): Promise<Verification>;
 	runReviewer(prompt: string): Promise<{ text: string; cost: number }>;
-	appendReviews(text: string): void;
 	session: ImplementerSession;
 };
 
@@ -93,15 +92,13 @@ async function finish(setup: ImplementSetup, ports: ImplementPorts): Promise<voi
 
 type ReviewContext = { setup: ImplementSetup; ports: ImplementPorts };
 
-/** Reviews a change and records every round in reviews.md; a red fix ends in a blocker report and no outcome. */
+/** Reviews a change, posting every round to the session; a red fix ends in a blocker report and no outcome. */
 async function reviewAndRecord(label: string, change: string, tasks: PlanTask[], context: ReviewContext): Promise<ReviewOutcome | undefined> {
 	const { ports } = context;
-	ports.appendReviews(`## ${label} review`);
 	const outcome = await reviewChange(change, {
 		review: (current) => review(label, current, tasks, context),
 		sendFix: async (requested) => changeNamedIn(await ports.session.send(fixMessage(label, requested))),
 		verify: () => allPass(tasks, ports),
-		record: (entry) => ports.appendReviews(entry),
 	});
 	if (outcome.status !== "red") return outcome;
 	await reportRedFix(label, ports.session);

@@ -33,7 +33,6 @@ function fakePorts(plan: string, failing: string[] = [], reviewerReplies: string
 		readPlan: () => current,
 		writePlan: (markdown) => void (current = markdown),
 		runReviewer: async (prompt) => (log.push(`reviewer ${prompt}`), { text: reviewerReplies.shift() ?? APPROVE, cost: 0.1 }),
-		appendReviews: (text) => void log.push(`reviews.md ${text.split("\n")[0]}`),
 		verify: async (command) => {
 			log.push(`verify ${command}`);
 			return { code: failing.includes(command) ? 1 : 0, output: "out" };
@@ -59,7 +58,7 @@ const SETUP = {
 	reviewPrompt: (label: string, tasks: string, change: string) => `${label} | ${tasks.split("\n")[0]} | ${change.split("\n").at(-1)}`,
 };
 
-const withoutReviews = (log: string[]) => log.filter((line) => !/^(reviewer|post|reviews\.md)/.test(line));
+const withoutReviews = (log: string[]) => log.filter((line) => !/^(reviewer|post)/.test(line));
 const firstLineOf = (message: string) => message.split("\n")[0];
 
 test("resumes at the first unticked task, ticking each task and asking the session to checkpoint each phase", async () => {
@@ -103,16 +102,14 @@ test("with every phase checkpointed it goes straight to the final review and the
 test("each phase is reviewed over the change its checkpoint reply names, except the last, which the final review covers against main", async () => {
 	const fake = fakePorts(PLAN.replace("- [ ] Task 1.2", "- [x] Task 1.2"));
 	await runImplement(SETUP, fake.ports);
-	const reviewLines = fake.log.filter((line) => /^(reviewer|post|reviews\.md|send Phase|send Print)/.test(line));
-	assert.deepEqual(reviewLines.slice(0, 5), [
+	const reviewLines = fake.log.filter((line) => /^(reviewer|post|send Phase|send Print)/.test(line));
+	assert.deepEqual(reviewLines.slice(0, 4), [
 		"send Phase 1: Options passes its Tests. Checkpoint it now with this repository's version control.",
-		"reviews.md ## Phase 1 review",
 		"reviewer Phase 1 | - [x] Task 1.1: Shout | show phase 1",
 		"post **Phase 1 review:** approve. Clean. $0.1",
-		"reviews.md ### Review 1: approve",
+		"send Phase 2: Docs passes its Tests. Checkpoint it now with this repository's version control.",
 	]);
-	assert.deepEqual(reviewLines.slice(5, 7), ["send Phase 2: Docs passes its Tests. Checkpoint it now with this repository's version control.", "reviews.md ## Final review"]);
-	assert.match(reviewLines[7], /^reviewer Final \| - \[x\] Task 1\.1: Shout \| .*main branch/);
+	assert.match(reviewLines[4], /^reviewer Final \| - \[x\] Task 1\.1: Shout \| .*main branch/);
 	assert.equal(reviewLines.at(-1), "send Print the PR body.");
 });
 

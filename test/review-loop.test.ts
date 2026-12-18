@@ -13,7 +13,6 @@ function fakePorts(reviews: Review[], greens: boolean[] = []) {
 		review: async (change) => (log.push(`review ${change}`), reviews.shift()!),
 		sendFix: async (review) => (log.push(`fix ${review.findings.length}`), `git show fix${++fixes}`),
 		verify: async () => (log.push("verify"), greens.shift() ?? true),
-		record: (entry) => void log.push(`record ${entry.split("\n")[0]}`),
 	};
 	return { ports, log };
 }
@@ -21,19 +20,19 @@ function fakePorts(reviews: Review[], greens: boolean[] = []) {
 test("an approving first review ends the loop with no fixes", async () => {
 	const fake = fakePorts([approve]);
 	assert.deepEqual(await reviewChange("git show HEAD", fake.ports), { status: "approved", reviews: 1, summary: "Clean." });
-	assert.deepEqual(fake.log, ["review git show HEAD", "record ### Review 1: approve"]);
+	assert.deepEqual(fake.log, ["review git show HEAD"]);
 });
 
 test("requested changes are fixed, verified, and the change the fix reply describes is reviewed again", async () => {
 	const fake = fakePorts([changes, approve]);
 	assert.deepEqual(await reviewChange("git show HEAD", fake.ports), { status: "approved", reviews: 2, summary: "Clean." });
-	assert.deepEqual(fake.log, ["review git show HEAD", "record ### Review 1: request_changes", "fix 1", "verify", "review git show fix1", "record ### Review 2: approve"]);
+	assert.deepEqual(fake.log, ["review git show HEAD", "fix 1", "verify", "review git show fix1"]);
 });
 
-test("a fix that turns the tests red stops the loop and is recorded", async () => {
+test("a fix that turns the tests red stops the loop", async () => {
 	const fake = fakePorts([changes, approve], [false]);
 	assert.deepEqual(await reviewChange("git show HEAD", fake.ports), { status: "red", reviews: 1, summary: "Missing test." });
-	assert.deepEqual(fake.log.slice(2), ["fix 1", "verify", "record Fixes turned the tests red, so qrspi stopped."]);
+	assert.deepEqual(fake.log.slice(1), ["fix 1", "verify"]);
 });
 
 test("findings still open after three reviews leave the change unresolved, without a fourth fix", async () => {
