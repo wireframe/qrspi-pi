@@ -48,7 +48,7 @@ async function runStep({ pi, nextSettled }: StepRunner, step: Step, args: string
 
 function commandEnvironment(ctx: ExtensionCommandContext) {
 	const sessionFolder = sessionPlansFolder(ctx.sessionManager.getBranch());
-	return { promptsDir: PROMPTS_DIR, today: new Date(), listFolder: (folder: string) => listFolder(ctx.cwd, folder), sessionFolder };
+	return { promptsDir: PROMPTS_DIR, today: new Date(), cwd: ctx.cwd, listFolder: (folder: string) => listFolder(ctx.cwd, folder), sessionFolder };
 }
 
 async function implement(folder: string, implementerPrompt: string, ports: ReturnType<typeof implementPorts>) {
