@@ -1,0 +1,41 @@
+docs/evals.md
+  s_44b5015beffcf3::t_4b125199740486 58
+evals/cases/chain-greeting/case.json
+  s_44b5015beffcf3::t_3117632309dd75 2,5,9
+evals/cases/research-deferred/case.json
+  s_44b5015beffcf3::t_f88cb56231d9d1 2,4-7
+evals/cases/research-deferred/graders/asked-as-round.md
+  s_44b5015beffcf3::t_95b46135b5ee8d 4,7
+evals/cases/research-deferred/graders/deferred-handled.md
+  s_44b5015beffcf3::t_2058e22c0c72f2 6
+evals/cases/research-deferred/graders/firmness-from-reply.md
+  s_44b5015beffcf3::t_144895958f11ac 1-7
+evals/cases/research-deferred/graders/picks-recorded.md
+  s_44b5015beffcf3::t_c1485c08a375bd 7
+extensions/index.ts
+  s_44b5015beffcf3::t_3f070f39685e3e 2
+prompts/research.md
+  s_44b5015beffcf3::t_e65fb87463118b 52,54-83
+src/step-end.ts
+  s_44b5015beffcf3::t_2aa97f60a2616b 7,10,25,28
+test/prompts.test.ts
+  s_44b5015beffcf3::t_e09269ef72a5ba 47-52
+test/step-end.test.ts
+  s_44b5015beffcf3::t_7e631a7b366227 17,20,66-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e71e8f7afc9c16915cd675d2b45c767c1e0e0001",
+  "prompts": {},
+  "sessions": {
+    "s_44b5015beffcf3": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a286bb-6559-726a-859a-44f39e3d20cf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
