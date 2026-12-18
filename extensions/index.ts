@@ -17,7 +17,7 @@ const GATED_STEPS = STEPS.filter((step) => step.name !== "implement").map((step)
 
 export default function qrspi(pi: ExtensionAPI) {
 	let pendingGate: PendingGate | undefined;
-	const runner = { pi, nextSettled: settledRuns(pi) };
+	const runner = { pi, nextSettled: settledRuns(pi), report: reporter(pi) };
 	for (const step of STEPS) {
 		pi.registerCommand(step.command, { description: step.description, handler: (args, ctx) => runStep(runner, step, args, ctx) });
 	}
@@ -27,23 +27,31 @@ export default function qrspi(pi: ExtensionAPI) {
 		pendingGate = undefined;
 		if (!gate || event.aborted) return;
 		try {
-			await endStep(gate, stepEndPorts(pi, ctx));
+			await endStep(gate, stepEndPorts(runner, ctx));
 		} catch (error) {
-			ctx.ui.notify(`qrspi couldn't finish the ${gate.step} step: ${errorMessage(error)}`, "error");
+			runner.report(`qrspi couldn't finish the ${gate.step} step: ${errorMessage(error)}`);
 		}
 	});
 }
 
-type StepRunner = { pi: ExtensionAPI; nextSettled: () => Promise<void> };
+type Report = (message: string) => void;
+type StepRunner = { pi: ExtensionAPI; nextSettled: () => Promise<void>; report: Report };
+
+/** Posts qrspi's own messages into the session, since bb drops pi's notification toasts. */
+function reporter(pi: ExtensionAPI): Report {
+	return (message) => pi.sendMessage({ customType: "qrspi-notice", content: message, display: true });
+}
 
 /** Every step runs in the current session: bb's pi bridge can't follow a switch to a new one. */
-async function runStep({ pi, nextSettled }: StepRunner, step: Step, args: string, ctx: ExtensionCommandContext) {
+async function runStep({ pi, nextSettled, report }: StepRunner, step: Step, args: string, ctx: ExtensionCommandContext) {
 	const outcome = stepCommand(step, args, commandEnvironment(ctx));
-	if ("error" in outcome) return ctx.ui.notify(outcome.error, "warning");
+	if ("error" in outcome) return report(outcome.error);
 	if (step.name !== "implement") return pi.sendUserMessage(outcome.message);
 	const { folder, message } = outcome;
 	// Not awaited: pi answers a command only once its handler returns, and the runs come after that.
-	void implement(folder, message, implementPorts(ctx, folder, implementerSession(pi, ctx, nextSettled)));
+	void implement(folder, message, implementPorts(ctx, folder, implementerSession(pi, ctx, nextSettled))).catch((error) =>
+		report(`/qrspi-implement stopped: ${errorMessage(error)}`),
+	);
 }
 
 function commandEnvironment(ctx: ExtensionCommandContext) {
@@ -58,8 +66,6 @@ async function implement(folder: string, implementerPrompt: string, ports: Retur
 	ports.setStatus(`implementing ${folder}`);
 	try {
 		await runImplement({ folder, implementerPrompt, prBodyPrompt, reviewPrompt }, ports);
-	} catch (error) {
-		ports.notifyError(`/qrspi-implement stopped: ${errorMessage(error)}`);
 	} finally {
 		ports.setStatus(undefined);
 	}
@@ -90,13 +96,13 @@ function stringEnum<T extends string>(values: readonly T[]) {
 	return Type.Unsafe<T>({ type: "string", enum: [...values] });
 }
 
-function stepEndPorts(pi: ExtensionAPI, ctx: ExtensionContext) {
+function stepEndPorts({ pi, report }: StepRunner, ctx: ExtensionContext) {
 	const path = (relative: string) => resolve(ctx.cwd, relative);
 	return {
 		dialogs: { select: (title: string, options: string[]) => ctx.ui.select(title, options), editor: (title: string, prefill?: string) => ctx.ui.editor(title, prefill) },
 		readFile: (relative: string) => (existsSync(path(relative)) ? readFileSync(path(relative), "utf8") : undefined),
 		send: (message: string, asCommand: boolean) => pi.sendUserMessage(message, { expandPromptTemplates: asCommand }),
-		notify: (message: string) => ctx.ui.notify(message, "info"),
+		notify: report,
 		show: (markdown: string) => pi.sendMessage({ customType: "qrspi-artifact", content: markdown, display: true }),
 	};
 }
