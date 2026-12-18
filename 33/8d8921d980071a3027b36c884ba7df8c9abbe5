@@ -1,0 +1,29 @@
+README.md
+  s_73ae309789398f::t_aa3ba46fc06105 19,23-26,29-30,34-37,45
+extensions/index.ts
+  s_73ae309789398f::t_f2a28c2acfc27e 12-13,42,45,47-52
+src/commands.ts
+  s_73ae309789398f::t_aa37dba7a08417 5-6,8,19,23-24,26
+src/session-folder.ts
+  s_73ae309789398f::t_f782578bd25a42 1-22
+test/commands.test.ts
+  s_73ae309789398f::t_6acb9fbaa24b70 14,23-39
+test/session-folder.test.ts
+  s_73ae309789398f::t_69b81927d8230a 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "338d8921d980071a3027b36c884ba7df8c9abbe5",
+  "prompts": {},
+  "sessions": {
+    "s_73ae309789398f": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a28667-4bb6-7182-ba38-e217152206ec",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
