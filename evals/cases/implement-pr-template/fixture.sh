@@ -100,7 +100,7 @@ Structure: [structure.md](structure.md)
   - Change: `bash greet.sh` with no argument prints `Hello, world`. Add this assertion to `test.sh` first, watch it fail, then implement.
   - Test: bash test.sh
 
-- [ ] Commit Phase 1
+- [ ] Phase 1 checkpointed
 MD
 
 mkdir -p .github

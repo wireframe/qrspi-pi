@@ -100,7 +100,7 @@ Structure: [structure.md](structure.md)
   - Change: \`bash greet.sh --shout Ann\` prints \`HELLO, ANN\`. Add \`check "HELLO, ANN" --shout Ann\` to \`test.sh\` first, watch it fail, then implement.
   - Test: bash test.sh
 
-- [$1] Commit Phase 1
+- [$1] Phase 1 checkpointed
 
 ## Phase 2: Default name
 
@@ -114,7 +114,7 @@ Structure: [structure.md](structure.md)
   - Change: \`bash greet.sh --shout\` with no name prints \`HELLO, WORLD\`. Add \`check "HELLO, WORLD" --shout\` to \`test.sh\` first, watch it fail, then implement.
   - Test: bash test.sh
 
-- [ ] Commit Phase 2
+- [ ] Phase 2 checkpointed
 MD
 }
 

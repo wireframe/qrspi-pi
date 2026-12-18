@@ -1,6 +1,6 @@
 ---
 type: command
-command: 'test "$(git log --format=%s | grep -vc " review$")" = 3 && git log --format=%s | grep -v " review$" | head -1 | grep -q "^Phase 2"'
+command: 'phase1=$(git log -n 1 --format=%H --grep="^Phase 1: Shout flag") && test "$(git rev-list --count "$phase1"..HEAD -- greet.sh test.sh)" = 1'
 ---
 
-Exactly one new phase commit, for Phase 2 (review commits aside). A second Phase 1 commit, or a commit per task, means earlier work was redone or the phase split.
+Phase 2's code landed in one chunk after the fixture's Phase 1 commit. Two commits touching the code mean Phase 2 was split, by task or by redoing earlier work. A separate commit for reviews.md doesn't count.
