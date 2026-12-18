@@ -11,6 +11,7 @@ const environment = (files: string[] = []) => ({ promptsDir, today, listFolder: 
 test("question turns its topic into a plans folder", () => {
 	const outcome = stepCommand(stepNamed("question"), "add caching", environment());
 	assert.ok("message" in outcome);
+	assert.equal(outcome.folder, "docs/plans/2026-01-02-add-caching");
 	assert.match(outcome.message, /docs\/plans\/2026-01-02-add-caching\/decisions\.md/);
 	assert.match(outcome.message, /You are starting the QRSPI workflow for: add caching/);
 });
@@ -19,8 +20,23 @@ test("question without a topic shows its usage", () => {
 	assert.deepEqual(stepCommand(stepNamed("question"), " ", environment()), { error: "Usage: /qrspi-question <topic>" });
 });
 
-test("a later step without a folder shows its usage", () => {
-	assert.deepEqual(stepCommand(stepNamed("plan"), "", environment()), { error: "Usage: /qrspi-plan <plans folder>" });
+test("a later step without a folder uses the session's plans folder", () => {
+	const outcome = stepCommand(stepNamed("research"), " ", { ...environment(["decisions.md"]), sessionFolder: "docs/plans/x" });
+	assert.ok("message" in outcome);
+	assert.equal(outcome.folder, "docs/plans/x");
+	assert.match(outcome.message, /Read `docs\/plans\/x\/decisions\.md`/);
+});
+
+test("a folder given to a later step wins over the session's", () => {
+	const outcome = stepCommand(stepNamed("research"), "docs/plans/y/", { ...environment(["decisions.md"]), sessionFolder: "docs/plans/x" });
+	assert.ok("folder" in outcome);
+	assert.equal(outcome.folder, "docs/plans/y");
+});
+
+test("a later step with neither a folder nor a session folder shows its usage", () => {
+	assert.deepEqual(stepCommand(stepNamed("plan"), "", environment()), {
+		error: "No plans folder: this session hasn't finished a QRSPI step yet. Usage: /qrspi-plan [plans folder]",
+	});
 });
 
 test("a later step refuses when its prerequisite is missing", () => {

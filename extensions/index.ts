@@ -9,7 +9,8 @@ import { runImplement } from "../src/implement.ts";
 import { implementerSession, implementPorts } from "./implement-ports.ts";
 import { settledRuns } from "./settled-runs.ts";
 import { endStep, gateFromToolCall, type PendingGate } from "../src/step-end.ts";
-import { folderArgument, STEPS, type Step } from "../src/steps.ts";
+import { sessionPlansFolder } from "../src/session-folder.ts";
+import { STEPS, type Step } from "../src/steps.ts";
 import { expandPrompt } from "../src/prompt.ts";
 
 const PROMPTS_DIR = fileURLToPath(new URL("../prompts/", import.meta.url));
@@ -38,12 +39,17 @@ type StepRunner = { pi: ExtensionAPI; nextSettled: () => Promise<void> };
 
 /** Every step runs in the current session: bb's pi bridge can't follow a switch to a new one. */
 async function runStep({ pi, nextSettled }: StepRunner, step: Step, args: string, ctx: ExtensionCommandContext) {
-	const outcome = stepCommand(step, args, { promptsDir: PROMPTS_DIR, today: new Date(), listFolder: (folder) => listFolder(ctx.cwd, folder) });
+	const outcome = stepCommand(step, args, commandEnvironment(ctx));
 	if ("error" in outcome) return ctx.ui.notify(outcome.error, "warning");
 	if (step.name !== "implement") return pi.sendUserMessage(outcome.message);
-	const folder = folderArgument(args)!;
+	const { folder, message } = outcome;
 	// Not awaited: pi answers a command only once its handler returns, and the runs come after that.
-	void implement(folder, outcome.message, implementPorts(ctx, folder, implementerSession(pi, ctx, nextSettled)));
+	void implement(folder, message, implementPorts(ctx, folder, implementerSession(pi, ctx, nextSettled)));
+}
+
+function commandEnvironment(ctx: ExtensionCommandContext) {
+	const sessionFolder = sessionPlansFolder(ctx.sessionManager.getBranch());
+	return { promptsDir: PROMPTS_DIR, today: new Date(), listFolder: (folder: string) => listFolder(ctx.cwd, folder), sessionFolder };
 }
 
 async function implement(folder: string, implementerPrompt: string, ports: ReturnType<typeof implementPorts>) {
