@@ -1,0 +1,19 @@
+docs/workflow-architecture.md
+  s_6a141a628cee47::t_c0524d7d6392a2 1-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "36b2050b52df2210470a9ff0f92e38134a0b96d0",
+  "prompts": {},
+  "sessions": {
+    "s_6a141a628cee47": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a2896d-7295-7186-a9e8-14b041f592b6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
