@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runTask, type TaskPorts } from "../src/task-loop.ts";
+import { runTask, sendUntilGreen, type TaskPorts } from "../src/task-loop.ts";
 import type { PlanTask } from "../src/plan-parser.ts";
 
 const TASK: PlanTask = { id: "1.1", title: "Add --shout", text: "- [ ] Task 1.1: Add --shout\n  - Test: bash test.sh", test: "bash test.sh", done: false };
@@ -48,4 +48,12 @@ test("a reply starting BLOCKED: blocks at once, without running the Test", async
 	const fake = ports(["BLOCKED: greet.sh doesn't exist"], []);
 	assert.deepEqual(await runTask(TASK, "", fake), { status: "blocked", reason: "BLOCKED: greet.sh doesn't exist" });
 	assert.deepEqual(fake.ran, []);
+});
+
+test("a message checked by several Tests runs each one, and sends back the first red one's output", async () => {
+	const fake = ports([], [0, 1, 0, 0]);
+	assert.deepEqual(await sendUntilGreen("Fix the findings.", ["t1", "t2"], fake), { status: "passed", attempts: 2 });
+	assert.deepEqual(fake.ran, ["t1", "t2", "t1", "t2"]);
+	assert.equal(fake.sent[0], "Fix the findings.");
+	assert.match(fake.sent[1], /^`t2` failed \(run 1 of 3\)/);
 });
