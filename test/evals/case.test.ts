@@ -63,7 +63,7 @@ test("a regex grader can target the transcript", () => {
 
 test("tool_used defaults to at least one call", () => {
 	const dir = caseDir({ "case.json": caseJson, "graders/t.md": "---\ntype: tool_used\ntool: bash\ninput_match: commit\n---\n" });
-	assert.equal(loadCase(dir).graders[0].type === "tool_used" && loadCase(dir).graders[0].min, 1);
+	assert.deepEqual(loadCase(dir).graders[0], { name: "t", type: "tool_used", tool: "bash", inputMatch: "commit", min: 1 });
 });
 
 test("unescapes doubled single quotes", () => {
