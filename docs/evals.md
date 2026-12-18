@@ -7,9 +7,9 @@ The eval suite runs real qrspi sessions through pi against small fixture repos a
 ## Run them
 
 ```bash
-npm run evals                                         # every case: about $14 and 8 minutes
-npm run evals -- --case 'question-*'                  # the cases matching a glob
-npm run evals -- --case structure-no-files --runs 1   # a quick smoke run
+bin/evals                                         # every case: about $14 and 8 minutes
+bin/evals --case 'question-*'                     # the cases matching a glob
+bin/evals --case structure-no-files --runs 1      # a quick smoke run
 ```
 
 A run:

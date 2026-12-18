@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Prints the node_modules directory that holds pi's own packages, so qrspi type-checks against
+# the pi it runs on. Set PI_NODE_MODULES to name it yourself.
+set -euo pipefail
+
+has_pi() { [[ -d "$1/@earendil-works/pi-coding-agent" ]]; }
+
+# npm links `pi` to pi-coding-agent/dist/cli.js; wrapper scripts name that path in their text.
+from_launcher() {
+	local launcher
+	launcher=$(command -v pi) || return 0
+	launcher=$(realpath "$launcher")
+	{ echo "$launcher"; grep -ao "[^\"' ]*/node_modules/@earendil-works/pi-coding-agent" "$launcher" || true; } |
+		sed -n 's|^\(.*/node_modules\)/@earendil-works/pi-coding-agent.*|\1|p'
+}
+
+if [[ -n "${PI_NODE_MODULES:-}" ]]; then
+	has_pi "$PI_NODE_MODULES" || { echo "PI_NODE_MODULES has no @earendil-works/pi-coding-agent: $PI_NODE_MODULES" >&2; exit 1; }
+	echo "$PI_NODE_MODULES"
+	exit 0
+fi
+
+for dir in $(from_launcher) $(npm root -g 2>/dev/null || true); do
+	if has_pi "$dir"; then echo "$dir"; exit 0; fi
+done
+echo "Can't find pi's packages. Install pi, or set PI_NODE_MODULES to the node_modules that holds @earendil-works/pi-coding-agent." >&2
+exit 1

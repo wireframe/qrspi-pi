@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Type-checks the extension, src, tests and evals against the pi on this machine. Extra arguments go to tsc.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+TYPESCRIPT=typescript@7.1.2
+
+# pi's packages are peers, never installed here: borrow pi's node_modules for the check.
+if [[ ! -e node_modules ]]; then
+	modules=$(bin/pi-modules)
+	ln -s "$modules" node_modules
+	trap 'rm node_modules' EXIT
+fi
+npx --yes --package "$TYPESCRIPT" tsc -p tsconfig.json "$@"

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Runs the eval suite through pi and compares it against evals/results.json. Costs money; see docs/evals.md.
+#   bin/evals [--case 'question-*'] [--runs 3] [--jobs 8]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+exec node evals/run.ts "$@"

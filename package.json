@@ -17,7 +17,7 @@
     "typebox": "*"
   },
   "scripts": {
-    "test": "node --test",
-    "evals": "node evals/run.ts"
+    "test": "bin/test",
+    "evals": "bin/evals"
   }
 }
