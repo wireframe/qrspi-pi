@@ -9,11 +9,10 @@ const TEST_TIMEOUT_MS = 10 * 60 * 1000;
 const REVIEWER_TOOLS = ["read", "grep", "find", "ls", "bash"];
 
 /** Real ports for runImplement, which runs in the current session. */
-export function implementPorts(ctx: ExtensionCommandContext, folder: string, session: ImplementerSession): ImplementPorts & { notifyError(message: string): void; setStatus(text: string | undefined): void } {
+export function implementPorts(ctx: ExtensionCommandContext, folder: string, session: ImplementerSession): ImplementPorts & { setStatus(text: string | undefined): void } {
 	const cwd = ctx.cwd;
 	const planPath = join(cwd, folder, "plan.md");
 	return {
-		notifyError: (message) => ctx.ui.notify(message, "error"),
 		setStatus: (text) => ctx.ui.setStatus("qrspi", text),
 		readPlan: () => readFileSync(planPath, "utf8"),
 		writePlan: (markdown) => writeFileSync(planPath, markdown),

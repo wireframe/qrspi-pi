@@ -81,6 +81,8 @@ Phase reviews and the final review share one loop, `reviewChange` (`src/review-l
 
 A stop commits nothing. The implementer reports what stopped and why, and the run's state stays on disk: ticked tasks and the working tree.
 
+If qrspi fails itself, for example when it can't read plan.md, it posts the error into the session as a `qrspi-notice` message. It doesn't use a pi notification, because bb doesn't keep those.
+
 ### Resuming
 
 Run `/qrspi-implement` again. It starts at the first phase without a ticked `Phase <n> checkpointed` line and skips that phase's ticked tasks. If those tasks are all ticked, the phase goes straight to its review.

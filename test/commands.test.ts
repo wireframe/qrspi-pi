@@ -6,7 +6,8 @@ import { stepNamed } from "../src/steps.ts";
 
 const promptsDir = fileURLToPath(new URL("../prompts/", import.meta.url));
 const today = new Date("2026-01-02T12:00:00Z");
-const environment = (files: string[] = []) => ({ promptsDir, today, listFolder: () => files });
+const cwd = "/work/app";
+const environment = (files: string[] = []) => ({ promptsDir, today, cwd, listFolder: () => files });
 
 test("question turns its topic into a plans folder", () => {
 	const outcome = stepCommand(stepNamed("question"), "add caching", environment());
@@ -33,6 +34,19 @@ test("a folder given to a later step wins over the session's", () => {
 	assert.equal(outcome.folder, "docs/plans/y");
 });
 
+test("an absolute session folder becomes relative to the working directory", () => {
+	const outcome = stepCommand(stepNamed("implement"), "", { ...environment(["plan.md"]), sessionFolder: "/work/app/docs/plans/x" });
+	assert.ok("folder" in outcome);
+	assert.equal(outcome.folder, "docs/plans/x");
+});
+
+test("an absolute folder given to a later step becomes relative to the working directory", () => {
+	const outcome = stepCommand(stepNamed("research"), "/work/app/docs/plans/y/", environment(["decisions.md"]));
+	assert.ok("message" in outcome);
+	assert.equal(outcome.folder, "docs/plans/y");
+	assert.match(outcome.message, /Read `docs\/plans\/y\/decisions\.md`/);
+});
+
 test("a later step with neither a folder nor a session folder shows its usage", () => {
 	assert.deepEqual(stepCommand(stepNamed("plan"), "", environment()), {
 		error: "No plans folder: this session hasn't finished a QRSPI step yet. Usage: /qrspi-plan [plans folder]",
@@ -51,6 +65,6 @@ test("a later step sends its prompt for the folder", () => {
 
 test("the folder listing is asked for the folder given", () => {
 	const asked: string[] = [];
-	stepCommand(stepNamed("plan"), "docs/plans/y", { promptsDir, today, listFolder: (folder) => (asked.push(folder), []) });
+	stepCommand(stepNamed("plan"), "docs/plans/y", { promptsDir, today, cwd, listFolder: (folder) => (asked.push(folder), []) });
 	assert.deepEqual(asked, ["docs/plans/y"]);
 });
