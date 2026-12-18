@@ -1,0 +1,37 @@
+README.md
+  s_6a141a628cee47::t_ec7e86915924be 37,53
+evals/cases/chain-greeting/graders/final-review.md
+  s_6a141a628cee47::t_8d289dce4a2b50 3-4,7
+evals/cases/implement-dispatch/graders/final-review.md
+  s_6a141a628cee47::t_abde50fb986995 3-4,7
+evals/cases/implement-resume/graders/one-commit-per-phase.md
+  s_6a141a628cee47::t_05775a51548729 6
+extensions/implement-ports.ts
+  s_6a141a628cee47::t_6527577db38412 3
+prompts/pr-body.md
+  s_6a141a628cee47::t_7c082ffc8756e3 3
+src/implement.ts
+  s_6a141a628cee47::t_547977f00970f6 95
+src/review-loop.ts
+  s_6a141a628cee47::t_d695acee62ac7c 1,21
+test/implement.test.ts
+  s_6a141a628cee47::t_e20203545c9cf0 61,105-106,110,112
+test/review-loop.test.ts
+  s_6a141a628cee47::t_1deb7551b8a2a1 23,29,32,35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e47d5a41e58b00b8890ace2b89807d259479cf4e",
+  "prompts": {},
+  "sessions": {
+    "s_6a141a628cee47": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a2896d-7295-7186-a9e8-14b041f592b6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
