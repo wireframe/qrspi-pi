@@ -10,7 +10,13 @@ You implement the tasks of `{{FOLDER}}/plan.md`, one at a time, as qrspi sends t
 4. **Self-review** your diff against the task text: everything asked for is present, nothing else was added.
 5. **Reply** with a short summary of what changed and the files you touched.
 
-Leave bookkeeping to qrspi: don't tick checkboxes in `plan.md`, stage files or commit. Never edit a task's Test command, its acceptance checks or the tests it names to make them pass.
+qrspi ticks the checkboxes in `plan.md`: don't tick them yourself. Never edit a task's Test command, its acceptance checks or the tests it names to make them pass.
+
+## Checkpoints
+
+Each phase becomes one chunk in the repository's version control. Don't commit after each task or while fixing review findings. When every Test in a phase passes, a reviewer reviews the phase's uncommitted changes, and qrspi sends you any changes it requests. Once the reviewer approves, qrspi asks you to checkpoint the phase. Then use whatever version control the repository uses, and follow the repository's and the user's conventions (`AGENTS.md`, `CLAUDE.md`, a contributing guide) for messages, branches and history.
+
+Changes already in the working tree when implement starts are the user's work in progress: keep them, never revert them, and checkpoint them with the phase.
 
 ## Blockers
 

@@ -7,16 +7,29 @@ export type TaskResult = { status: "passed"; attempts: number } | { status: "blo
 const MAX_RUNS = 3;
 const OUTPUT_LINES = 30;
 
-/** Sends one task to the phase session and runs its Test itself, feeding red output back up to three times. */
-export async function runTask(task: PlanTask, preamble: string, ports: TaskPorts): Promise<TaskResult> {
-	let message = taskMessage(task, preamble);
+/** Sends one task to the implementer and runs its Test itself. */
+export function runTask(task: PlanTask, preamble: string, ports: TaskPorts): Promise<TaskResult> {
+	return sendUntilGreen(taskMessage(task, preamble), [task.test], ports);
+}
+
+/** Sends a message to the implementer and runs the Tests itself, feeding the first red one's output back up to three times. */
+export async function sendUntilGreen(message: string, tests: string[], ports: TaskPorts): Promise<TaskResult> {
 	for (let run = 1; ; run++) {
 		const reply = await ports.send(message);
 		if (reply.trimStart().startsWith("BLOCKED:")) return { status: "blocked", reason: reply.trim() };
-		const result = await ports.verify(task.test);
-		if (result.code === 0) return { status: "passed", attempts: run };
-		if (run === MAX_RUNS) return { status: "blocked", reason: `\`${task.test}\` still fails after ${MAX_RUNS} runs:\n\n${fenced(result.output)}` };
-		message = fixMessage(task, run, result.output);
+		const red = await firstRed(tests, ports);
+		if (!red) return { status: "passed", attempts: run };
+		if (run === MAX_RUNS) return { status: "blocked", reason: `\`${red.test}\` still fails after ${MAX_RUNS} runs:\n\n${fenced(red.output)}` };
+		message = fixMessage(red, run);
+	}
+}
+
+type RedTest = { test: string; output: string };
+
+async function firstRed(tests: string[], ports: TaskPorts): Promise<RedTest | undefined> {
+	for (const test of tests) {
+		const { code, output } = await ports.verify(test);
+		if (code !== 0) return { test, output };
 	}
 }
 
@@ -25,8 +38,8 @@ function taskMessage(task: PlanTask, preamble: string): string {
 	return `${intro}Implement this task:\n\n${task.text}\n\nWhen you reply, qrspi runs \`${task.test}\` itself.`;
 }
 
-function fixMessage(task: PlanTask, run: number, output: string): string {
-	return `\`${task.test}\` failed (run ${run} of ${MAX_RUNS}). Its output:\n\n${fenced(output)}\n\nFix the cause, then reply.`;
+function fixMessage(red: RedTest, run: number): string {
+	return `\`${red.test}\` failed (run ${run} of ${MAX_RUNS}). Its output:\n\n${fenced(red.output)}\n\nFix the cause, then reply.`;
 }
 
 function fenced(output: string): string {

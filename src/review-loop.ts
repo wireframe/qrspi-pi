@@ -1,38 +1,23 @@
-import { formatFindings, type Review } from "./review.ts";
+import type { Review } from "./review.ts";
+import type { TaskResult } from "./task-loop.ts";
 
+/** `fix` sends a review's findings to the implementer and runs the Tests until they pass or it gives up. */
 export type ReviewLoopPorts = {
 	review(): Promise<Review>;
-	snapshot(): Promise<string>;
-	restore(snapshot: string): Promise<void>;
-	sendFix(review: Review): Promise<void>;
-	verify(): Promise<boolean>;
-	record(entry: string): void;
+	fix(review: Review): Promise<TaskResult>;
 };
 
-export type ReviewOutcome = { status: "approved" | "unresolved"; reviews: number; summary: string };
+export type ReviewOutcome = { status: "approved" } | { status: "unresolved"; review: Review } | { status: "blocked"; reason: string };
 
-const MAX_REVIEWS = 3;
+export const MAX_REVIEWS = 3;
 
-/** Reviews a diff range, sending requested changes back for fixing, up to three reviews. Red fixes are reverted. */
-export async function reviewRange(ports: ReviewLoopPorts): Promise<ReviewOutcome> {
+/** Reviews a change, sending requested changes back for fixing, up to three reviews. */
+export async function reviewChange(ports: ReviewLoopPorts): Promise<ReviewOutcome> {
 	for (let count = 1; ; count++) {
 		const review = await ports.review();
-		ports.record(entryFor(count, review));
-		if (review.verdict === "approve") return { status: "approved", reviews: count, summary: review.summary };
-		if (count === MAX_REVIEWS) return { status: "unresolved", reviews: count, summary: review.summary };
-		await applyFix(review, ports);
+		if (review.verdict === "approve") return { status: "approved" };
+		if (count === MAX_REVIEWS) return { status: "unresolved", review };
+		const fix = await ports.fix(review);
+		if (fix.status === "blocked") return fix;
 	}
-}
-
-async function applyFix(review: Review, ports: ReviewLoopPorts): Promise<void> {
-	const snapshot = await ports.snapshot();
-	await ports.sendFix(review);
-	if (await ports.verify()) return;
-	await ports.restore(snapshot);
-	ports.record("Fixes turned the tests red, so they were reverted.");
-}
-
-function entryFor(count: number, review: Review): string {
-	const findings = review.findings.length > 0 ? `\n\n${formatFindings(review.findings)}` : "";
-	return `### Review ${count}: ${review.verdict}\n\n${review.summary}${findings}`;
 }

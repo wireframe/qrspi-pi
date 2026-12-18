@@ -2,7 +2,7 @@
 
 A five-step workflow, **Q**uestion, **R**esearch, **S**tructure, **P**lan, **I**mplement, for scoping and executing software changes with [pi](https://pi.dev).
 
-Each step writes a markdown artifact that the next step reads, so a change goes from a vague request to a reviewed, implemented plan with a paper trail at every step. You answer only the decisions that are yours to make. qrspi researches the code, breaks the work into vertical slices, and plans it test first. Then it implements the plan: it runs the tests itself, commits each phase, and reviews the result.
+Each step writes a markdown artifact that the next step reads, so a change goes from a vague request to a reviewed, implemented plan with a paper trail at every step. You answer only the decisions that are yours to make. qrspi researches the code, breaks the work into vertical slices, and plans it test first. Then it implements the plan: it runs the tests itself, reviews each phase before it's committed, and reviews the whole change at the end.
 
 [![QRSPI walkthrough](https://img.youtube.com/vi/YwZR6tc7qYg/0.jpg)](https://www.youtube.com/watch?v=YwZR6tc7qYg)
 
@@ -34,7 +34,7 @@ You rarely type the later commands: each step ends with a dialog that runs the n
 - **`/qrspi-research [folder]`** maps the code for each focus area in `decisions.md`. For every decision still open or deferred, it lays out the options and their tradeoffs without recommending one, and asks them as one round of numbered questions, like the question step. Reply in your own words: name an option, describe one of your own, or skip a question to leave it for later steps. Writes `research.md` and records your answers in `decisions.md`.
 - **`/qrspi-structure [folder]`** breaks the work into up to 5 phases, fewer for a small change. Each phase is a vertical slice: it ships one behavior end to end, with its tests and docs. Phases describe goals, dependencies and verification; file paths are left to the plan. Writes `structure.md`.
 - **`/qrspi-plan [folder]`** writes the task-by-task plan, grouped by phase. Each task is one atomic change with a single Test command that passes once the task is done. Writes `plan.md`.
-- **`/qrspi-implement [folder]`** runs the plan one task at a time. qrspi runs each task's Test itself and sends failures back, stopping with a blocker report after three failing runs. It commits each phase. A read-only reviewer session reviews each phase and then the whole change, and requested fixes that turn the tests red are reverted. It ends by printing a PR body: your repo's PR template, filled in, plus links to the artifacts. Say "open the PR with the body above" to hand it to your PR tooling. Writes commits and `reviews.md`.
+- **`/qrspi-implement [folder]`** runs the plan one task at a time. qrspi runs each task's Test itself and sends failures back, stopping with a blocker report after three failing runs. When a phase passes, a reviewer session reviews its uncommitted changes, and the agent fixes what it finds; qrspi reruns the tests after each fix. Once the reviewer approves, the agent checkpoints the phase as one chunk with your repository's version control, following your repo's and your own conventions; qrspi runs no version control itself. Changes already in your working tree are treated as your work in progress and go into the phase's checkpoint. After the last phase, a reviewer reviews the whole change against the main branch. Implement stops with a report when the tests can't be made to pass in three runs, or a review still requests changes after three reviews. It ends by printing a PR body: your repo's PR template, filled in, plus links to the artifacts. Say "open the PR with the body above" to hand it to your PR tooling. The agent writes the checkpoints.
 
 A *step* is one of these five commands. A *phase* is one vertical slice of the work, as `structure.md` and `plan.md` lay it out.
 
@@ -50,7 +50,7 @@ The extension owns the control flow, and the prompts in `prompts/` own the judgm
 
 - **Gates and chaining:** each step ends by calling the `qrspi_step_done` tool. The extension then shows the Continue/Revise/Stop dialog and starts the next step.
 - **One session:** every step and every implement phase runs in the current session, so each step sees the conversation before it. bb's pi bridge can't follow a switch to a new session. For a clean context, start the step's command in a new session or bb thread yourself.
-- **Implement:** the extension parses `plan.md`, sends one task at a time, runs each Test, stages and ticks each task, and commits each phase. Reviews run in read-only sessions; each one shows up in the session and is recorded in `reviews.md`.
+- **Implement:** the extension parses `plan.md`, sends one task at a time, runs each Test and ticks each task. At each phase's end it runs the phase review, then ticks the `Phase <n> checkpointed` line and asks the agent to checkpoint the phase. Reviewers get read tools and `bash` for reading the change, and their prompt keeps them read-only; each review shows up in the session.
 
 ## Not supported yet
 
@@ -75,7 +75,7 @@ bin/evals       # the eval suite through pi, compared against evals/results.json
 
 `npm test` and `npm run evals` run the same scripts.
 
-See [docs/evals.md](docs/evals.md) for running and reading evals, writing cases, and lessons from past prompt changes.
+See [docs/workflow-architecture.md](docs/workflow-architecture.md) for how the workflow fits together, and [docs/evals.md](docs/evals.md) for running and reading evals, writing cases, and lessons from past prompt changes.
 
 ## License
 
@@ -84,4 +84,5 @@ MIT
 ## References
 
 - [wireframe/qrspi](https://github.com/wireframe/qrspi): the Claude Code plugin this package takes its method from (0.7.1, `28300f7`)
+- [Workflow architecture](docs/workflow-architecture.md)
 - [Evals](docs/evals.md)

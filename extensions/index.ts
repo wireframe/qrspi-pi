@@ -54,7 +54,7 @@ function commandEnvironment(ctx: ExtensionCommandContext) {
 async function implement(folder: string, implementerPrompt: string, ports: ReturnType<typeof implementPorts>) {
 	const prBodyPrompt = expandPrompt(readPrompt("pr-body.md"), { FOLDER: folder });
 	const checklist = readPrompt("code-review-checklist.md");
-	const reviewPrompt = (label: string, tasks: string, diff: string) => expandPrompt(readPrompt("review.md"), { KIND: label, TASKS: tasks, CHECKLIST: checklist, DIFF: diff });
+	const reviewPrompt = (label: string, tasks: string, change: string) => expandPrompt(readPrompt("review.md"), { KIND: label, TASKS: tasks, CHECKLIST: checklist, CHANGE: change });
 	ports.setStatus(`implementing ${folder}`);
 	try {
 		await runImplement({ folder, implementerPrompt, prBodyPrompt, reviewPrompt }, ports);

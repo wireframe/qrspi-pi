@@ -50,3 +50,8 @@ test("research asks its unresolved choices in question's round format, for a typ
 	assert.match(research, /❓ \*\*Q1\*\*/);
 	assert.doesNotMatch(research, /`picks`/);
 });
+
+test("no prompt names a version control system's commands: the implementer uses whatever the repository does", () => {
+	const offenders = prompts().filter((name) => /`(git|jj|hg|sl|svn) /.test(readFileSync(`${promptsDir}${name}`, "utf8")));
+	assert.deepEqual(offenders, []);
+});

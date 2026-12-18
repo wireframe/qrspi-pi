@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parsePlan, tickCommit, tickTask } from "../src/plan-parser.ts";
+import { parsePlan, tickCheckpoint, tickTask } from "../src/plan-parser.ts";
 
 const PLAN = `# Plan: greeting
 
@@ -20,7 +20,7 @@ const PLAN = `# Plan: greeting
   - Change: prints \`Hello, world\`.
   - Test: bash test.sh && echo ok
 
-- [ ] Commit Phase 1
+- [ ] Phase 1 checkpointed
 
 ## Phase 2: Docs
 
@@ -29,23 +29,22 @@ const PLAN = `# Plan: greeting
   - Change: document flags.
   - Test: grep -q shout README.md
 
-- [x] Commit Phase 2
+- [x] Phase 2 checkpointed
 `;
 
-test("parses phases with their number, name and commit state", () => {
+test("parses phases with their number, name and checkpoint state", () => {
 	const phases = parsePlan(PLAN);
-	assert.deepEqual(phases.map(({ number, name, committed }) => ({ number, name, committed })), [
-		{ number: 1, name: "Greeting options", committed: false },
-		{ number: 2, name: "Docs", committed: true },
+	assert.deepEqual(phases.map(({ number, name, checkpointed }) => ({ number, name, checkpointed })), [
+		{ number: 1, name: "Greeting options", checkpointed: false },
+		{ number: 2, name: "Docs", checkpointed: true },
 	]);
 });
 
-test("parses each task's id, title, files without line numbers, test and done state", () => {
+test("parses each task's id, title, test and done state", () => {
 	const [task] = parsePlan(PLAN)[0].tasks;
 	assert.deepEqual({ ...task, text: undefined }, {
 		id: "1.1",
 		title: "Add --shout",
-		files: ["greet.sh", "test.sh"],
 		test: "bash test.sh",
 		done: true,
 		text: undefined,
@@ -67,17 +66,17 @@ test("tickTask ticks only the named task", () => {
 	assert.match(ticked, /- \[ \] Task 2\.1:/);
 });
 
-test("tickCommit ticks the phase's commit line", () => {
-	assert.match(tickCommit(PLAN, 1), /- \[x\] Commit Phase 1\n/);
+test("tickCheckpoint ticks the phase's checkpoint line", () => {
+	assert.match(tickCheckpoint(PLAN, 1), /- \[x\] Phase 1 checkpointed\n/);
 });
 
 test("ticking a line that isn't there is an error", () => {
 	assert.throws(() => tickTask(PLAN, "9.9"), /Task 9.9/);
-	assert.throws(() => tickCommit(PLAN, 2), /Commit Phase 2/);
+	assert.throws(() => tickCheckpoint(PLAN, 2), /Phase 2 checkpointed/);
 });
 
 test("a task's block runs to the next unindented line, across blank lines inside a code fence", () => {
-	const plan = "## Phase 1: A\n\n- [ ] Task 1.1: Helper\n  - Change: write\n    ```bash\n    a=1\n\n    b=2\n    ```\n  - Test: bash test.sh\n\n- [ ] Commit Phase 1\n";
+	const plan = "## Phase 1: A\n\n- [ ] Task 1.1: Helper\n  - Change: write\n    ```bash\n    a=1\n\n    b=2\n    ```\n  - Test: bash test.sh\n\n- [ ] Phase 1 checkpointed\n";
 	const [task] = parsePlan(plan)[0].tasks;
 	assert.equal(task.test, "bash test.sh");
 	assert.match(task.text, /a=1\n\n {4}b=2/);

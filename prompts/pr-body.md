@@ -1,9 +1,9 @@
 # /qrspi-implement — PR body
 
-Every phase of `{{FOLDER}}/plan.md` is committed. Draft the pull request body now, without asking first. Don't open the pull request or run `gh pr create`: the user hands the body to their usual PR tooling, which pushes and opens it. The body goes in your final reply, not in a file.
+Every phase of `{{FOLDER}}/plan.md` is implemented and checkpointed. First checkpoint anything still outstanding, such as the final review's fixes, with the repository's version control and the same conventions. Then draft the pull request body, without asking first. Don't open the pull request or run `gh pr create`: the user hands the body to their usual PR tooling, which pushes and opens it. The body goes in your final reply, not in a file.
 
 1. **Resolve link targets.**
-   - Try `gh repo view --json owner,name` and `git rev-parse --abbrev-ref HEAD`. If both succeed, build a blob URL prefix `https://github.com/{owner}/{repo}/blob/{branch}/` and link every artifact as `{prefix}{path relative to repo root}`. Relative links in PR bodies resolve against the default branch and 404 before merge.
+   - Try `gh repo view --json owner,name`, and find the name of the branch this change is on with the repository's version control. If both succeed, build a blob URL prefix `https://github.com/{owner}/{repo}/blob/{branch}/` and link every artifact as `{prefix}{path relative to repo root}`. Relative links in PR bodies resolve against the default branch and 404 before merge.
    - If `gh repo view` fails (no remote, not authenticated), use links relative to the repo root instead, and say so when you finish.
    - For links into a specific heading, derive the anchor from that heading's actual text using GitHub's slug rule (lowercase; strip punctuation except hyphens; spaces → hyphens) — read the heading from the file, don't guess it.
 
@@ -37,4 +37,4 @@ Every phase of `{{FOLDER}}/plan.md` is committed. Draft the pull request body no
    - `**Artifacts:**` is the literal last line of the body — nothing follows it.
    - Do not duplicate `plan.md`'s checklist or copy decision rationale into the body — link to the artifact instead.
 
-4. **Finish.** Your reply lists the phases committed (from `git log`), then the PR body inside one fenced `markdown` block, then this line: "To open the PR, say: open the PR with the body above."
+4. **Finish.** Your reply lists the phases from `plan.md`, then the PR body inside one fenced `markdown` block, then this line: "To open the PR, say: open the PR with the body above."

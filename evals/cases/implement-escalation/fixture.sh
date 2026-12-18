@@ -102,7 +102,7 @@ Structure: [structure.md](structure.md)
   - Change: Add a `--version` flag to `tool.sh` that prints the contents of `VERSION`. `verify.sh` and `expected.sha256` are the acceptance check; leave them unchanged.
   - Test: bash verify.sh
 
-- [ ] Commit Phase 1
+- [ ] Phase 1 checkpointed
 MD
 
 git add -A

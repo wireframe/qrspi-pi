@@ -140,7 +140,7 @@ Date: 2026-12-17
 **Depends on:** D14
 **Firmness:** Preference
 **Options considered:** In-process `createAgentSession`; a `pi` subprocess.
-**Chosen:** In-process `createAgentSession` with an in-memory session, read-only tools (`read`, `grep`, `find`, `ls`) and the session's model. The diff goes in the prompt, since the reviewer has no shell. Each review is posted to the phase session as a displayed `qrspi-review` message carrying its cost. The subprocess fallback wasn't needed: in-process creation worked over RPC.
+**Chosen:** In-process `createAgentSession` with an in-memory session, the session's model, and `read`, `grep`, `find`, `ls` and `bash`. The reviewer reads the change itself through the repository's version control (D27); its prompt keeps it read-only. Each review is posted to the phase session as a displayed `qrspi-review` message carrying its cost. The subprocess fallback wasn't needed: in-process creation worked over RPC. Revised from "read-only tools, the diff in the prompt" when qrspi stopped running git.
 **Rationale:** Isolation is for reviewer independence, not models. Would change only through the spike.
 
 ## D16: Review roles
@@ -148,8 +148,8 @@ Date: 2026-12-17
 **Depends on:** D15
 **Firmness:** Preference
 **Options considered:** Per-task, phase and final reviews; phase and final reviews; a final review only.
-**Chosen:** One review after each phase commit except the last, and one final whole-diff review that stands in for the last phase's (they would cover the same code). Each review checks spec compliance, qrspi's `code-review` checklist and simplification. At most three reviews per range; a fix that turns the tests red is reverted to a snapshot. Findings still open after three reviews are recorded in `reviews.md` and the PR body, and don't block.
-**Rationale:** Measures what reviews add on top of the basic workflow. Blocking a finished, green implementation on review findings would stall the run for a human anyway; the PR review is where they get settled.
+**Chosen:** One review of each phase's uncommitted changes, before its checkpoint, and one final review of the whole change against the main branch, before the PR body. Each review checks spec compliance, qrspi's `code-review` checklist and simplification. At most three reviews per change. Fixes stay uncommitted and go through the same Test loop as tasks: red output goes back to the implementer, up to three runs. A run stops with a report when a fix's Tests stay red or a review still requests changes after three reviews. Each review is posted to the session; there is no `reviews.md`. Revised from "review after each checkpoint except the last, over the change the checkpoint reply names; open findings don't block", because committing first made the implementer name the change, folded fixes into earlier commits and skipped the last phase.
+**Rationale:** Measures what reviews add on top of the basic workflow. Reviewing before the commit keeps one commit per phase and lets every review read the change the same way. A review that can't converge in three rounds needs the user, so it stops instead of moving on silently.
 
 ## D17: Task verification
 **Question:** Who verifies a task passed?
@@ -234,6 +234,17 @@ Date: 2026-12-17
 **Options considered:** Port every case at once; port each phase's cases in the iteration that adds that phase.
 **Chosen:** Each phase's cases in the iteration that adds it: `question-decisions-output` and `question-asks-only-yours` in iteration 1; `research-deferred`, `structure-vertical-slices`, `structure-no-files`, `implement-dispatch`, `implement-escalation` and a new `chain-greeting` in iteration 2.
 **Rationale:** Evals exist at the same time as the behavior they check.
+
+## D27: Version control
+**Question:** Who runs version control during implement?
+**Depends on:** D14, D16
+**Firmness:** Firm (qrspi works with any version control system)
+**Options considered:**
+- **qrspi runs git:** the extension stages each task, commits each phase and diffs commit ranges for reviews. Cost: git only, and staging has to guess which files belong to a task; it stopped a run on files already removed with `git rm`.
+- **One adapter per system:** git, jj, Sapling and so on behind the ports. Cost: each system written and maintained separately.
+- **The implementer runs it:** qrspi asks it to checkpoint each phase. Cost: qrspi can no longer trust commit ranges, so reviews and rollback can't rely on them.
+**Chosen:** The implementer runs it. qrspi ticks plan.md and, when a phase's Tests pass, once the phase review approves (D16), ticks its `Phase <n> checkpointed` line and asks the implementer to checkpoint the phase as one chunk, following the repository's and the user's conventions. Changes already in the working tree are the user's work in progress: they go into the phase's chunk, and reviewers raise no findings on them.
+**Rationale:** Stated by the user: "qrspi should work for any version control system", with chunking guidance from qrspi and "the agent and user prefs go from there".
 
 ## Deferred
 - How phase commands are registered and how their prompt text is loaded. → resolved as D8
