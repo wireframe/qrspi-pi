@@ -16,23 +16,25 @@ To try it for one session without installing: `pi -e git:github.com/wireframe/qr
 
 ## The workflow
 
-Run the steps in order. Question creates the plans folder, `docs/plans/YYYY-MM-DD-<first five words of the topic>/`, and every later step takes it:
+Run the steps in order. Question creates the plans folder, `docs/plans/YYYY-MM-DD-<first five words of the topic>/`, and every later step works in it. Without a folder, a later step uses the folder of the last step the current session finished, so in one session you can leave it out:
 
 ```
 /qrspi-question add rate limiting to the API
-/qrspi-research docs/plans/2026-01-01-add-rate-limiting-to-the
-/qrspi-structure docs/plans/2026-01-01-add-rate-limiting-to-the
-/qrspi-plan docs/plans/2026-01-01-add-rate-limiting-to-the
-/qrspi-implement docs/plans/2026-01-01-add-rate-limiting-to-the
+/qrspi-research
+/qrspi-structure
+/qrspi-plan
+/qrspi-implement
 ```
+
+In a new session, give the folder: `/qrspi-research docs/plans/2026-01-01-add-rate-limiting-to-the`.
 
 You rarely type the later commands: each step ends with a dialog that runs the next one for you.
 
 - **`/qrspi-question <topic>`** asks only the decisions you alone can make: goals, scope, hard constraints. It asks them in rounds of numbered questions, each with a recommended answer. Reply in your own words. A question you don't mention takes the recommendation, and saying "must" or "non-negotiable" makes an answer a hard requirement. Implementation choices aren't asked; they're listed as Deferred for research. Writes `decisions.md`.
-- **`/qrspi-research <folder>`** maps the code for each focus area in `decisions.md`. For every decision still open or deferred, it lays out the options and their tradeoffs without recommending one, and you pick in a dialog. Writes `research.md` and records your picks in `decisions.md`.
-- **`/qrspi-structure <folder>`** breaks the work into up to 5 phases, fewer for a small change. Each phase is a vertical slice: it ships one behavior end to end, with its tests and docs. Phases describe goals, dependencies and verification; file paths are left to the plan. Writes `structure.md`.
-- **`/qrspi-plan <folder>`** writes the task-by-task plan, grouped by phase. Each task is one atomic change with a single Test command that passes once the task is done. Writes `plan.md`.
-- **`/qrspi-implement <folder>`** runs the plan one task at a time. qrspi runs each task's Test itself and sends failures back, stopping with a blocker report after three failing runs. It commits each phase. A read-only reviewer session reviews each phase and then the whole change, and requested fixes that turn the tests red are reverted. It ends by printing a PR body: your repo's PR template, filled in, plus links to the artifacts. Say "open the PR with the body above" to hand it to your PR tooling. Writes commits and `reviews.md`.
+- **`/qrspi-research [folder]`** maps the code for each focus area in `decisions.md`. For every decision still open or deferred, it lays out the options and their tradeoffs without recommending one, and you pick in a dialog. Writes `research.md` and records your picks in `decisions.md`.
+- **`/qrspi-structure [folder]`** breaks the work into up to 5 phases, fewer for a small change. Each phase is a vertical slice: it ships one behavior end to end, with its tests and docs. Phases describe goals, dependencies and verification; file paths are left to the plan. Writes `structure.md`.
+- **`/qrspi-plan [folder]`** writes the task-by-task plan, grouped by phase. Each task is one atomic change with a single Test command that passes once the task is done. Writes `plan.md`.
+- **`/qrspi-implement [folder]`** runs the plan one task at a time. qrspi runs each task's Test itself and sends failures back, stopping with a blocker report after three failing runs. It commits each phase. A read-only reviewer session reviews each phase and then the whole change, and requested fixes that turn the tests red are reverted. It ends by printing a PR body: your repo's PR template, filled in, plus links to the artifacts. Say "open the PR with the body above" to hand it to your PR tooling. Writes commits and `reviews.md`.
 
 A *step* is one of these five commands. A *phase* is one vertical slice of the work, as `structure.md` and `plan.md` lay it out.
 
@@ -40,7 +42,7 @@ A *step* is one of these five commands. A *phase* is one vertical slice of the w
 
 When a step finishes, question and structure show their artifact, and a dialog asks what next: continue to the next step, revise the artifact, or stop. To revise, describe the change and the step applies it in place.
 
-To resume later, run the next command with the plans folder. Each command refuses if the previous step's artifact is missing. `/qrspi-implement` can be run again: after a blocker or an interruption, it picks up at the first unticked task.
+To resume later, run the next command, with the plans folder if you're in a new session. Each command refuses if the previous step's artifact is missing. `/qrspi-implement` can be run again: after a blocker or an interruption, it picks up at the first unticked task.
 
 ## How it works
 
