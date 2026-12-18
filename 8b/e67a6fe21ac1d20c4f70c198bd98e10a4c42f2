@@ -1,0 +1,35 @@
+evals/cases/chain-greeting/graders/phase-committed.md
+  s_8d195a82b39d21::t_2a81c02fbaded1 3,5-6
+evals/cases/implement-dispatch/fixture.sh
+  s_8d195a82b39d21::t_f306e7614d5349 102
+evals/cases/implement-dispatch/graders/phase-committed.md
+  s_8d195a82b39d21::t_280bc8d93b8c50 3,5-6
+evals/cases/implement-escalation/fixture.sh
+  s_8d195a82b39d21::t_c0c31121fd7dc3 105
+evals/cases/implement-pr-template/fixture.sh
+  s_8d195a82b39d21::t_c79bd068828e7e 103
+evals/cases/implement-pr-template/graders/phase-committed.md
+  s_8d195a82b39d21::t_8073cae0d670b1 3,5-6
+evals/cases/implement-resume/fixture.sh
+  s_8d195a82b39d21::t_4eba88b222cfe2 103,117
+evals/cases/implement-resume/graders/one-commit-per-phase.md
+  s_8d195a82b39d21::t_5e4132c697bb92 3,6
+evals/cases/plan-executable/graders/tests-are-commands.md
+  s_8d195a82b39d21::t_2179f1f79f7dc4 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8be67a6fe21ac1d20c4f70c198bd98e10a4c42f2",
+  "prompts": {},
+  "sessions": {
+    "s_8d195a82b39d21": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a286c9-cc21-7349-bb0b-408d2b700a53",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
