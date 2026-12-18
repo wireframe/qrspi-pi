@@ -1,21 +1,18 @@
 {
-  "description": "The full chain, question through implement, on the greeting repo, driven by gate dialogs",
+  "description": "The full chain, question through implement, on the greeting repo, driven by typed replies and gate dialogs",
   "prompt": "/qrspi-question add a --shout flag and a default name to greet.sh",
   "replies": [
     "go with your recommendations",
+    "go with your recommendations",
     "go with your recommendations"
   ],
-  "maxTurns": 3,
+  "maxTurns": 4,
   "timeoutSeconds": 2400,
   "runs": 3,
   "dialogs": [
     {
       "title": "What next",
       "choose": "^Continue"
-    },
-    {
-      "title": "^(D\\d+|Deferred):",
-      "choose": "."
     }
   ]
 }

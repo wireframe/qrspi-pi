@@ -1,5 +1,5 @@
 import { defineTool, type ExtensionAPI, type ExtensionCommandContext, type ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
@@ -77,13 +77,6 @@ function stepDoneTool(onDone: (gate: PendingGate) => void) {
 		parameters: Type.Object({
 			step: stringEnum(GATED_STEPS),
 			artifact: Type.String({ description: "Path of the artifact this step wrote, relative to the working directory" }),
-			picks: Type.Optional(Type.Array(Type.Object({
-				kind: stringEnum(["open", "deferred"] as const),
-				ref: Type.String({ description: "The D-id for an Open decision, or the Deferred bullet's exact text" }),
-				title: Type.String({ description: "The decision's title; for a Deferred bullet, the bullet text" }),
-				options: Type.Array(Type.String(), { description: "Short labels naming each option, under 80 characters each" }),
-				details: Type.String({ description: "Each option with its tradeoffs, a line or two per option, as research.md states them. The pick dialog shows this under the title, so it must stand on its own." }),
-			}), { description: "Research only: unresolved Open and Deferred decisions for the user to pick at the gate" })),
 		}),
 		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
 			onDone(gateFromToolCall(params, (path) => existsSync(resolve(ctx.cwd, path))));
@@ -102,7 +95,6 @@ function stepEndPorts(pi: ExtensionAPI, ctx: ExtensionContext) {
 	return {
 		dialogs: { select: (title: string, options: string[]) => ctx.ui.select(title, options), editor: (title: string, prefill?: string) => ctx.ui.editor(title, prefill) },
 		readFile: (relative: string) => (existsSync(path(relative)) ? readFileSync(path(relative), "utf8") : undefined),
-		writeFile: (relative: string, content: string) => writeFileSync(path(relative), content),
 		send: (message: string, asCommand: boolean) => pi.sendUserMessage(message, { expandPromptTemplates: asCommand }),
 		notify: (message: string) => ctx.ui.notify(message, "info"),
 		show: (markdown: string) => pi.sendMessage({ customType: "qrspi-artifact", content: markdown, display: true }),

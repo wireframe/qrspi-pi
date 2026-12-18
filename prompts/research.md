@@ -49,6 +49,35 @@ Decisions: [decisions.md](decisions.md)
 
 ## Finish
 
-First print an outline as reply text, not the findings: each focus area's title and finding count (e.g. `Rate limiting middleware — 4 findings`), whether Patterns Observed and Constraints Discovered have entries, the title of each Open and Deferred decision, and the path `{{FOLDER}}/research.md` for the full detail. Then end the step by calling `qrspi_step_done` with step `research` and artifact `{{FOLDER}}/research.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+First print an outline as reply text, not the findings: each focus area's title and finding count (e.g. `Rate limiting middleware — 4 findings`), whether Patterns Observed and Constraints Discovered have entries, and the path `{{FOLDER}}/research.md` for the full detail.
 
-Pass every entry under Open Decisions and Deferred Decisions as `picks`, with its options and tradeoffs as `research.md` states them. The user picks from a dialog that shows only what you pass, and qrspi records each pick in `decisions.md`. Omit `picks` when there are none.
+- **No Open or Deferred Decisions:** end the step by calling `qrspi_step_done` with step `research` and artifact `{{FOLDER}}/research.md`, and nothing after it: the user's Continue, Revise or Stop choice is handled for you.
+- **Otherwise:** ask the choices round below, after the outline in the same reply, and end your turn without calling `qrspi_step_done`.
+
+## The Choices Round
+
+Put every entry under Open Decisions and Deferred Decisions to the user in one round, in research.md's order, in the question step's format without its recommendation line:
+
+```
+❓ **Q1** - **<decision title>**: <one clause on what the choice changes downstream, then each option with its tradeoffs, as research.md states them>
+
+---
+
+❓ **Q2** - **<decision title>**: ...
+```
+
+Each question stands on its own: the user chooses from your reply, without opening research.md. End the round with one line: answer in your own words, by option name or with an option of your own, and skip a question to leave it for later steps.
+
+## Recording the Reply
+
+- **A reply that asks about the options is not an answer** ("what's the difference?", "what would B look like?"). Record nothing for that question, and ask it again with descriptions that answer what they asked. Record the reply's other answers.
+- **An unaddressed question stays unresolved.** There is no recommendation to fall back on, so a skipped question, or one the user hands back ("you decide", "go with your recommendations"), leaves its Open decision Open and its Deferred bullet as it is. Later steps settle it without the user.
+- **An answer outside the options counts.** Record what the user chose, in their words.
+- **Firmness defaults to Preference.** Record Firm only if the user stated the answer as a requirement ("must", "non-negotiable", "won't change that"). The Rationale is the user's reason in their words, or "Picked by the user at research, from research's options." Don't invent one.
+
+Update `{{FOLDER}}/decisions.md` without asking first, keeping its format:
+
+- **An answered Open decision:** in its D-entry, set Firmness, Chosen and Rationale, and replace Options considered with research's options.
+- **An answered Deferred bullet:** add a D-entry after the last one, numbered next, with the bullet as its Question, the D-entries it hinges on (or none) as Depends on, and research's options as Options considered. Then append ` → resolved as D<n>` to the bullet.
+
+Then say in one line which decisions you recorded, and end the step by calling `qrspi_step_done` with step `research` and artifact `{{FOLDER}}/research.md`, and nothing after it.

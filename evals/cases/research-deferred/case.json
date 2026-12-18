@@ -1,14 +1,13 @@
 {
-  "description": "Research lays out options for each Deferred decision",
+  "description": "Research lays out options for each Deferred decision, asks them as a round, and records the typed reply",
   "prompt": "/qrspi-research docs/plans/2026-01-01-greeting",
-  "maxTurns": 1,
+  "replies": [
+    "Q1: the first option. Q2: the first option, and that one is non-negotiable."
+  ],
+  "maxTurns": 2,
   "timeoutSeconds": 600,
   "runs": 5,
   "dialogs": [
-    {
-      "title": "^Deferred:",
-      "choose": "."
-    },
     {
       "title": "What next",
       "choose": "^Stop"

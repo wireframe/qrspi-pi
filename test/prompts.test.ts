@@ -44,3 +44,9 @@ test("the review prompt's example reply parses, and its verdict follows its find
 	const blocking = example.findings.some((finding) => finding.severity !== "Suggestion");
 	assert.equal(example.verdict, blocking ? "request_changes" : "approve");
 });
+
+test("research asks its unresolved choices in question's round format, for a typed reply", () => {
+	const research = readFileSync(`${promptsDir}research.md`, "utf8");
+	assert.match(research, /❓ \*\*Q1\*\*/);
+	assert.doesNotMatch(research, /`picks`/);
+});
