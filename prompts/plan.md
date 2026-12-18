@@ -12,7 +12,7 @@ Write the implementation plan: atomic tasks grouped under the structure's phases
 - **Each task names exact file paths, the change to make, and its `Test:`.** Cite `file:line` references from research.md.
 - **The `Test:` line holds exactly one shell command and nothing after it** (no expected output, no "→ prints…"). `/qrspi-implement` runs it itself and counts the task done only when it exits 0. Fold manual checks into a command too.
 - **Test first, within the task.** For a behavior change, the Change says to write the failing test first, watch it fail, then implement. A failing test never gets a task of its own: a task whose Test is expected to fail can never pass.
-- End each phase with its `- [ ] Commit Phase <n>` line, and add no other commit steps: qrspi commits each phase there.
+- End each phase with its `- [ ] Phase <n> checkpointed` line, and add no commit or other version-control steps: qrspi has the implementer checkpoint each phase there.
 - **Leave no open questions about the code.** If something is unclear, read the code and resolve it now.
 - **Respect firmness from decisions.md.** Only `Firm` decisions are fixed constraints. A `Preference` is the default but stays open to change, and an unresolved `Open` decision is a blocker. Keep the tasks for a phase that serves a Preference or Open decision minimal and flag the phase for confirmation; full detail is for Firm decisions. If the plan depends on an unresolved Open decision, stop and ask the user to decide it before writing tasks that assume an answer.
 - **Dropping a structure phase keeps its decisions visible.** If you drop or defer a structure phase, check which decisions it served. If it carried a Firm decision, state the consequence (e.g. "dropping Phase 3 turns Firm decision D1 'confirm before create' into 'refuse' — confirm that's intended") instead of silently narrowing the decision.
@@ -43,7 +43,7 @@ Structure: [structure.md](structure.md)
 
 - [ ] Task 1.2: ...
 
-- [ ] Commit Phase 1
+- [ ] Phase 1 checkpointed
 
 ## Phase 2: <name from structure>
 

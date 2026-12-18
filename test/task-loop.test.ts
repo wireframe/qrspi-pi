@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { runTask, type TaskPorts } from "../src/task-loop.ts";
 import type { PlanTask } from "../src/plan-parser.ts";
 
-const TASK: PlanTask = { id: "1.1", title: "Add --shout", text: "- [ ] Task 1.1: Add --shout\n  - Test: bash test.sh", files: ["greet.sh"], test: "bash test.sh", done: false };
+const TASK: PlanTask = { id: "1.1", title: "Add --shout", text: "- [ ] Task 1.1: Add --shout\n  - Test: bash test.sh", test: "bash test.sh", done: false };
 
 function ports(replies: string[], exitCodes: number[]): TaskPorts & { sent: string[]; ran: string[] } {
 	const sent: string[] = [];

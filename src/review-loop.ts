@@ -1,35 +1,32 @@
 import { formatFindings, type Review } from "./review.ts";
 
+/** `change` tells the reviewer how to see the change; each fix reply describes it afresh. */
 export type ReviewLoopPorts = {
-	review(): Promise<Review>;
-	snapshot(): Promise<string>;
-	restore(snapshot: string): Promise<void>;
-	sendFix(review: Review): Promise<void>;
+	review(change: string): Promise<Review>;
+	sendFix(review: Review): Promise<string>;
 	verify(): Promise<boolean>;
 	record(entry: string): void;
 };
 
-export type ReviewOutcome = { status: "approved" | "unresolved"; reviews: number; summary: string };
+export type ReviewOutcome = { status: "approved" | "unresolved" | "red"; reviews: number; summary: string };
 
 const MAX_REVIEWS = 3;
 
-/** Reviews a diff range, sending requested changes back for fixing, up to three reviews. Red fixes are reverted. */
-export async function reviewRange(ports: ReviewLoopPorts): Promise<ReviewOutcome> {
+/** Reviews a change, sending requested changes back for fixing, up to three reviews. A red fix stops the loop. */
+export async function reviewChange(change: string, ports: ReviewLoopPorts): Promise<ReviewOutcome> {
 	for (let count = 1; ; count++) {
-		const review = await ports.review();
+		const review = await ports.review(change);
 		ports.record(entryFor(count, review));
 		if (review.verdict === "approve") return { status: "approved", reviews: count, summary: review.summary };
 		if (count === MAX_REVIEWS) return { status: "unresolved", reviews: count, summary: review.summary };
-		await applyFix(review, ports);
+		change = await ports.sendFix(review);
+		if (!(await ports.verify())) return stopRed(count, review, ports);
 	}
 }
 
-async function applyFix(review: Review, ports: ReviewLoopPorts): Promise<void> {
-	const snapshot = await ports.snapshot();
-	await ports.sendFix(review);
-	if (await ports.verify()) return;
-	await ports.restore(snapshot);
-	ports.record("Fixes turned the tests red, so they were reverted.");
+function stopRed(count: number, review: Review, ports: ReviewLoopPorts): ReviewOutcome {
+	ports.record("Fixes turned the tests red, so qrspi stopped.");
+	return { status: "red", reviews: count, summary: review.summary };
 }
 
 function entryFor(count: number, review: Review): string {
