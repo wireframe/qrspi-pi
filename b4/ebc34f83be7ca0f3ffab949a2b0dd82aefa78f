@@ -1,0 +1,37 @@
+README.md
+  s_73ae309789398f::t_8cf9dd0a56b0c3 65,72-75,78-79
+bin/check
+  s_73ae309789398f::t_48968e94e43618 1-6
+bin/evals
+  s_73ae309789398f::t_bd6f2f3ea5528a 1-6
+bin/pi-modules
+  s_73ae309789398f::t_8627e861b11069 1-27
+bin/test
+  s_73ae309789398f::t_1eafb725f26c3c 1-5
+bin/typecheck
+  s_73ae309789398f::t_0b17bf5bade729 1-14
+docs/evals.md
+  s_73ae309789398f::t_ed8858aeb59e9b 10-12
+evals/run.ts
+  s_73ae309789398f::t_5d62d985992b19 5
+package.json
+  s_73ae309789398f::t_8b1d4f03b33762 20-21
+tsconfig.json
+  s_73ae309789398f::t_18d1dd5c44469e 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b4ebc34f83be7ca0f3ffab949a2b0dd82aefa78f",
+  "prompts": {},
+  "sessions": {
+    "s_73ae309789398f": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a28667-4bb6-7182-ba38-e217152206ec",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
