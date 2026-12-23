@@ -1,13 +1,12 @@
 import type { Review } from "./review.ts";
-import type { TaskResult } from "./task-loop.ts";
 
-/** `fix` sends a review's findings to the implementer and runs the Tests until they pass or it gives up. */
+/** `fix` sends a review's findings to the implementer and returns once the Tests pass. */
 export type ReviewLoopPorts = {
 	review(): Promise<Review>;
-	fix(review: Review): Promise<TaskResult>;
+	fix(review: Review): Promise<void>;
 };
 
-export type ReviewOutcome = { status: "approved" } | { status: "unresolved"; review: Review } | { status: "blocked"; reason: string };
+export type ReviewOutcome = { status: "approved" } | { status: "unresolved"; review: Review };
 
 export const MAX_REVIEWS = 3;
 
@@ -17,7 +16,6 @@ export async function reviewChange(ports: ReviewLoopPorts): Promise<ReviewOutcom
 		const review = await ports.review();
 		if (review.verdict === "approve") return { status: "approved" };
 		if (count === MAX_REVIEWS) return { status: "unresolved", review };
-		const fix = await ports.fix(review);
-		if (fix.status === "blocked") return fix;
+		await ports.fix(review);
 	}
 }

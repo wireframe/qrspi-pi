@@ -3,7 +3,7 @@ import { stepPrompt } from "./step-prompt.ts";
 import { folderArgument, prerequisiteError, type Step } from "./steps.ts";
 import { plansFolderFor } from "./plans-folder.ts";
 
-/** `sessionFolder` is the plans folder of the last step the current session finished, if any. */
+/** `sessionFolder` is the current session's plans folder, if it has one. */
 export type CommandEnvironment = { promptsDir: string; today: Date; cwd: string; listFolder: (folder: string) => string[]; sessionFolder?: string };
 
 export type CommandOutcome = { message: string; folder: string } | { error: string };
@@ -22,7 +22,7 @@ function questionCommand(step: Step, args: string, environment: CommandEnvironme
 
 function folderCommand(step: Step, args: string, environment: CommandEnvironment): CommandOutcome {
 	const given = folderArgument(args) ?? environment.sessionFolder;
-	if (!given) return { error: `No plans folder: this session hasn't finished a QRSPI step yet. Usage: /${step.command} [plans folder]` };
+	if (!given) return { error: `No plans folder: this session hasn't run a QRSPI step yet. Usage: /${step.command} [plans folder]` };
 	const folder = relativeTo(environment.cwd, given);
 	const error = prerequisiteError(step, folder, environment.listFolder(folder));
 	return error ? { error } : { message: stepPrompt(step, { promptsDir: environment.promptsDir, folder }), folder };

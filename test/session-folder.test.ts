@@ -17,3 +17,14 @@ test("the session's plans folder is the folder of the last step it finished", ()
 test("a session that hasn't finished a step has no plans folder", () => {
 	assert.equal(sessionPlansFolder([userSays("/qrspi-research docs/plans/a"), bash]), undefined);
 });
+
+const ranWith = (folder: string): BranchEntry => ({ type: "custom", customType: "qrspi-folder", data: { folder } });
+
+test("a folder a qrspi command ran with counts, so a rerun of /qrspi-implement needs no folder", () => {
+	assert.equal(sessionPlansFolder([stepDone("docs/plans/a/plan.md"), ranWith("docs/plans/b")]), "docs/plans/b");
+	assert.equal(sessionPlansFolder([ranWith("docs/plans/b"), stepDone("docs/plans/a/plan.md")]), "docs/plans/a");
+});
+
+test("another extension's custom entries don't count", () => {
+	assert.equal(sessionPlansFolder([{ type: "custom", customType: "codemode-store", data: { folder: "x" } }]), undefined);
+});

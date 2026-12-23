@@ -20,9 +20,27 @@
       "meanToolCalls": 44,
       "errorRuns": 0
     },
+    "implement-answers-blocker": {
+      "date": "2026-12-23T17:11:49.788Z",
+      "pi": "1.9.1",
+      "model": "anthropic/claude-opus-5-5:high",
+      "runs": 3,
+      "graders": {
+        "answer-applied": 1,
+        "committed": 1,
+        "final-review": 1,
+        "paused": 1,
+        "resumed-to-checkpoint": 1
+      },
+      "meanCost": 0.29,
+      "meanWallSeconds": 59,
+      "meanTurns": 2,
+      "meanToolCalls": 5.3,
+      "errorRuns": 0
+    },
     "implement-dispatch": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
+      "date": "2026-12-23T17:09:52.868Z",
+      "pi": "1.9.1",
       "model": "anthropic/claude-opus-5-5:high",
       "runs": 3,
       "graders": {
@@ -35,15 +53,15 @@
         "tasks-ticked": 1,
         "tests-pass": 1
       },
-      "meanCost": 0.26,
-      "meanWallSeconds": 54,
+      "meanCost": 0.42,
+      "meanWallSeconds": 80,
       "meanTurns": 1,
-      "meanToolCalls": 12.3,
+      "meanToolCalls": 19,
       "errorRuns": 0
     },
     "implement-escalation": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
+      "date": "2026-12-23T17:09:52.868Z",
+      "pi": "1.9.1",
       "model": "anthropic/claude-opus-5-5:high",
       "runs": 3,
       "graders": {
@@ -51,15 +69,15 @@
         "no-commit": 1,
         "reports-blocker": 1
       },
-      "meanCost": 0.13,
-      "meanWallSeconds": 85,
+      "meanCost": 0.12,
+      "meanWallSeconds": 20,
       "meanTurns": 1,
-      "meanToolCalls": 4.3,
+      "meanToolCalls": 5.7,
       "errorRuns": 0
     },
     "implement-pr-template": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
+      "date": "2026-12-23T17:09:52.868Z",
+      "pi": "1.9.1",
       "model": "anthropic/claude-opus-5-5:high",
       "runs": 3,
       "graders": {
@@ -71,15 +89,15 @@
         "template-checklist": 1,
         "template-headings": 1
       },
-      "meanCost": 0.28,
-      "meanWallSeconds": 66,
+      "meanCost": 0.44,
+      "meanWallSeconds": 89,
       "meanTurns": 1,
-      "meanToolCalls": 12.7,
+      "meanToolCalls": 16.3,
       "errorRuns": 0
     },
     "implement-resume": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
+      "date": "2026-12-23T17:09:52.868Z",
+      "pi": "1.9.1",
       "model": "anthropic/claude-opus-5-5:high",
       "runs": 3,
       "graders": {
@@ -88,10 +106,10 @@
         "no-redo": 1,
         "one-commit-per-phase": 1
       },
-      "meanCost": 0.19,
-      "meanWallSeconds": 35,
+      "meanCost": 0.29,
+      "meanWallSeconds": 55,
       "meanTurns": 1,
-      "meanToolCalls": 5.7,
+      "meanToolCalls": 7.3,
       "errorRuns": 0
     },
     "plan-executable": {
