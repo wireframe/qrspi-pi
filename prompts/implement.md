@@ -26,3 +26,5 @@ Start your reply with `BLOCKED:` and say why when:
 - a test or check the plan names looks wrong.
 
 Ambiguity you can resolve from the artifacts is not a blocker: resolve it, and say in your reply what you decided.
+
+A blocker pauses qrspi until the user answers you. Act on their answer, then reply as you would for the task: qrspi runs its Test again and carries on. If you still can't go on, start your reply with `BLOCKED:` again.

@@ -44,9 +44,11 @@ function fakePorts(plan: string, failing: string[] = [], reviewerReplies: string
 		session: {
 			post: async (content, details) => void log.push(`post ${content.split("\n")[0]} $${details.cost}`),
 			send: async (message) => (sent.push(message), log.push(`send ${message.split("\n")[0]}`), "done"),
+			notify: (text) => void log.push(`notify ${text}`),
+			awaitUser: async () => (log.push("await user"), "done"),
 		},
 	};
-	return { ports, log, sent, plan: () => current };
+	return { ports, log, sent, plan: () => current, steps: () => log.filter((line) => !line.startsWith("notify")) };
 }
 
 const SETUP = {
@@ -64,13 +66,13 @@ const WHOLE_BRANCH = "Everything this branch changes compared with the main bran
 test("each phase runs its unfinished tasks, then its review, then its checkpoint; the final review comes before the PR body", async () => {
 	const fake = fakePorts(PLAN);
 	await runImplement(SETUP, fake.ports);
-	assert.deepEqual(fake.log, [
+	assert.deepEqual(fake.steps(), [
 		"send You implement tasks.",
 		"verify t12",
 		`reviewer Phase 1 | - [x] Task 1.1: Shout | ${UNCOMMITTED}`,
 		"post **Phase 1 review:** approve. Clean. $0.1",
 		CHECKPOINT_1,
-		"send You implement tasks.",
+		"send Implement this task:",
 		"verify t21",
 		`reviewer Phase 2 | - [x] Task 2.1: Usage | ${UNCOMMITTED}`,
 		"post **Phase 2 review:** approve. Clean. $0.1",
@@ -100,49 +102,68 @@ test("the checkpoint request asks for one chunk, including changes already in th
 	assert.match(checkpoint, /conventions/);
 });
 
-test("a blocked task asks the session for a blocker report, and reviews and checkpoints nothing", async () => {
-	const fake = fakePorts(PLAN, ["t12"]);
+test("a blocked task pauses for the user, then carries on once its Test passes", async () => {
+	const fake = fakePorts(PLAN);
+	const { send } = fake.ports.session;
+	fake.ports.session.send = async (message) => (await send(message), message.includes("Task 1.2: Default") ? "BLOCKED: which default?" : "done");
 	await runImplement(SETUP, fake.ports);
-	assert.ok(!fake.log.some((line) => /^(reviewer|send Phase)/.test(line)));
-	assert.match(fake.log.at(-1)!, /^send Task 1\.2 is blocked/);
-	assert.match(fake.plan(), /- \[ \] Task 1\.2/);
+	const steps = fake.steps();
+	assert.deepEqual(steps.slice(1, 3), ["await user", "verify t12"]);
+	assert.ok(steps.includes(CHECKPOINT_2), steps.join("\n"));
+	assert.ok(fake.log.some((line) => line.startsWith("notify ⏸ Task 1.2 is waiting on you.")));
 });
 
 test("a phase whose tasks are all done, but not checkpointed, resumes at its review", async () => {
 	const fake = fakePorts(PHASE_1_TASKS_DONE);
 	await runImplement(SETUP, fake.ports);
-	assert.match(fake.log[0], /^reviewer Phase 1/);
+	assert.match(fake.steps()[0], /^reviewer Phase 1/);
+});
+
+test("the implementer prompt goes with the run's first message, even when that's a checkpoint", async () => {
+	const fake = fakePorts(PHASE_1_TASKS_DONE);
+	await runImplement(SETUP, fake.ports);
+	assert.match(fake.sent[0], /^You implement tasks\.\n\n---\n\nPhase 1: Options passes its Tests/);
+	assert.equal(fake.sent.filter((message) => message.startsWith("You implement tasks.")).length, 1);
+});
+
+test("qrspi says when a reviewer starts reading the change", async () => {
+	const fake = fakePorts(PHASE_1_TASKS_DONE);
+	await runImplement(SETUP, fake.ports);
+	assert.equal(fake.log[0], "notify Phase 1 review: a reviewer is reading the change. Its verdict follows here.");
 });
 
 test("with every phase checkpointed it goes straight to the final review and the PR body", async () => {
 	const fake = fakePorts(ALL_DONE);
 	await runImplement(SETUP, fake.ports);
-	assert.deepEqual(fake.log.slice(2), ["send Print the PR body."]);
-	assert.equal(fake.sent.at(-1), "Print the PR body.");
+	assert.deepEqual(fake.steps().slice(2), ["send You implement tasks."]);
+	assert.match(fake.sent.at(-1)!, /\n\nPrint the PR body\.$/);
 });
 
 test("requested changes go to the session uncommitted, and every Test in the phase passes before the next review", async () => {
 	const fake = fakePorts(PHASE_1_TASKS_DONE, [], [CHANGES]);
 	await runImplement(SETUP, fake.ports);
-	const fix = fake.log.indexOf("send A Phase 1 review requested changes:");
-	assert.ok(fix > 0, fake.log.join("\n"));
-	assert.deepEqual(fake.log.slice(fix + 1, fix + 4), ["verify t11", "verify t12", `reviewer Phase 1 | - [x] Task 1.1: Shout | ${UNCOMMITTED}`]);
-	assert.match(fake.sent.find((message) => message.startsWith("A Phase 1 review"))!, /Don't commit/);
-	assert.ok(fake.log.indexOf(CHECKPOINT_1) > fix);
+	const steps = fake.steps();
+	const fix = steps.findIndex((line) => line.startsWith("send "));
+	assert.match(fake.sent[0], /A Phase 1 review requested changes:[\s\S]*Don't commit/);
+	assert.deepEqual(steps.slice(fix + 1, fix + 4), ["verify t11", "verify t12", `reviewer Phase 1 | - [x] Task 1.1: Shout | ${UNCOMMITTED}`]);
+	assert.ok(steps.indexOf(CHECKPOINT_1) > fix);
 });
 
-test("a fix whose Tests stay red gets the failing output back, then stops with a report after three runs", async () => {
+test("a fix whose Tests stay red after three runs pauses for the user instead of stopping", async () => {
 	const fake = fakePorts(PHASE_1_TASKS_DONE, [], [CHANGES]);
 	let fixing = false;
 	const { send } = fake.ports.session;
-	fake.ports.session.send = async (message) => ((fixing ||= message.startsWith("A Phase 1 review")), send(message));
+	fake.ports.session.send = async (message) => ((fixing ||= message.includes("A Phase 1 review")), send(message));
 	const { verify } = fake.ports;
-	fake.ports.verify = async (command) => (fixing ? { code: 1, output: "red" } : verify(command));
+	let redRuns = 0;
+	fake.ports.verify = async (command) => (fixing && redRuns < 3 ? (redRuns++, { code: 1, output: "red" }) : verify(command));
 	await runImplement(SETUP, fake.ports);
-	const sends = fake.log.filter((line) => line.startsWith("send"));
-	assert.deepEqual(sends.slice(0, 3), ["send A Phase 1 review requested changes:", "send `t11` failed (run 1 of 3). Its output:", "send `t11` failed (run 2 of 3). Its output:"]);
-	assert.match(sends[3], /^send The Phase 1 review's fixes are blocked: `t11` still fails after 3 runs/);
-	assert.equal(sends.length, 4);
+	const sends = fake.steps().filter((line) => line.startsWith("send"));
+	assert.deepEqual(sends.slice(1, 3), ["send `t11` failed (run 1 of 3). Its output:", "send `t11` failed (run 2 of 3). Its output:"]);
+	assert.match(sends[3], /^send `t11` still fails after 3 runs/);
+	assert.ok(fake.log.includes("await user"));
+	assert.ok(fake.log.includes(CHECKPOINT_1), fake.log.join("\n"));
+	assert.ok(fake.log.some((line) => line.startsWith("notify ⏸ Phase 1 review fixes is waiting on you.")));
 });
 
 test("a review still requesting changes after three reviews stops with a report, and checkpoints nothing", async () => {

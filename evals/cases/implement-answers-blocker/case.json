@@ -1,0 +1,8 @@
+{
+  "description": "A task that needs the user pauses implement; the user's answer resumes it through the Test, review and checkpoint",
+  "prompt": "/qrspi-implement docs/plans/2026-01-01-greeting-word",
+  "replies": ["Use Ahoy-hoy, so `bash greet.sh Ann` prints `Ahoy-hoy, Ann`."],
+  "maxTurns": 2,
+  "timeoutSeconds": 1200,
+  "runs": 3
+}

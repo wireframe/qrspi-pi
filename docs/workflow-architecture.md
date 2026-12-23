@@ -39,7 +39,7 @@ flowchart TD
     FR -- approve --> B["Commit the fixes, draft the PR body"]
 ```
 
-Every task and every fix goes through the same Test loop: qrspi runs the Tests, and red output goes back to the implementer, up to 3 runs. A run stops in two cases, covered in [Stop points](#stop-points).
+Every task and every fix goes through the same Test loop: qrspi runs the Tests, and red output goes back to the implementer, up to 3 runs. A blocker pauses the run for the user instead of ending it; see [Pauses and stops](#pauses-and-stops).
 
 ## Steps 1–4: write an artifact, then a gate
 
@@ -72,20 +72,31 @@ Phase reviews and the final review share one loop, `reviewChange` (`src/review-l
 2. On `request_changes`, the implementer fixes the Critical and Important findings test first, without committing. The fix goes through the Test loop with every Test the reviewed tasks name.
 3. The reviewer reviews the change again, up to 3 reviews.
 
-### Stop points
+### Pauses and stops
 
-| Stop | When |
-|---|---|
-| Tests won't pass | The implementer replies `BLOCKED:`, or a Test is still red after 3 runs, for a task or for a review's fixes |
-| Review unresolved | A review still requests changes after 3 reviews |
+| | When | Then |
+|---|---|---|
+| Pause | The implementer replies `BLOCKED:`, or a Test is still red after 3 runs, for a task or for a review's fixes | The implementer tells the user what it needs. The user's next message is the answer, and after the implementer's reply qrspi runs the Tests again, with 3 fresh runs |
+| Stop | A review still requests changes after 3 reviews | The implementer reports the findings, and the run ends |
+| Stop | The user presses Stop during a run qrspi is waiting on | The run ends |
 
-A stop commits nothing. The implementer reports what stopped and why, and the run's state stays on disk: ticked tasks and the working tree.
+Tasks that need the user, such as an approval or a credential, pause rather than end the run, so the user's answer is handled inside the loop: qrspi still runs the Test and ticks the task. A stop commits nothing, and the run's state stays on disk: ticked tasks and the working tree.
 
-If qrspi fails itself, for example when it can't read plan.md, it posts the error into the session as a `qrspi-notice` message. It doesn't use a pi notification, because bb doesn't keep those.
+### What the user sees
+
+Between the implementer's replies, qrspi runs Tests and reviewers, which can take minutes. It posts each step into the session as a `qrspi-notice` message: the Tests it runs, a reviewer starting, a pause and what ends it, and its own failures. It doesn't use pi's status line or notifications, because bb shows neither.
+
+### The user and the loop share one session
+
+- **qrspi's messages wait their turn.** Each goes to the session as a follow-up, so it queues behind a run the user started. qrspi then waits for the reply to that message, found by the message itself, not for whichever run ends next.
+- **The user can talk to the agent while the loop works.** Their message reaches the agent with a note to answer it but leave the plan's tasks, ticks and checkpoints to qrspi.
+- **One run per session.** `/qrspi-implement` refuses while a run works. While a run is paused, a new one replaces it.
 
 ### Resuming
 
-Run `/qrspi-implement` again. It starts at the first phase without a ticked `Phase <n> checkpointed` line and skips that phase's ticked tasks. If those tasks are all ticked, the phase goes straight to its review.
+Run `/qrspi-implement` again; within the session it needs no folder, since each qrspi command records its plans folder there. It starts at the first phase without a ticked `Phase <n> checkpointed` line and skips that phase's ticked tasks. If those tasks are all ticked, the phase goes straight to its review. The implementer prompt goes with the run's first message, whether that's a task, a review fix or a checkpoint.
+
+A resumed run doesn't tick a task just because its Test already passes. Many plans use Tests such as a build or a type check that pass before the task is done.
 
 ## Rules that hold everywhere
 

@@ -1,12 +1,13 @@
-import { defineTool, type ExtensionAPI, type ExtensionCommandContext, type ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { defineTool, type ExtensionAPI, type ExtensionCommandContext, type ExtensionContext, type InputEvent, type InputEventResult } from "@earendil-works/pi-coding-agent";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
 import { stepCommand } from "../src/commands.ts";
-import { runImplement } from "../src/implement.ts";
-import { implementerSession, implementPorts } from "./implement-ports.ts";
-import { settledRuns } from "./settled-runs.ts";
+import { runImplement, type ImplementPorts } from "../src/implement.ts";
+import { ImplementRun, RunReplaced } from "../src/implement-run.ts";
+import { implementerSession, implementPorts, postNotice, RunInterrupted } from "./implement-ports.ts";
+import { settledRuns, type Settled } from "./settled-runs.ts";
 import { endStep, gateFromToolCall, type PendingGate } from "../src/step-end.ts";
 import { FOLDER_ENTRY, sessionPlansFolder } from "../src/session-folder.ts";
 import { STEPS, type Step } from "../src/steps.ts";
@@ -17,7 +18,7 @@ const GATED_STEPS = STEPS.filter((step) => step.name !== "implement").map((step)
 
 export default function qrspi(pi: ExtensionAPI) {
 	let pendingGate: PendingGate | undefined;
-	const runner = { pi, nextSettled: settledRuns(pi), report: reporter(pi) };
+	const runner: StepRunner = { pi, nextSettled: settledRuns(pi), report: (message) => postNotice(pi, message), implementing: {} };
 	for (const step of STEPS) {
 		pi.registerCommand(step.command, { description: step.description, handler: (args, ctx) => runStep(runner, step, args, ctx) });
 	}
@@ -32,27 +33,60 @@ export default function qrspi(pi: ExtensionAPI) {
 			runner.report(`qrspi couldn't finish the ${gate.step} step: ${errorMessage(error)}`);
 		}
 	});
+	pi.on("input", (event) => routeUserInput(runner.implementing.current, event));
 }
 
 type Report = (message: string) => void;
-type StepRunner = { pi: ExtensionAPI; nextSettled: () => Promise<void>; report: Report };
-
-/** Posts qrspi's own messages into the session, since bb drops pi's notification toasts. */
-function reporter(pi: ExtensionAPI): Report {
-	return (message) => pi.sendMessage({ customType: "qrspi-notice", content: message, display: true });
-}
+/** `implementing` holds the session's one `/qrspi-implement` run while it lasts. */
+type StepRunner = { pi: ExtensionAPI; nextSettled: () => Promise<Settled>; report: Report; implementing: { current?: ImplementRun } };
 
 /** Every step runs in the current session: bb's pi bridge can't follow a switch to a new one. */
-async function runStep({ pi, nextSettled, report }: StepRunner, step: Step, args: string, ctx: ExtensionCommandContext) {
+async function runStep(runner: StepRunner, step: Step, args: string, ctx: ExtensionCommandContext) {
 	const outcome = stepCommand(step, args, commandEnvironment(ctx));
-	if ("error" in outcome) return report(outcome.error);
-	pi.appendEntry(FOLDER_ENTRY, { folder: outcome.folder });
-	if (step.name !== "implement") return pi.sendUserMessage(outcome.message);
-	const { folder, message } = outcome;
+	if ("error" in outcome) return runner.report(outcome.error);
+	runner.pi.appendEntry(FOLDER_ENTRY, { folder: outcome.folder });
+	if (step.name !== "implement") return runner.pi.sendUserMessage(outcome.message);
+	startImplement(runner, outcome, ctx);
+}
+
+/** While a run waits on a blocker, the user's message is the answer; while it works, a question the agent answers without taking over. */
+function routeUserInput(run: ImplementRun | undefined, event: InputEvent): InputEventResult {
+	if (!run || event.source === "extension") return { action: "continue" };
+	if (!run.waiting) return { action: "transform", text: run.noted(event.text) };
+	run.userSent();
+	return { action: "continue" };
+}
+
+/** One run per session: a working run refuses a second, and a paused one gives way to it. */
+function startImplement(runner: StepRunner, { folder, message }: { folder: string; message: string }, ctx: ExtensionCommandContext) {
+	const busy = runner.implementing.current;
+	if (busy && !busy.waiting) return runner.report(`/qrspi-implement is already running ${busy.folder}: its notices here show what it's doing. To end it, press Stop while the agent is replying.`);
+	busy?.replace();
+	const run = new ImplementRun(folder);
+	runner.implementing.current = run;
+	const setStatus = (text: string | undefined) => ctx.ui.setStatus("qrspi", text);
+	const ports = implementPorts(ctx, folder, implementerSession({ pi: runner.pi, ctx, run, nextSettled: runner.nextSettled, setStatus }));
 	// Not awaited: pi answers a command only once its handler returns, and the runs come after that.
-	void implement(folder, message, implementPorts(ctx, folder, implementerSession(pi, ctx, nextSettled))).catch((error) =>
-		report(`/qrspi-implement stopped: ${errorMessage(error)}`),
-	);
+	void implement(folder, message, ports, setStatus)
+		.catch((error) => reportImplementStop(runner.report, error))
+		.finally(() => endRun(runner, run, setStatus));
+}
+
+/** A replaced run ends quietly: the user just started its successor. */
+function reportImplementStop(report: Report, error: unknown) {
+	if (error instanceof RunReplaced) return;
+	report(`/qrspi-implement stopped: ${errorMessage(error)}${resumeHint(error)}`);
+}
+
+function resumeHint(error: unknown): string {
+	return error instanceof RunInterrupted ? " Run /qrspi-implement to pick up where it left off." : "";
+}
+
+/** A replaced run ends after its successor started, so only the current run clears the status. */
+function endRun(runner: StepRunner, run: ImplementRun, setStatus: (text: string | undefined) => void) {
+	if (runner.implementing.current !== run) return;
+	runner.implementing.current = undefined;
+	setStatus(undefined);
 }
 
 function commandEnvironment(ctx: ExtensionCommandContext) {
@@ -60,16 +94,12 @@ function commandEnvironment(ctx: ExtensionCommandContext) {
 	return { promptsDir: PROMPTS_DIR, today: new Date(), cwd: ctx.cwd, listFolder: (folder: string) => listFolder(ctx.cwd, folder), sessionFolder };
 }
 
-async function implement(folder: string, implementerPrompt: string, ports: ReturnType<typeof implementPorts>) {
+async function implement(folder: string, implementerPrompt: string, ports: ImplementPorts, setStatus: (text: string) => void) {
 	const prBodyPrompt = expandPrompt(readPrompt("pr-body.md"), { FOLDER: folder });
 	const checklist = readPrompt("code-review-checklist.md");
 	const reviewPrompt = (label: string, tasks: string, change: string) => expandPrompt(readPrompt("review.md"), { KIND: label, TASKS: tasks, CHECKLIST: checklist, CHANGE: change });
-	ports.setStatus(`implementing ${folder}`);
-	try {
-		await runImplement({ folder, implementerPrompt, prBodyPrompt, reviewPrompt }, ports);
-	} finally {
-		ports.setStatus(undefined);
-	}
+	setStatus(`implementing ${folder}`);
+	await runImplement({ folder, implementerPrompt, prBodyPrompt, reviewPrompt }, ports);
 }
 
 function readPrompt(name: string): string {
