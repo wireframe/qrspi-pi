@@ -1,14 +1,28 @@
 import { dirname } from "node:path";
 
 /** The part of a pi session entry this module reads; pi's `SessionEntry` fits it. */
-export type BranchEntry = { type: string; message?: { role: string; content?: unknown } };
+export type BranchEntry = { type: string; message?: { role: string; content?: unknown }; customType?: string; data?: unknown };
+
+/** The custom entry type that records the plans folder a qrspi command ran with. */
+export const FOLDER_ENTRY = "qrspi-folder";
 
 type StepDoneCall = { type: "toolCall"; name: "qrspi_step_done"; arguments: { artifact: string } };
 
-/** The plans folder of the last step the session finished, from that step's `qrspi_step_done` call. */
+/**
+ * The session's current plans folder: the folder of the last step it finished, or of the last qrspi
+ * command it ran, whichever came later.
+ */
 export function sessionPlansFolder(branch: readonly BranchEntry[]): string | undefined {
-	const artifact = branch.flatMap(stepDoneArtifacts).at(-1);
-	return artifact === undefined ? undefined : dirname(artifact);
+	return branch.flatMap(foldersOf).at(-1);
+}
+
+function foldersOf(entry: BranchEntry): string[] {
+	return [...stepDoneArtifacts(entry).map((artifact) => dirname(artifact)), ...recordedFolders(entry)];
+}
+
+function recordedFolders(entry: BranchEntry): string[] {
+	const folder = entry.type === "custom" && entry.customType === FOLDER_ENTRY ? (entry.data as { folder?: unknown } | undefined)?.folder : undefined;
+	return typeof folder === "string" ? [folder] : [];
 }
 
 function stepDoneArtifacts(entry: BranchEntry): string[] {

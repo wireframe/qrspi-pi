@@ -8,7 +8,7 @@ import { runImplement } from "../src/implement.ts";
 import { implementerSession, implementPorts } from "./implement-ports.ts";
 import { settledRuns } from "./settled-runs.ts";
 import { endStep, gateFromToolCall, type PendingGate } from "../src/step-end.ts";
-import { sessionPlansFolder } from "../src/session-folder.ts";
+import { FOLDER_ENTRY, sessionPlansFolder } from "../src/session-folder.ts";
 import { STEPS, type Step } from "../src/steps.ts";
 import { expandPrompt } from "../src/prompt.ts";
 
@@ -46,6 +46,7 @@ function reporter(pi: ExtensionAPI): Report {
 async function runStep({ pi, nextSettled, report }: StepRunner, step: Step, args: string, ctx: ExtensionCommandContext) {
 	const outcome = stepCommand(step, args, commandEnvironment(ctx));
 	if ("error" in outcome) return report(outcome.error);
+	pi.appendEntry(FOLDER_ENTRY, { folder: outcome.folder });
 	if (step.name !== "implement") return pi.sendUserMessage(outcome.message);
 	const { folder, message } = outcome;
 	// Not awaited: pi answers a command only once its handler returns, and the runs come after that.

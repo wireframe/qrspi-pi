@@ -49,7 +49,7 @@ test("an absolute folder given to a later step becomes relative to the working d
 
 test("a later step with neither a folder nor a session folder shows its usage", () => {
 	assert.deepEqual(stepCommand(stepNamed("plan"), "", environment()), {
-		error: "No plans folder: this session hasn't finished a QRSPI step yet. Usage: /qrspi-plan [plans folder]",
+		error: "No plans folder: this session hasn't run a QRSPI step yet. Usage: /qrspi-plan [plans folder]",
 	});
 });
 
