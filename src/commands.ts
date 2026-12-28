@@ -13,6 +13,11 @@ export function stepCommand(step: Step, args: string, environment: CommandEnviro
 	return step.name === "question" ? questionCommand(step, args, environment) : folderCommand(step, args, environment);
 }
 
+/** Goes to the agent, which tells the user: bb shows nothing an extension posts while no turn is open, as when a command refuses. */
+export function refusalMessage(step: Step, reason: string): string {
+	return `/${step.command} didn't start: ${reason}\n\nTell me that in one sentence and do nothing else.`;
+}
+
 function questionCommand(step: Step, args: string, environment: CommandEnvironment): CommandOutcome {
 	const topic = args.trim();
 	if (!topic) return { error: `Usage: /${step.command} <topic>` };

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { stepCommand } from "../src/commands.ts";
+import { refusalMessage, stepCommand } from "../src/commands.ts";
 import { stepNamed } from "../src/steps.ts";
 
 const promptsDir = fileURLToPath(new URL("../prompts/", import.meta.url));
@@ -67,4 +67,11 @@ test("the folder listing is asked for the folder given", () => {
 	const asked: string[] = [];
 	stepCommand(stepNamed("plan"), "docs/plans/y", { promptsDir, today, cwd, listFolder: (folder) => (asked.push(folder), []) });
 	assert.deepEqual(asked, ["docs/plans/y"]);
+});
+
+test("a refusal asks the agent to pass the reason on and do nothing else", () => {
+	assert.equal(
+		refusalMessage(stepNamed("research"), "No decisions.md found in x/. Run /qrspi-question first."),
+		"/qrspi-research didn't start: No decisions.md found in x/. Run /qrspi-question first.\n\nTell me that in one sentence and do nothing else.",
+	);
 });

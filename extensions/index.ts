@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
-import { stepCommand } from "../src/commands.ts";
+import { refusalMessage, stepCommand } from "../src/commands.ts";
 import { reviewTool } from "./review-tool.ts";
 import { endStep, gateFromToolCall, type PendingGate } from "../src/step-end.ts";
 import { FOLDER_ENTRY, sessionPlansFolder } from "../src/session-folder.ts";
@@ -16,7 +16,7 @@ export default function qrspi(pi: ExtensionAPI) {
 	let pendingGate: PendingGate | undefined;
 	const report: Report = (message) => postNotice(pi, message);
 	for (const step of STEPS) {
-		pi.registerCommand(step.command, { description: step.description, handler: async (args, ctx) => runStep(pi, report, step, args, ctx) });
+		pi.registerCommand(step.command, { description: step.description, handler: async (args, ctx) => runStep(pi, step, args, ctx) });
 	}
 	pi.registerTool(stepDoneTool((gate) => (pendingGate = gate)));
 	pi.registerTool(reviewTool(PROMPTS_DIR));
@@ -35,14 +35,14 @@ export default function qrspi(pi: ExtensionAPI) {
 type Report = (message: string) => void;
 
 /** Every step runs in the current session: bb's pi bridge can't follow a switch to a new one. */
-function runStep(pi: ExtensionAPI, report: Report, step: Step, args: string, ctx: ExtensionCommandContext) {
+function runStep(pi: ExtensionAPI, step: Step, args: string, ctx: ExtensionCommandContext) {
 	const outcome = stepCommand(step, args, commandEnvironment(ctx));
-	if ("error" in outcome) return report(outcome.error);
+	if ("error" in outcome) return pi.sendUserMessage(refusalMessage(step, outcome.error));
 	pi.appendEntry(FOLDER_ENTRY, { folder: outcome.folder });
 	pi.sendUserMessage(outcome.message);
 }
 
-/** Posts qrspi's own messages into the session, since bb drops pi's notification toasts. */
+/** Posts a gate's outcome into the session, since bb drops pi's notification toasts. The gate runs before the turn closes, so bb shows it. */
 function postNotice(pi: ExtensionAPI, text: string): void {
 	pi.sendMessage({ customType: "qrspi-notice", content: text, display: true }, { triggerTurn: false });
 }
