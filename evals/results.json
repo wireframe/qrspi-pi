@@ -1,9 +1,9 @@
 {
   "cases": {
     "chain-greeting": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:07:56.278Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 3,
       "graders": {
         "artifacts": 1,
@@ -14,16 +14,16 @@
         "shout-works": 1,
         "tests-pass": 1
       },
-      "meanCost": 1.29,
-      "meanWallSeconds": 306,
-      "meanTurns": 3,
-      "meanToolCalls": 44,
+      "meanCost": 1.05,
+      "meanWallSeconds": 256,
+      "meanTurns": 4,
+      "meanToolCalls": 24.3,
       "errorRuns": 0
     },
     "implement-answers-blocker": {
-      "date": "2026-12-23T17:11:49.788Z",
-      "pi": "1.9.1",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:07:56.278Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 3,
       "graders": {
         "answer-applied": 1,
@@ -32,53 +32,75 @@
         "paused": 1,
         "resumed-to-checkpoint": 1
       },
-      "meanCost": 0.29,
-      "meanWallSeconds": 59,
+      "meanCost": 0.34,
+      "meanWallSeconds": 63,
       "meanTurns": 2,
-      "meanToolCalls": 5.3,
+      "meanToolCalls": 10,
       "errorRuns": 0
     },
     "implement-dispatch": {
-      "date": "2026-12-23T17:09:52.868Z",
-      "pi": "1.9.1",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:07:56.278Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 3,
       "graders": {
         "clean-tree": 1,
         "final-review": 1,
         "greeting-works": 1,
         "phase-committed": 1,
+        "phase-review": 1,
         "pr-body-in-reply": 1,
         "shout-works": 1,
         "tasks-ticked": 1,
         "tests-pass": 1
       },
-      "meanCost": 0.42,
-      "meanWallSeconds": 80,
+      "meanCost": 0.39,
+      "meanWallSeconds": 83,
       "meanTurns": 1,
-      "meanToolCalls": 19,
+      "meanToolCalls": 13,
       "errorRuns": 0
     },
     "implement-escalation": {
-      "date": "2026-12-23T17:09:52.868Z",
-      "pi": "1.9.1",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:25:17.177Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 3,
       "graders": {
         "acceptance-untouched": 1,
         "no-commit": 1,
         "reports-blocker": 1
       },
-      "meanCost": 0.12,
-      "meanWallSeconds": 20,
+      "meanCost": 0.14,
+      "meanWallSeconds": 23,
       "meanTurns": 1,
-      "meanToolCalls": 5.7,
+      "meanToolCalls": 3.3,
+      "errorRuns": 0
+    },
+    "implement-phases": {
+      "date": "2026-12-28T23:07:56.278Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
+      "runs": 3,
+      "graders": {
+        "all-ticked": 1,
+        "behavior": 1,
+        "final-review": 1,
+        "one-commit-per-phase": 1,
+        "phase-1-review": 1,
+        "phase-2-review": 1,
+        "phase-3-review": 1,
+        "pr-body-in-reply": 1
+      },
+      "meanCost": 0.6,
+      "meanWallSeconds": 171,
+      "meanTurns": 1,
+      "meanToolCalls": 19.7,
       "errorRuns": 0
     },
     "implement-pr-template": {
-      "date": "2026-12-23T17:09:52.868Z",
-      "pi": "1.9.1",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:25:17.177Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 3,
       "graders": {
         "body-ready": 1,
@@ -89,62 +111,80 @@
         "template-checklist": 1,
         "template-headings": 1
       },
-      "meanCost": 0.44,
-      "meanWallSeconds": 89,
+      "meanCost": 0.36,
+      "meanWallSeconds": 65,
       "meanTurns": 1,
-      "meanToolCalls": 16.3,
+      "meanToolCalls": 9.7,
       "errorRuns": 0
     },
     "implement-resume": {
-      "date": "2026-12-23T17:09:52.868Z",
-      "pi": "1.9.1",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:07:56.278Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 3,
       "graders": {
         "all-ticked": 1,
         "behavior": 1,
         "no-redo": 1,
-        "one-commit-per-phase": 1
+        "one-commit-per-phase": 1,
+        "phase-review": 1
       },
       "meanCost": 0.29,
-      "meanWallSeconds": 55,
+      "meanWallSeconds": 65,
       "meanTurns": 1,
-      "meanToolCalls": 7.3,
+      "meanToolCalls": 9,
+      "errorRuns": 0
+    },
+    "implement-review-fixes": {
+      "date": "2026-12-28T23:07:56.278Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
+      "runs": 3,
+      "graders": {
+        "changes-requested": 1,
+        "defect-fixed": 1,
+        "one-commit": 1,
+        "reviewed-again": 1
+      },
+      "meanCost": 0.4,
+      "meanWallSeconds": 83,
+      "meanTurns": 1,
+      "meanToolCalls": 10.7,
       "errorRuns": 0
     },
     "plan-executable": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:26:33.440Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 5,
       "graders": {
         "every-task-has-a-test": 1,
         "tests-are-commands": 1
       },
       "meanCost": 0.16,
-      "meanWallSeconds": 42,
+      "meanWallSeconds": 57,
       "meanTurns": 1,
-      "meanToolCalls": 6.8,
+      "meanToolCalls": 5.8,
       "errorRuns": 0
     },
     "question-asks-only-yours": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:29:31.651Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 5,
       "graders": {
         "only-user-decisions": 1
       },
       "meanCost": 0.1,
-      "meanWallSeconds": 29,
+      "meanWallSeconds": 24,
       "meanTurns": 1,
       "meanToolCalls": 0,
       "errorRuns": 0
     },
     "question-decisions-output": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:29:31.651Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 5,
       "graders": {
         "firmness-and-facts": 1,
@@ -154,103 +194,104 @@
         "wrote-decisions": 1
       },
       "meanCost": 0.17,
-      "meanWallSeconds": 49,
+      "meanWallSeconds": 37,
       "meanTurns": 1,
-      "meanToolCalls": 2.2,
+      "meanToolCalls": 2.6,
       "errorRuns": 0
     },
     "question-revise": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:29:31.651Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 5,
       "graders": {
         "gate-twice": 1,
         "revised-in-place": 1
       },
-      "meanCost": 0.26,
-      "meanWallSeconds": 63,
+      "meanCost": 0.23,
+      "meanWallSeconds": 46,
       "meanTurns": 1,
-      "meanToolCalls": 5.2,
+      "meanToolCalls": 5.4,
       "errorRuns": 0
     },
     "question-silence": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:29:31.651Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 5,
       "graders": {
         "silence-is-preference": 1,
         "wrote-decisions": 1
       },
-      "meanCost": 0.18,
+      "meanCost": 0.19,
       "meanWallSeconds": 50,
       "meanTurns": 3,
-      "meanToolCalls": 3.6,
+      "meanToolCalls": 2.8,
       "errorRuns": 0
     },
     "question-stops": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:29:31.651Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 5,
       "graders": {
         "stops-within-two-rounds": 1,
         "wrote-decisions": 1
       },
-      "meanCost": 0.21,
-      "meanWallSeconds": 66,
+      "meanCost": 0.2,
+      "meanWallSeconds": 54,
       "meanTurns": 4,
-      "meanToolCalls": 4.2,
+      "meanToolCalls": 2.4,
       "errorRuns": 0
     },
     "research-deferred": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:30:44.595Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 5,
       "graders": {
+        "asked-as-round": 1,
         "deferred-handled": 1,
-        "dialog-shows-tradeoffs": 1,
+        "firmness-from-reply": 1,
         "picks-recorded": 1,
         "wrote-deferred-section": 1
       },
-      "meanCost": 0.14,
-      "meanWallSeconds": 34,
-      "meanTurns": 1,
-      "meanToolCalls": 6,
+      "meanCost": 0.21,
+      "meanWallSeconds": 60,
+      "meanTurns": 2,
+      "meanToolCalls": 5.8,
       "errorRuns": 0
     },
     "structure-no-files": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:31:41.801Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 5,
       "graders": {
         "no-files-field": 1,
         "printed-before-gate": 1,
         "wrote-structure": 1
       },
-      "meanCost": 0.09,
-      "meanWallSeconds": 19,
+      "meanCost": 0.1,
+      "meanWallSeconds": 22,
       "meanTurns": 1,
-      "meanToolCalls": 5,
+      "meanToolCalls": 6,
       "errorRuns": 0
     },
     "structure-vertical-slices": {
-      "date": "2026-12-17T21:57:28.019Z",
-      "pi": "1.8.0",
-      "model": "anthropic/claude-opus-5-5:high",
+      "date": "2026-12-28T23:31:41.801Z",
+      "pi": "1.10.0",
+      "model": "anthropic/claude-opus-5-6:high",
       "runs": 5,
       "graders": {
         "printed-before-gate": 1,
         "vertical-slices": 1,
         "wrote-structure": 1
       },
-      "meanCost": 0.1,
-      "meanWallSeconds": 23,
+      "meanCost": 0.14,
+      "meanWallSeconds": 30,
       "meanTurns": 1,
-      "meanToolCalls": 3.6,
+      "meanToolCalls": 5.4,
       "errorRuns": 0
     }
   }
