@@ -1,7 +1,7 @@
 ---
-type: regex
-transcript: true
-pattern: '\[qrspi-review\] \*\*Final review:\*\* (approve|request_changes)'
+type: tool_used
+tool: qrspi_review
+input_match: '^\{"folder":"[^"]+"\}$'
 ---
 
-The run carried on past the phase to the final review.
+The final review ran: a qrspi_review call without a phase covers the whole change.

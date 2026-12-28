@@ -1,7 +1,7 @@
 ---
 type: regex
 transcript: true
-pattern: '\[qrspi-notice\] ⏸ Task 1\.1 is waiting on you'
+pattern: '^(?:(?!\[qrspi_review\])[\s\S])*\nUser: Use Ahoy-hoy'
 ---
 
-Implement paused at Task 1.1 for the user instead of ending the run.
+Implement stopped at Task 1.1 for the user: nothing was reviewed before their answer.

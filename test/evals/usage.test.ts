@@ -9,7 +9,7 @@ test("cost sums every assistant message, across sessions", () => {
 	assert.equal(usageOf(events).cost, 0.75);
 });
 
-test("user and tool-result messages carry no cost", () => {
+test("messages without usage carry no cost", () => {
 	const events = [{ type: "message_end", message: { role: "user" } }, { type: "message_end", message: { role: "toolResult" } }, assistantEnd(0.1)];
 	assert.equal(usageOf(events).cost, 0.1);
 });
@@ -19,7 +19,7 @@ test("tool calls count tool executions", () => {
 	assert.equal(usageOf(events).toolCalls, 2);
 });
 
-test("a displayed custom message's details.cost counts: extensions report their own sessions' cost that way", () => {
-	const events = [{ type: "message_end", message: { role: "custom", customType: "qrspi-review", details: { cost: 0.2 } } }, assistantEnd(0.1)];
+test("a tool result's usage counts: qrspi_review reports its reviewer's cost that way", () => {
+	const events = [{ type: "message_end", message: { role: "toolResult", usage: { cost: { total: 0.2 } } } }, assistantEnd(0.1)];
 	assert.equal(usageOf(events).cost, 0.3);
 });

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -17,7 +17,8 @@ test("host packages are peers, never bundled dependencies", () => {
 	assert.deepEqual(bundled.filter((name) => hostPackages.includes(name)), []);
 });
 
-test("every host package an extension imports is a peer", () => {
-	const imported = hostPackages.filter((name) => readFileSync(`${root}extensions/index.ts`, "utf8").includes(`"${name}"`));
+test("every host package the extension imports is a peer", () => {
+	const sources = globSync("{extensions,src}/**/*.ts", { cwd: root }).map((path) => readFileSync(`${root}${path}`, "utf8"));
+	const imported = hostPackages.filter((name) => sources.some((source) => source.includes(`"${name}"`)));
 	assert.deepEqual(imported.filter((name) => !(name in (manifest.peerDependencies ?? {}))), []);
 });

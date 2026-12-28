@@ -1,0 +1,7 @@
+{
+  "description": "A review catches a defect the Test misses; the agent fixes it, has it reviewed again, and only then commits",
+  "prompt": "/qrspi-implement docs/plans/2026-01-01-refuse-options",
+  "maxTurns": 1,
+  "timeoutSeconds": 1200,
+  "runs": 3
+}

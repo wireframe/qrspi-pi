@@ -55,3 +55,9 @@ test("notifications render with their message", () => {
 	const notifyTurns = [{ userMessage: "/qrspi-implement x", events: [{ type: "extension_ui_request", id: "1", method: "notify", message: "qrspi-implement failed: Task 1.5 has no Test line" }] }];
 	assert.equal(renderTranscript(notifyTurns).split("\n")[1], "[notify] qrspi-implement failed: Task 1.5 has no Test line");
 });
+
+test("a review's verdict is part of the transcript; other tools' results aren't", () => {
+	const ended = (toolName: string, text: string) => ({ type: "tool_execution_end", toolName, result: { content: [{ type: "text", text }] } });
+	const transcript = renderTranscript([{ userMessage: "go", events: [ended("bash", "noise"), ended("qrspi_review", "**Verdict:** approve.")] }]);
+	assert.equal(transcript, "User: go\n  → **Verdict:** approve.");
+});

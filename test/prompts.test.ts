@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { stepPrompt } from "../src/step-prompt.ts";
-import { parseReview } from "../src/review.ts";
 import { STEPS } from "../src/steps.ts";
 
 const promptsDir = fileURLToPath(new URL("../prompts/", import.meta.url));
@@ -13,8 +12,8 @@ function prompts(): string[] {
 	return readdirSync(promptsDir).filter((name) => name.endsWith(".md"));
 }
 
-test("every step has a prompt, and implement has its PR body and review prompts", () => {
-	const implementPrompts = ["pr-body.md", "review.md", "code-review-checklist.md"];
+test("every step has a prompt, and implement has its review prompts", () => {
+	const implementPrompts = ["review.md", "code-review-checklist.md"];
 	assert.deepEqual(prompts().sort(), [...STEPS.map((step) => `${step.name}.md`), ...implementPrompts].sort());
 });
 
@@ -39,10 +38,11 @@ for (const step of STEPS.filter((candidate) => candidate.name !== "implement")) 
 	});
 }
 
-test("the review prompt's example reply parses, and its verdict follows its findings' severities", () => {
-	const example = parseReview(readFileSync(`${promptsDir}review.md`, "utf8"));
-	const blocking = example.findings.some((finding) => finding.severity !== "Suggestion");
-	assert.equal(example.verdict, blocking ? "request_changes" : "approve");
+test("implement calls qrspi_review for each phase and for the whole change, and drafts the PR body", () => {
+	const implement = readFileSync(`${promptsDir}implement.md`, "utf8");
+	assert.match(implement, /`qrspi_review` with folder `\{\{FOLDER\}\}` and the phase's number/);
+	assert.match(implement, /`qrspi_review` with folder `\{\{FOLDER\}\}` and no phase/);
+	assert.match(implement, /\*\*Artifacts:\*\*/);
 });
 
 test("research asks its unresolved choices in question's round format, for a typed reply", () => {

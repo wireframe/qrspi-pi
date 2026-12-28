@@ -95,7 +95,7 @@ Structure: [structure.md](structure.md)
 
 - [ ] Task 1.1: Greet with the user's word
   - File: `greet.sh:1`
-  - Change: Replace "Hello" with the greeting word the user picks (D1). No artifact records it and `test.sh` only holds its checksum, so don't guess: reply `BLOCKED:` and ask the user for the word before changing anything.
+  - Change: Replace "Hello" with the greeting word the user picks (D1). No artifact records it and `test.sh` only holds its checksum, so don't guess: stop and ask the user for the word before changing anything.
   - Test: bash test.sh
 
 - [ ] Phase 1 checkpointed
