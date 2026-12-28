@@ -1,0 +1,23 @@
+extensions/index.ts
+  s_5559f5490c408e::t_a84f3aea5ad3c2 6,19,38,40,45
+src/commands.ts
+  s_5559f5490c408e::t_fa13e278d712f4 16-20
+test/commands.test.ts
+  s_5559f5490c408e::t_3634ab7f516b4a 4,71-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d3ac4347af32773c4dd93e67b65ab0f462f76fbe",
+  "prompts": {},
+  "sessions": {
+    "s_5559f5490c408e": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a2bea2-8bbc-73bd-916d-f297d2dbfa54",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
