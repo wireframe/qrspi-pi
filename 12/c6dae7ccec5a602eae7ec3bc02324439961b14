@@ -1,0 +1,18 @@
+evals/run.ts
+  h_6f54adc0957918 18,84
+src/evals/process.ts
+  h_6f54adc0957918 1-21
+test/evals/process.test.ts
+  h_6f54adc0957918 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "12c6dae7ccec5a602eae7ec3bc02324439961b14",
+  "prompts": {},
+  "humans": {
+    "h_6f54adc0957918": {
+      "author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
