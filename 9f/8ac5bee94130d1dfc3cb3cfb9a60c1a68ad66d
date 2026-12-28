@@ -1,0 +1,27 @@
+evals/run.ts
+  s_5559f5490c408e::t_89a26e537e4ad7 9,16,28,98
+src/evals/extensions.ts
+  s_5559f5490c408e::t_86a2c1a88c49ee 1-7,10-11,13-15,18-20,23-25,28-29
+src/evals/rpc-session.ts
+  s_5559f5490c408e::t_65714cbcec2fa3 31,60-61,145,171
+test/evals/extensions.test.ts
+  s_5559f5490c408e::t_ac240618571d0a 3-6,8-15,18-24,27-30,33-36
+test/evals/rpc-session.test.ts
+  s_5559f5490c408e::t_ab4abecc211f32 59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9f8ac5bee94130d1dfc3cb3cfb9a60c1a68ad66d",
+  "prompts": {},
+  "sessions": {
+    "s_5559f5490c408e": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a2bea2-8bbc-73bd-916d-f297d2dbfa54",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
