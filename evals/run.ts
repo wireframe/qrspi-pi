@@ -6,13 +6,14 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join, matchesGlob } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { aggregate, mergeResults, type EvalResults, type RunResult } from "../src/evals/aggregate.ts";
 import { loadCase, type EvalCase } from "../src/evals/case.ts";
 import { compareResults } from "../src/evals/compare.ts";
+import { extensionArgs } from "../src/evals/extensions.ts";
 import { JUDGE_ARGS } from "../src/evals/judge.ts";
 import { runPool } from "../src/evals/pool.ts";
 import { comparisonReport } from "../src/evals/report.ts";
@@ -24,6 +25,7 @@ const CASES_DIR = join(ROOT, "evals/cases");
 const RESULTS_FILE = "evals/results.json";
 const RUNS_DIR = join(ROOT, "evals/runs");
 const EXTENSION = join(ROOT, "extensions/index.ts");
+const AGENT_DIR = process.env.PI_CODING_AGENT_DIR ?? join(homedir(), ".pi/agent");
 const JUDGE_TIMEOUT_MS = 5 * 60 * 1000;
 const MAX_STDERR_CHARS = 20_000;
 
@@ -93,7 +95,7 @@ function prepareWorkdir(evalCase: EvalCase): string {
 
 function startSession(workdir: string, environment: { model: string }) {
 	const session = new RpcSession(nodeSpawn);
-	session.start({ cwd: workdir, extensionPath: EXTENSION });
+	session.start({ cwd: workdir, extensionArgs: extensionArgs(AGENT_DIR, EXTENSION) });
 	session.state().then((state) => (environment.model = modelName(state)), () => {});
 	return session;
 }
