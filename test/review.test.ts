@@ -1,27 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatFindings, parseReview } from "../src/review.ts";
+import { fileURLToPath } from "node:url";
+import { reviewPrompt } from "../src/review.ts";
 
-test("parses the last json block of the reply", () => {
-	const reply = 'Thoughts.\n```json\n{"verdict":"approve","summary":"old","findings":[]}\n```\nMore.\n```json\n{"verdict":"request_changes","summary":"Missing test","findings":[{"severity":"Important","file":"greet.sh","line":2,"issue":"no test for --shout"}]}\n```';
-	assert.deepEqual(parseReview(reply), {
-		verdict: "request_changes",
-		summary: "Missing test",
-		findings: [{ severity: "Important", file: "greet.sh", line: 2, issue: "no test for --shout" }],
-	});
+const promptsDir = fileURLToPath(new URL("../prompts/", import.meta.url));
+const folder = "docs/plans/x";
+
+test("a phase review checks the uncommitted changes against that phase's tasks", () => {
+	const prompt = reviewPrompt(promptsDir, { folder, phase: 2 });
+	assert.match(prompt, /^# QRSPI Phase 2 review/);
+	assert.match(prompt, /The tasks under `## Phase 2` in `docs\/plans\/x\/plan\.md`/);
+	assert.match(prompt, /uncommitted changes in the working tree/);
 });
 
-test("a reply without a json block is an error", () => {
-	assert.throws(() => parseReview("Looks good to me."), /no json block/i);
+test("a review without a phase checks everything the branch changes against every task", () => {
+	const prompt = reviewPrompt(promptsDir, { folder });
+	assert.match(prompt, /^# QRSPI Final review/);
+	assert.match(prompt, /Every task in `docs\/plans\/x\/plan\.md`/);
+	assert.match(prompt, /Everything this branch changes compared with the main branch/);
 });
 
-test("a json block without a known verdict is an error", () => {
-	assert.throws(() => parseReview('```json\n{"verdict":"lgtm","summary":"","findings":[]}\n```'), /verdict/);
-});
-
-test("findings format as one line each with severity and location", () => {
-	assert.equal(
-		formatFindings([{ severity: "Important", file: "greet.sh", line: 2, issue: "no test" }, { severity: "Suggestion", file: "a.sh", issue: "rename" }]),
-		"- **Important** `greet.sh:2`: no test\n- **Suggestion** `a.sh`: rename",
-	);
+test("the reviewer gets the checklist, and no placeholder is left", () => {
+	const prompt = reviewPrompt(promptsDir, { folder, phase: 1 });
+	assert.match(prompt, /## Checklist/);
+	assert.doesNotMatch(prompt, /\{\{/);
 });

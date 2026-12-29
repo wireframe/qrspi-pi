@@ -6,14 +6,16 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join, matchesGlob } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { aggregate, mergeResults, type EvalResults, type RunResult } from "../src/evals/aggregate.ts";
 import { loadCase, type EvalCase } from "../src/evals/case.ts";
 import { compareResults } from "../src/evals/compare.ts";
+import { extensionArgs } from "../src/evals/extensions.ts";
 import { JUDGE_ARGS } from "../src/evals/judge.ts";
+import { runProcess } from "../src/evals/process.ts";
 import { runPool } from "../src/evals/pool.ts";
 import { comparisonReport } from "../src/evals/report.ts";
 import { runCase, type CasePorts, type CaseRun } from "../src/evals/run-case.ts";
@@ -24,6 +26,7 @@ const CASES_DIR = join(ROOT, "evals/cases");
 const RESULTS_FILE = "evals/results.json";
 const RUNS_DIR = join(ROOT, "evals/runs");
 const EXTENSION = join(ROOT, "extensions/index.ts");
+const AGENT_DIR = process.env.PI_CODING_AGENT_DIR ?? join(homedir(), ".pi/agent");
 const JUDGE_TIMEOUT_MS = 5 * 60 * 1000;
 const MAX_STDERR_CHARS = 20_000;
 
@@ -78,7 +81,7 @@ function realPorts(environment: { model: string }): CasePorts {
 		prepareWorkdir,
 		startSession: (workdir) => startSession(workdir, environment),
 		runCommand: (workdir, command) => runProcess("bash", ["-c", command], { cwd: workdir }),
-		judge: async (workdir, prompt) => (await runProcess("pi", JUDGE_ARGS, { cwd: workdir, stdin: prompt, timeoutMs: JUDGE_TIMEOUT_MS })).output,
+		judge: async (workdir, prompt) => (await runProcess("pi", JUDGE_ARGS, { cwd: workdir, stdin: prompt, timeoutMs: JUDGE_TIMEOUT_MS })).stdout,
 		now: () => Date.now(),
 	};
 }
@@ -93,7 +96,7 @@ function prepareWorkdir(evalCase: EvalCase): string {
 
 function startSession(workdir: string, environment: { model: string }) {
 	const session = new RpcSession(nodeSpawn);
-	session.start({ cwd: workdir, extensionPath: EXTENSION });
+	session.start({ cwd: workdir, extensionArgs: extensionArgs(AGENT_DIR, EXTENSION) });
 	session.state().then((state) => (environment.model = modelName(state)), () => {});
 	return session;
 }
@@ -117,17 +120,6 @@ function nodeSpawn(command: string, args: string[], spawnOptions: { cwd: string 
 		onExit: (listener) => child.on("exit", listener),
 		stderr: () => stderr,
 	};
-}
-
-function runProcess(command: string, args: string[], spawnOptions: { cwd: string; stdin?: string; timeoutMs?: number }): Promise<{ code: number; output: string }> {
-	return new Promise((resolve) => {
-		const child = spawn(command, args, { cwd: spawnOptions.cwd, timeout: spawnOptions.timeoutMs });
-		let output = "";
-		child.stdout.on("data", (chunk) => (output += chunk));
-		child.stderr.on("data", (chunk) => (output += chunk));
-		child.on("close", (code) => resolve({ code: code ?? 1, output }));
-		child.stdin.end(spawnOptions.stdin ?? "");
-	});
 }
 
 function piVersion(): string {

@@ -1,21 +1,35 @@
-/** A reviewer session's verdict, read from the fenced json block that ends its reply. */
-export type Finding = { severity: "Critical" | "Important" | "Suggestion"; file: string; line?: number; issue: string };
-export type Review = { verdict: "approve" | "request_changes"; summary: string; findings: Finding[] };
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expandPrompt } from "./prompt.ts";
 
-const JSON_BLOCK = /```json\s*\n([\s\S]*?)\n```/g;
+/** What to review: one phase's uncommitted changes, or the whole branch when there's no `phase`. */
+export type ReviewRequest = { folder: string; phase?: number };
 
-export function parseReview(reply: string): Review {
-	const block = [...reply.matchAll(JSON_BLOCK)].at(-1)?.[1];
-	if (!block) throw new Error(`Review reply has no json block:\n${reply}`);
-	const review = JSON.parse(block) as Review;
-	if (review.verdict !== "approve" && review.verdict !== "request_changes") throw new Error(`Review has no known verdict: ${block}`);
-	return { verdict: review.verdict, summary: review.summary, findings: review.findings ?? [] };
+type Reviewed = { kind: string; tasks: string; change: string };
+
+/** The reviewer's prompt. It reads the plan's tasks and the change itself, so the implementer can't frame either. */
+export function reviewPrompt(promptsDir: string, request: ReviewRequest): string {
+	const read = (name: string) => readFileSync(join(promptsDir, name), "utf8");
+	const { kind, tasks, change } = reviewed(`${request.folder}/plan.md`, request.phase);
+	return expandPrompt(read("review.md"), { KIND: kind, TASKS: tasks, CHANGE: change, CHECKLIST: read("code-review-checklist.md") });
 }
 
-export function formatFindings(findings: Finding[]): string {
-	return findings.map((finding) => `- **${finding.severity}** \`${locationOf(finding)}\`: ${finding.issue}`).join("\n");
+function reviewed(plan: string, phase: number | undefined): Reviewed {
+	return phase === undefined ? wholeBranch(plan) : uncommittedPhase(plan, phase);
 }
 
-function locationOf(finding: Finding): string {
-	return finding.line ? `${finding.file}:${finding.line}` : finding.file;
+function uncommittedPhase(plan: string, phase: number): Reviewed {
+	return {
+		kind: `Phase ${phase}`,
+		tasks: `The tasks under \`## Phase ${phase}\` in \`${plan}\`. Read them first. The plan's other phases aren't part of this review.`,
+		change: "The uncommitted changes in the working tree, including new untracked files. Use the repository's version control to see them.",
+	};
+}
+
+function wholeBranch(plan: string): Reviewed {
+	return {
+		kind: "Final",
+		tasks: `Every task in \`${plan}\`. Read it first.`,
+		change: "Everything this branch changes compared with the main branch, committed or not, including new untracked files. Use the repository's version control to see it.",
+	};
 }

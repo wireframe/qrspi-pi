@@ -132,23 +132,23 @@ Date: 2026-12-17
 **Depends on:** D7
 **Firmness:** Preference
 **Options considered:** In the session running the phase; a child session per task.
-**Chosen:** In the session running the phase, on the session model. The basic workflow does this from a prompt (TDD, run each Test, tick, commit per phase, report a blocker after three red attempts on a task). A later layer moves the loop into code, with a fresh session per plan phase. No model escalation.
-**Rationale:** The simplest shape that runs a plan; subagents and escalation only help if evals show context or difficulty problems.
+**Chosen:** In the session running the step, on the session model, following a prompt: one unattended turn runs every task, review, fix and commit. No subagents and no model escalation.
+**Rationale:** The simplest version that runs a plan. Revised from "a later layer moves the loop into code", which was built and then removed: the evals showed no gain in pass rates over the prompt, and running the loop outside the agent's turn hid reviews in bb and lost one to a restart. Subagents only help if a real plan shows context or difficulty problems.
 
 ## D15: Reviewer sessions
 **Question:** How are reviewer sessions created?
 **Depends on:** D14
 **Firmness:** Preference
 **Options considered:** In-process `createAgentSession`; a `pi` subprocess.
-**Chosen:** In-process `createAgentSession` with an in-memory session, the session's model, and `read`, `grep`, `find`, `ls` and `bash`. The reviewer reads the change itself through the repository's version control (D27); its prompt keeps it read-only. Each review is posted to the phase session as a displayed `qrspi-review` message carrying its cost. The subprocess fallback wasn't needed: in-process creation worked over RPC. Revised from "read-only tools, the diff in the prompt" when qrspi stopped running git.
-**Rationale:** Isolation is for reviewer independence, not models. Would change only through the spike.
+**Chosen:** In-process `createAgentSession` with an in-memory session, the session's model, and `read`, `grep`, `find`, `ls` and `bash`, started by the `qrspi_review` tool. The reviewer reads the plan's tasks and the change itself, through the repository's version control (D27); its prompt keeps it read-only. Its reply is the tool's result, and its usage is reported on it.
+**Rationale:** Isolation is for reviewer independence, not models. As a tool call it runs inside the agent's turn, so bb shows its progress and Stop ends it. Revised from a review the extension started between turns and posted to the session.
 
 ## D16: Review roles
 **Question:** Which review roles run, and what replaces `/simplify` and `/code-review`?
 **Depends on:** D15
 **Firmness:** Preference
 **Options considered:** Per-task, phase and final reviews; phase and final reviews; a final review only.
-**Chosen:** One review of each phase's uncommitted changes, before its checkpoint, and one final review of the whole change against the main branch, before the PR body. Each review checks spec compliance, qrspi's `code-review` checklist and simplification. At most three reviews per change. Fixes stay uncommitted and go through the same Test loop as tasks: red output goes back to the implementer, up to three runs. A run stops with a report when a fix's Tests stay red or a review still requests changes after three reviews. Each review is posted to the session; there is no `reviews.md`. Revised from "review after each checkpoint except the last, over the change the checkpoint reply names; open findings don't block", because committing first made the implementer name the change, folded fixes into earlier commits and skipped the last phase.
+**Chosen:** One review of each phase's uncommitted changes, before its checkpoint, and one final review of the whole change against the main branch, before the PR body. Each review checks spec compliance, qrspi's `code-review` checklist and simplification. At most three reviews per change. Fixes stay uncommitted, and the agent reruns the Tests before each new review. A review that still requests changes the third time is a blocker for the user. There is no `reviews.md`. Revised from "review after each checkpoint except the last, over the change the checkpoint reply names; open findings don't block", because committing first made the implementer name the change, folded fixes into earlier commits and skipped the last phase.
 **Rationale:** Measures what reviews add on top of the basic workflow. Reviewing before the commit keeps one commit per phase and lets every review read the change the same way. A review that can't converge in three rounds needs the user, so it stops instead of moving on silently.
 
 ## D17: Task verification
@@ -156,8 +156,8 @@ Date: 2026-12-17
 **Depends on:** D14
 **Firmness:** Preference
 **Options considered:** The extension runs the Test; the implementer reports.
-**Chosen:** The implementer runs it in the basic workflow; the implement layer has the extension run each task's Test with `bash -c` and use the exit code.
-**Rationale:** Comparing the two shows how often a reported pass was not a pass.
+**Chosen:** The agent runs each task's Test and ticks the task when it exits 0. The reviewer checks the phase afterwards.
+**Rationale:** The evals compared this with having the extension run each Test, and found no false reports of a pass to prevent. Would change if a real plan shows tasks ticked on a red Test.
 
 ## D18: Pull request step
 **Question:** What happens at the pull request step?
@@ -243,7 +243,7 @@ Date: 2026-12-17
 - **qrspi runs git:** the extension stages each task, commits each phase and diffs commit ranges for reviews. Cost: git only, and staging has to guess which files belong to a task; it stopped a run on files already removed with `git rm`.
 - **One adapter per system:** git, jj, Sapling and so on behind the ports. Cost: each system written and maintained separately.
 - **The implementer runs it:** qrspi asks it to checkpoint each phase. Cost: qrspi can no longer trust commit ranges, so reviews and rollback can't rely on them.
-**Chosen:** The implementer runs it. qrspi ticks plan.md and, when a phase's Tests pass, once the phase review approves (D16), ticks its `Phase <n> checkpointed` line and asks the implementer to checkpoint the phase as one chunk, following the repository's and the user's conventions. Changes already in the working tree are the user's work in progress: they go into the phase's chunk, and reviewers raise no findings on them.
+**Chosen:** The implementer runs it. Once the phase review approves (D16), it ticks the `Phase <n> checkpointed` line and commits the phase as one chunk, following the repository's and the user's conventions. Changes already in the working tree are the user's work in progress: they go into the phase's chunk, and reviewers raise no findings on them.
 **Rationale:** Stated by the user: "qrspi should work for any version control system", with chunking guidance from qrspi and "the agent and user prefs go from there".
 
 ## Deferred

@@ -48,15 +48,18 @@ Each case lives in `evals/cases/<name>/`:
 - `fixture.sh` (optional): builds the repo the run starts in.
 - `graders/*.md`: one grader per file. `file_exists`, `regex`, `tool_used` and `command` are deterministic; `llm` is a rubric judged by an isolated, read-only `pi -p`.
 
+Cases load your configured pi packages, except any installed qrspi-pi, so they run from any checkout. Extensions in `~/.pi/agent/extensions` aren't loaded.
+
 Set `runs` to 5 for a step case and 3 for an implement case. Fewer runs can't tell a real drop from noise.
 
 ## Lessons from past changes
 
 - **Small samples mislead.** One judged case passed 2 of 3 runs on a prompt that passed 1 of 5 over five runs. That is why cases run 3 or 5 times, and why a one-run drop is only a watch.
 - **A rule can hold up a behavior it never mentions.** Structure printed its artifact reliably only because "3-5 phases" made the model explain each one-phase structure. Relaxing that rule silenced the printout in every run. Run the full suite, not just the cases about the rule you changed.
-- **Behavior that has to happen belongs in code.** Models skipped printing their artifact before the gate under every wording tried. Having the extension show the artifact fixed it.
+- **Behavior that has to happen belongs in code, when an eval shows the prompt can't hold it.** Models skipped printing their artifact before the gate under every wording tried. Having the extension show the artifact fixed it. Implement's loop went into code without that evidence: the prose version already passed every case, and the code version brought the bugs described in [workflow architecture](workflow-architecture.md#the-rule-work-happens-inside-the-agents-turn).
+- **Evals don't cover bb.** They run `pi --mode rpc` directly, and every case passed while implement was losing reviews in bb. After changing how a step runs, try it in a real bb thread too.
 - **Don't make a tool refuse until the model complies.** When the step-done tool refused to end a step without printed text, models called it again with no text, claimed they had printed, and looped. Putting the tradeoffs where the user chooses met the real need: then a pick dialog, now research's round of questions.
-- **When code starts enforcing a contract, the prompt that feeds it must state the contract.** Once implement counted a task done only when its Test exited 0, plans with separate "red" tasks, or with expected output after the command, failed until the plan prompt asked for one command per Test.
+- **When code starts enforcing a contract, the prompt that feeds it must state the contract.** Once implement's code counted a task done only when its Test exited 0, plans with separate "red" tasks, or with expected output after the command, failed until the plan prompt asked for one command per Test.
 
 ## Related Documents
 
