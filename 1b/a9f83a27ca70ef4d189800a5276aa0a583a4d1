@@ -1,0 +1,19 @@
+prompts/plan.md
+  s_dedf90d4329b5b::t_c2855d181b06f0 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1ba9f83a27ca70ef4d189800a5276aa0a583a4d1",
+  "prompts": {},
+  "sessions": {
+    "s_dedf90d4329b5b": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a2cc50-289c-7771-b555-52b02f03c9ff",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
