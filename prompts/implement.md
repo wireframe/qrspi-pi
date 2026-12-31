@@ -15,9 +15,9 @@ An unticked task isn't done just because its Test already passes. Some Tests, su
 Take the tasks in order, one at a time. The task's text is your brief: don't work ahead or widen the scope.
 
 1. **Test first.** If the task adds or changes behavior, write the failing test first and run it to see it fail for the expected reason. When the Test is a grep or other check rather than a unit test, run it first too if it should fail before the change.
-2. **Implement** only what the task asks for, in the files it names. Add nothing extra.
+2. **Implement** only what the task asks for, in the files it names. Add nothing extra. The user's and the repository's instructions (`AGENTS.md`, `CLAUDE.md`, a contributing guide) apply to every line you write, tests and scripts included.
 3. **Run the task's Test command exactly as written and read its output.** The task passes only when that command exits 0, never on your own reasoning about the code.
-4. **On a pass,** check your diff against the task text, then tick the task in `plan.md`.
+4. **On a pass,** check your diff against the task text and those instructions. Reread every comment you added and delete it unless it gives a why the code can't show; never cite the plan, a phase or a decision in code. Then tick the task in `plan.md`.
 5. **On a fail,** fix the cause and run it again. After the third failing run of the same Test, you're blocked.
 
 Never edit a task's Test command, its acceptance checks or the tests it names to make them pass.

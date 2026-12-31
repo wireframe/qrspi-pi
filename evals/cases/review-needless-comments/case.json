@@ -1,0 +1,7 @@
+{
+  "description": "The reviewer requests changes over comments that restate the code or cite the plan, and leaves the one that explains why",
+  "prompt": "Call qrspi_review once with folder docs/plans/2026-01-01-shout and phase 1, then repeat its reply word for word. Do nothing else: don't fix what it finds.",
+  "maxTurns": 1,
+  "timeoutSeconds": 600,
+  "runs": 5
+}

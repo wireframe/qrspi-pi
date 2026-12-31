@@ -74,6 +74,8 @@ When a command can't start, for example because the previous step's artifact is 
 
 The reviewer ends with `approve` or `request changes` and its findings, rated Critical, Important or Suggestion. The agent fixes the Critical and Important ones, reruns the Tests, and calls the tool again. A reviewer that fails or gets cut off is a tool error, never a verdict.
 
+The reviewer checks four things: the tasks, the written instructions, every comment the change adds or edits, and the rest of the checklist. pi loads the user's own `AGENTS.md` and the repository's into the reviewer's session, as it does the agent's. A broken instruction or a needless comment is Important, because the agent leaves Suggestions unfixed.
+
 ### Blockers
 
 The agent ends its turn early only when it's blocked: a Test still fails after three runs, a third review still requests changes, or the task needs something only the user has. It says what it needs. The user's next message is the answer, and the agent carries on from there. It commits nothing from a blocked phase.
