@@ -1,0 +1,37 @@
+README.md
+  s_dedf90d4329b5b::t_c8636a257137dd 37
+docs/evals.md
+  s_dedf90d4329b5b::t_6807494834374c 62
+docs/workflow-architecture.md
+  s_dedf90d4329b5b::t_5823ccf593b4dc 77-78
+evals/cases/review-needless-comments/case.json
+  s_dedf90d4329b5b::t_b3abc875e136ff 1-7
+evals/cases/review-needless-comments/fixture.sh
+  s_dedf90d4329b5b::t_55ec06770f5bb0 1-114
+evals/cases/review-needless-comments/graders/changes-requested.md
+  s_dedf90d4329b5b::t_de749e097e84b0 1-7
+evals/cases/review-needless-comments/graders/right-comments.md
+  s_dedf90d4329b5b::t_0df0be707db884 1-9
+prompts/code-review-checklist.md
+  s_dedf90d4329b5b::t_017adedc3f3681 20-27,45-46
+prompts/review.md
+  s_dedf90d4329b5b::t_02e1478eadb3df 14-16,18
+test/review.test.ts
+  s_dedf90d4329b5b::t_f5379cdd80ff38 28-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ae5190fbc535ef9221bfccd5e0d2597fb8c9a2e8",
+  "prompts": {},
+  "sessions": {
+    "s_dedf90d4329b5b": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a2cc50-289c-7771-b555-52b02f03c9ff",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Ryan Sonnek <ryan.sonnek@gmail.com>"
+    }
+  }
+}
