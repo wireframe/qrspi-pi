@@ -25,3 +25,10 @@ test("the reviewer gets the checklist, and no placeholder is left", () => {
 	assert.match(prompt, /## Checklist/);
 	assert.doesNotMatch(prompt, /\{\{/);
 });
+
+test("the reviewer holds the change to the user's instructions as well as the repository's, and to the comment rules", () => {
+	const prompt = reviewPrompt(promptsDir, { folder, phase: 1 });
+	assert.match(prompt, /the user's and the repository's instructions/);
+	assert.match(prompt, /\| Important \|[^\n]*a broken written instruction, a comment that fails the list above/);
+	assert.match(prompt, /### Comments/);
+});
